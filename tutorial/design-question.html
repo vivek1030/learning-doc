@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="rose">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design Jira — HLD, LLD, Database Schema &amp; Scenarios</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+      <h1>System Design Case Study: Jira</h1>
+      <p class="subtitle">Complete end-to-end walkthrough of designing Jira — High-Level Design (HLD), Low-Level Design (LLD) in Java, PostgreSQL schema for Epics/Stories/Tasks/Subtasks &amp; nested comment replies, LexoRank board ordering, real-time sync, and 8 scenario-based questions with clear solutions.</p>
+      <div class="meta-badges">
+        <span class="badge">16 Sections</span>
+        <span class="badge">HLD + LLD + Schema</span>
+        <span class="badge">SVG Diagrams</span>
+        <span class="badge">8 Scenarios Solved</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. Requirements &amp; Scale Math</a></li>
+          <li><a href="#s2">2. High-Level Design (HLD)</a></li>
+          <li><a href="#s3">3. Core REST API Design</a></li>
+          <li><a href="#s4">4. PostgreSQL Schema (Full DDL)</a></li>
+          <li><a href="#s5">5. Visual ERD Diagram</a></li>
+          <li><a href="#s6">6. Epic &rarr; Story &rarr; Task &rarr; Subtask</a></li>
+          <li><a href="#s7">7. Nested Comments &amp; Replies</a></li>
+          <li><a href="#s8">8. LLD — Classes &amp; Design Patterns</a></li>
+          <li><a href="#s9">9. LLD — Workflow &amp; Auth (Java)</a></li>
+          <li><a href="#s10">10. Drag-and-Drop (LexoRank)</a></li>
+          <li><a href="#s11">11. Atomic Issue Keys (PROJ-1042)</a></li>
+          <li><a href="#s12">12. Descriptions &amp; Concurrent Edits</a></li>
+          <li><a href="#s13">13. Attachments &amp; Search (JQL)</a></li>
+          <li><a href="#s14">14. Real-Time Board &amp; Notifications</a></li>
+          <li><a href="#s15">15. 8 Scenario-Based Questions</a></li>
+          <li><a href="#s16">16. Scaling, Sharding &amp; Reliability</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> Requirements &amp; Scale Estimation</h2>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Functional Requirements</h4>
+            <ul>
+              <li>Multi-tenant workspaces, projects, and role-based access (Admin / Member / Viewer).</li>
+              <li>Create/update/delete <strong>Epics, Stories, Tasks, Bugs &amp; Subtasks</strong> with hierarchy links.</li>
+              <li>Rich-text descriptions, labels, priority, assignee, sprint assignment, and file attachments.</li>
+              <li><strong>Comments &amp; threaded replies</strong> (plus edit, soft-delete, and <code>@mentions</code>).</li>
+              <li>Kanban / Scrum boards with drag-and-drop status &amp; rank reordering.</li>
+              <li>Audit history log, filtering/search (JQL-style), and real-time notifications.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Non-Functional &amp; Rough Scale</h4>
+            <ul>
+              <li><strong>Scale:</strong> 10M DAU, 500k workspaces, 1B total issues.</li>
+              <li><strong>Reads:</strong> ~100M board/issue loads/day &approx; <strong>1,000 QPS avg</strong> (peak ~5,000/s).</li>
+              <li><strong>Writes:</strong> ~10M creates/updates/comments/day &approx; <strong>100 QPS avg</strong> (peak ~500/s).</li>
+              <li><strong>Latency:</strong> Board load &lt; 250 ms p99; issue detail &lt; 100 ms.</li>
+              <li><strong>Consistency:</strong> <strong>Strong</strong> for issue keys, permissions &amp; status moves; <strong>Eventual</strong> (1–3 s) for search index &amp; notifications.</li>
+              <li><strong>Storage:</strong> 1B issues × 2 KB ≈ <strong>2 TB</strong> text + 50 TB attachments in S3.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout"><strong>Key insight from the math:</strong> 100 write QPS and 2 TB text easily fit in PostgreSQL with read replicas (or workspace-based sharding later). You do <em>not</em> need a complex NoSQL write-path for core tickets — <strong>strong relational integrity</strong> wins here!</div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> High-Level Design (HLD) Architecture</h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="Jira High-Level Architecture Diagram">
+            <!-- Clients -->
+            <rect x="20" y="20" width="160" height="44" fill="#fde047" stroke="#111" stroke-width="2.5"/>
+            <text x="100" y="47" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Web / Mobile Clients</text>
+
+            <!-- CDN / LB -->
+            <rect x="230" y="20" width="150" height="44" fill="#a5f3fc" stroke="#111" stroke-width="2.5"/>
+            <text x="305" y="47" text-anchor="middle" font-size="12" font-weight="900" fill="#111">CDN + L7 LB / WAF</text>
+            <line x1="180" y1="42" x2="230" y2="42" stroke="#111" stroke-width="2.5"/>
+
+            <!-- API Gateway -->
+            <rect x="430" y="20" width="160" height="44" fill="#fda4af" stroke="#111" stroke-width="2.5"/>
+            <text x="510" y="40" text-anchor="middle" font-size="12" font-weight="900" fill="#111">API Gateway</text>
+            <text x="510" y="55" text-anchor="middle" font-size="10" font-weight="700" fill="#111">Auth / JWT / Rate Limit</text>
+            <line x1="380" y1="42" x2="430" y2="42" stroke="#111" stroke-width="2.5"/>
+
+            <!-- WS Gateway -->
+            <rect x="625" y="20" width="115" height="44" fill="#c084fc" stroke="#111" stroke-width="2.5"/>
+            <text x="682" y="40" text-anchor="middle" font-size="11" font-weight="900" fill="#111">WS Gateway</text>
+            <text x="682" y="55" text-anchor="middle" font-size="10" font-weight="700" fill="#111">Live Boards</text>
+
+            <!-- Services Row -->
+            <rect x="30" y="120" width="155" height="48" fill="#a3e635" stroke="#111" stroke-width="2.5"/>
+            <text x="107" y="142" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Project &amp; Auth Svc</text>
+            <text x="107" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="#111">RBAC, Workflows</text>
+
+            <rect x="210" y="120" width="155" height="48" fill="#a3e635" stroke="#111" stroke-width="2.5"/>
+            <text x="287" y="142" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Issue &amp; Board Svc</text>
+            <text x="287" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="#111">Epics/Tasks/LexoRank</text>
+
+            <rect x="390" y="120" width="155" height="48" fill="#a3e635" stroke="#111" stroke-width="2.5"/>
+            <text x="467" y="142" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Comment Svc</text>
+            <text x="467" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="#111">Threads &amp; @Mentions</text>
+
+            <rect x="570" y="120" width="165" height="48" fill="#a3e635" stroke="#111" stroke-width="2.5"/>
+            <text x="652" y="142" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Search &amp; Media Svc</text>
+            <text x="652" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="#111">JQL / Presigned URLs</text>
+
+            <line x1="510" y1="64" x2="107" y2="120" stroke="#111" stroke-width="2"/>
+            <line x1="510" y1="64" x2="287" y2="120" stroke="#111" stroke-width="2"/>
+            <line x1="510" y1="64" x2="467" y2="120" stroke="#111" stroke-width="2"/>
+            <line x1="510" y1="64" x2="652" y2="120" stroke="#111" stroke-width="2"/>
+
+            <!-- Kafka Event Bus -->
+            <rect x="130" y="200" width="500" height="36" fill="#fb923c" stroke="#111" stroke-width="2.5"/>
+            <text x="380" y="223" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Kafka Event Bus (via Transactional Outbox): issue.updated, comment.created</text>
+
+            <line x1="287" y1="168" x2="287" y2="200" stroke="#111" stroke-width="2"/>
+            <line x1="467" y1="168" x2="467" y2="200" stroke="#111" stroke-width="2"/>
+
+            <!-- Storage Row -->
+            <rect x="25" y="260" width="165" height="46" fill="#93c5fd" stroke="#111" stroke-width="2.5"/>
+            <text x="107" y="280" text-anchor="middle" font-size="11" font-weight="900" fill="#111">PostgreSQL (Primary+RR)</text>
+            <text x="107" y="296" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111">Issues, Comments, History</text>
+
+            <rect x="210" y="260" width="135" height="46" fill="#fde047" stroke="#111" stroke-width="2.5"/>
+            <text x="277" y="280" text-anchor="middle" font-size="11" font-weight="900" fill="#111">Redis Cluster</text>
+            <text x="277" y="296" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111">Cache + WS Pub/Sub</text>
+
+            <rect x="365" y="260" width="145" height="46" fill="#c084fc" stroke="#111" stroke-width="2.5"/>
+            <text x="437" y="280" text-anchor="middle" font-size="11" font-weight="900" fill="#111">OpenSearch</text>
+            <text x="437" y="296" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111">Full-Text / JQL Index</text>
+
+            <rect x="530" y="260" width="105" height="46" fill="#a5f3fc" stroke="#111" stroke-width="2.5"/>
+            <text x="582" y="280" text-anchor="middle" font-size="11" font-weight="900" fill="#111">Object Store</text>
+            <text x="582" y="296" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111">S3 Attachments</text>
+
+            <rect x="650" y="260" width="95" height="46" fill="#fda4af" stroke="#111" stroke-width="2.5"/>
+            <text x="697" y="280" text-anchor="middle" font-size="11" font-weight="900" fill="#111">Notify Worker</text>
+            <text x="697" y="296" text-anchor="middle" font-size="9.5" font-weight="700" fill="#111">Email / Push</text>
+
+            <line x1="200" y1="236" x2="107" y2="260" stroke="#111" stroke-width="1.8"/>
+            <line x1="280" y1="236" x2="277" y2="260" stroke="#111" stroke-width="1.8"/>
+            <line x1="437" y1="236" x2="437" y2="260" stroke="#111" stroke-width="1.8"/>
+            <line x1="580" y1="236" x2="697" y2="260" stroke="#111" stroke-width="1.8"/>
+            <line x1="652" y1="168" x2="582" y2="260" stroke="#111" stroke-width="1.8"/>
+          </svg>
+          <div class="svg-caption">Writes commit atomically to Postgres (+ outbox table); Kafka fans out async updates to OpenSearch, WS live boards, and Notifications.</div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Core REST API Design</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Jira API Contract</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-http"># Create Epic / Story / Task / Subtask
+POST /api/v1/projects/{projectKey}/issues
+{
+  "type": "STORY",            // EPIC | STORY | TASK | BUG | SUBTASK
+  "title": "OAuth login",
+  "description": "Support Google sign-in...",
+  "parentId": 101,            // Epic ID (for Story/Task) or Story ID (for Subtask)
+  "priority": "HIGH",
+  "assigneeId": 42
+} -> 201 Created { "key": "PAY-1042", "version": 1, "rank": "0|i0001z:" }
+
+# Move / Drag-and-Drop ticket on board (optimistic lock via version!)
+PATCH /api/v1/issues/PAY-1042/move
+{ "status": "IN_PROGRESS", "prevRank": "0|i0000z:", "nextRank": "0|i0002z:", "version": 3 }
+
+# Add comment OR reply to a comment
+POST /api/v1/issues/PAY-1042/comments
+{ "body": "Looks good @diya", "parentCommentId": 551 }  // null = top-level, set = reply!
+
+# Fetch comments grouped by thread (paginated!)
+GET /api/v1/issues/PAY-1042/comments?cursor=...&amp;limit=20
+
+# Search with JQL / filters
+GET /api/v1/search?q=project:PAY+status:IN_PROGRESS+assignee:42&amp;limit=50</pre>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Database Schema (Complete PostgreSQL DDL)</h2>
+        <p>This schema cleanly supports <strong>Epics, Stories, Tasks, Bugs, Subtasks</strong>, rich descriptions, nested <strong>comments &amp; replies</strong>, sprint boards, drag-and-drop ordering, labels, attachments, issue links, and audit history.</p>
+        <div class="code-block">
+          <div class="code-header"><span>jira_schema.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- 1. Multi-tenancy &amp; Users
+CREATE TABLE workspaces (
+  id         BIGSERIAL PRIMARY KEY,
+  name       VARCHAR(100) NOT NULL,
+  created_at TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE TABLE users (
+  id           BIGSERIAL PRIMARY KEY,
+  workspace_id BIGINT       NOT NULL REFERENCES workspaces(id),
+  name         VARCHAR(100) NOT NULL,
+  email        VARCHAR(150) UNIQUE NOT NULL
+);
+
+CREATE TABLE projects (
+  id            BIGSERIAL PRIMARY KEY,
+  workspace_id  BIGINT      NOT NULL REFERENCES workspaces(id),
+  project_key   VARCHAR(10) NOT NULL,          -- e.g. 'PAY'
+  name          VARCHAR(100) NOT NULL,
+  issue_counter BIGINT      NOT NULL DEFAULT 0, -- atomic generator for PAY-1, PAY-2...
+  UNIQUE (workspace_id, project_key)
+);
+
+CREATE TABLE project_members (
+  project_id BIGINT      NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  user_id    BIGINT      NOT NULL REFERENCES users(id),
+  role       VARCHAR(20) NOT NULL CHECK (role IN ('ADMIN','MEMBER','VIEWER')),
+  PRIMARY KEY (project_id, user_id)
+);
+
+-- 2. Sprints
+CREATE TABLE sprints (
+  id         BIGSERIAL PRIMARY KEY,
+  project_id BIGINT       NOT NULL REFERENCES projects(id),
+  name       VARCHAR(80)  NOT NULL,
+  status     VARCHAR(20)  NOT NULL CHECK (status IN ('FUTURE','ACTIVE','CLOSED')),
+  starts_at  TIMESTAMPTZ,
+  ends_at    TIMESTAMPTZ
+);
+
+-- 3. Issues (Epic -&gt; Story -&gt; Task -&gt; Subtask in ONE unified table!)
+CREATE TABLE issues (
+  id           BIGSERIAL PRIMARY KEY,
+  project_id   BIGINT       NOT NULL REFERENCES projects(id),
+  issue_key    VARCHAR(24)  NOT NULL UNIQUE,   -- e.g. 'PAY-1042'
+  issue_type   VARCHAR(20)  NOT NULL CHECK (issue_type IN ('EPIC','STORY','TASK','BUG','SUBTASK')),
+  parent_id    BIGINT       REFERENCES issues(id), -- Story-&gt;Epic, Subtask-&gt;Story/Task
+  epic_id      BIGINT       REFERENCES issues(id), -- denormalized for O(1) Epic rollup!
+  sprint_id    BIGINT       REFERENCES sprints(id),
+  title        VARCHAR(255) NOT NULL,
+  description  JSONB,                              -- structured rich text (sanitized ADF/Markdown)
+  status       VARCHAR(30)  NOT NULL DEFAULT 'TODO',
+  priority     VARCHAR(20)  NOT NULL DEFAULT 'MEDIUM',
+  reporter_id  BIGINT       NOT NULL REFERENCES users(id),
+  assignee_id  BIGINT       REFERENCES users(id),
+  board_rank   VARCHAR(64)  NOT NULL,              -- LexoRank string for O(1) drag-drop!
+  story_points INT,
+  version      INT          NOT NULL DEFAULT 1,    -- optimistic lock against concurrent edits!
+  is_archived  BOOLEAN      NOT NULL DEFAULT false,
+  created_at   TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  updated_at   TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_issues_board ON issues (project_id, sprint_id, status, board_rank)
+  WHERE is_archived = false;
+CREATE INDEX idx_issues_parent ON issues (parent_id);
+CREATE INDEX idx_issues_epic   ON issues (epic_id);
+
+-- 4. Comments &amp; Nested Replies (NO recursion needed to load threads!)
+CREATE TABLE comments (
+  id                BIGSERIAL PRIMARY KEY,
+  issue_id          BIGINT      NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
+  author_id         BIGINT      NOT NULL REFERENCES users(id),
+  parent_comment_id BIGINT      REFERENCES comments(id), -- immediate reply target
+  root_comment_id   BIGINT      REFERENCES comments(id), -- top-level thread owner (NULL if root)
+  depth             SMALLINT    NOT NULL DEFAULT 0,      -- 0 = top-level, 1 = reply
+  body              TEXT        NOT NULL,
+  is_deleted        BOOLEAN     NOT NULL DEFAULT false,  -- soft delete keeps child replies!
+  version           INT         NOT NULL DEFAULT 1,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_comments_issue_thread ON comments (issue_id, (COALESCE(root_comment_id, id)), created_at);
+
+-- 5. Labels, Links, Attachments, Watchers &amp; Audit History
+CREATE TABLE labels (
+  id         BIGSERIAL PRIMARY KEY,
+  project_id BIGINT      NOT NULL REFERENCES projects(id),
+  name       VARCHAR(40) NOT NULL,
+  UNIQUE (project_id, name)
+);
+
+CREATE TABLE issue_labels (
+  issue_id BIGINT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
+  label_id BIGINT NOT NULL REFERENCES labels(id) ON DELETE CASCADE,
+  PRIMARY KEY (issue_id, label_id)
+);
+
+CREATE TABLE issue_links (
+  source_id BIGINT      NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
+  target_id BIGINT      NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
+  link_type VARCHAR(20) NOT NULL CHECK (link_type IN ('BLOCKS','RELATES_TO','DUPLICATES')),
+  PRIMARY KEY (source_id, target_id, link_type)
+);
+
+CREATE TABLE attachments (
+  id          BIGSERIAL PRIMARY KEY,
+  issue_id    BIGINT       NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
+  uploaded_by BIGINT       NOT NULL REFERENCES users(id),
+  file_name   VARCHAR(255) NOT NULL,
+  mime_type   VARCHAR(100) NOT NULL,
+  size_bytes  BIGINT       NOT NULL,
+  s3_key      TEXT         NOT NULL,
+  created_at  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE TABLE issue_watchers (
+  issue_id BIGINT NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
+  user_id  BIGINT NOT NULL REFERENCES users(id),
+  PRIMARY KEY (issue_id, user_id)
+);
+
+CREATE TABLE issue_history (
+  id         BIGSERIAL PRIMARY KEY,
+  issue_id   BIGINT      NOT NULL REFERENCES issues(id) ON DELETE CASCADE,
+  actor_id   BIGINT      NOT NULL REFERENCES users(id),
+  field_name VARCHAR(40) NOT NULL,     -- e.g. 'status', 'assignee_id', 'description'
+  old_value  TEXT,
+  new_value  TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_history_issue ON issue_history (issue_id, created_at DESC);</code></pre>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Visual Entity-Relationship Diagram (ERD)</h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 720 260" width="720" height="260" role="img" aria-label="Jira database ERD diagram">
+            <rect x="20" y="20" width="150" height="72" fill="#fde047" stroke="#111" stroke-width="2.5"/>
+            <text x="95" y="40" text-anchor="middle" font-size="12" font-weight="900" fill="#111">projects</text>
+            <line x1="20" y1="47" x2="170" y2="47" stroke="#111" stroke-width="2"/>
+            <text x="30" y="64" font-size="10" font-weight="700" fill="#111">PK id, project_key</text>
+            <text x="30" y="79" font-size="10" font-weight="700" fill="#111">issue_counter (atomic)</text>
+
+            <rect x="235" y="16" width="215" height="122" fill="#a5f3fc" stroke="#111" stroke-width="3"/>
+            <text x="342" y="36" text-anchor="middle" font-size="12" font-weight="900" fill="#111">issues (self-ref hierarchy)</text>
+            <line x1="235" y1="43" x2="450" y2="43" stroke="#111" stroke-width="2"/>
+            <text x="245" y="60" font-size="10" font-weight="700" fill="#111">PK id, issue_key (PAY-1042)</text>
+            <text x="245" y="75" font-size="10" font-weight="700" fill="#111">type: EPIC|STORY|TASK|SUBTASK</text>
+            <text x="245" y="90" font-size="10" font-weight="700" fill="#111">FK parent_id, epic_id -&gt; issues</text>
+            <text x="245" y="105" font-size="10" font-weight="700" fill="#111">description (JSONB), status</text>
+            <text x="245" y="120" font-size="10" font-weight="700" fill="#111">board_rank (LexoRank), version</text>
+
+            <!-- Self loop on issues -->
+            <path d="M 380 16 C 380 -2, 435 -2, 435 16" fill="none" stroke="#111" stroke-width="2"/>
+            <text x="415" y="12" font-size="9" font-weight="900" fill="#e11d48">parent</text>
+
+            <rect x="520" y="20" width="180" height="104" fill="#fda4af" stroke="#111" stroke-width="2.5"/>
+            <text x="610" y="40" text-anchor="middle" font-size="12" font-weight="900" fill="#111">comments (threaded)</text>
+            <line x1="520" y1="47" x2="700" y2="47" stroke="#111" stroke-width="2"/>
+            <text x="530" y="64" font-size="10" font-weight="700" fill="#111">PK id, FK issue_id</text>
+            <text x="530" y="79" font-size="10" font-weight="700" fill="#111">FK parent_comment_id</text>
+            <text x="530" y="94" font-size="10" font-weight="700" fill="#111">FK root_comment_id</text>
+            <text x="530" y="109" font-size="10" font-weight="700" fill="#111">body, depth, is_deleted</text>
+
+            <rect x="30" y="175" width="145" height="62" fill="#a3e635" stroke="#111" stroke-width="2.5"/>
+            <text x="102" y="195" text-anchor="middle" font-size="11" font-weight="900" fill="#111">sprints</text>
+            <line x1="30" y1="202" x2="175" y2="202" stroke="#111" stroke-width="2"/>
+            <text x="40" y="220" font-size="10" font-weight="700" fill="#111">1 : N -&gt; issues</text>
+
+            <rect x="210" y="175" width="150" height="62" fill="#c084fc" stroke="#111" stroke-width="2.5"/>
+            <text x="285" y="195" text-anchor="middle" font-size="11" font-weight="900" fill="#111">issue_labels (M:N)</text>
+            <line x1="210" y1="202" x2="360" y2="202" stroke="#111" stroke-width="2"/>
+            <text x="220" y="220" font-size="10" font-weight="700" fill="#111">issue_id, label_id</text>
+
+            <rect x="390" y="175" width="150" height="62" fill="#fde047" stroke="#111" stroke-width="2.5"/>
+            <text x="465" y="195" text-anchor="middle" font-size="11" font-weight="900" fill="#111">attachments</text>
+            <line x1="390" y1="202" x2="540" y2="202" stroke="#111" stroke-width="2"/>
+            <text x="400" y="220" font-size="10" font-weight="700" fill="#111">FK issue_id, s3_key</text>
+
+            <rect x="565" y="175" width="135" height="62" fill="#fb923c" stroke="#111" stroke-width="2.5"/>
+            <text x="632" y="195" text-anchor="middle" font-size="11" font-weight="900" fill="#111">issue_history</text>
+            <line x1="565" y1="202" x2="700" y2="202" stroke="#111" stroke-width="2"/>
+            <text x="575" y="220" font-size="10" font-weight="700" fill="#111">field, old, new</text>
+
+            <line x1="170" y1="58" x2="235" y2="58" stroke="#111" stroke-width="2.2"/>
+            <text x="195" y="51" font-size="10" font-weight="900" fill="#111">1:N</text>
+            <line x1="450" y1="68" x2="520" y2="68" stroke="#111" stroke-width="2.2"/>
+            <text x="476" y="61" font-size="10" font-weight="900" fill="#111">1:N</text>
+            <line x1="102" y1="175" x2="260" y2="138" stroke="#111" stroke-width="2"/>
+            <line x1="285" y1="175" x2="310" y2="138" stroke="#111" stroke-width="2"/>
+            <line x1="465" y1="175" x2="380" y2="138" stroke="#111" stroke-width="2"/>
+            <line x1="632" y1="175" x2="430" y2="138" stroke="#111" stroke-width="2"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Modeling Epic &rarr; Story &rarr; Task &rarr; Subtask</h2>
+        <p><strong>Why ONE <code>issues</code> table instead of 4 separate tables (<code>epics</code>, <code>stories</code>, <code>tasks</code>, <code>subtasks</code>)?</strong> Because every type shares 90% of its columns (title, description, comments, attachments, status, assignee, history, key <code>PAY-123</code>). Keeping separate tables would force <code>comments</code>, <code>attachments</code>, and <code>issue_history</code> into ugly polymorphic joins!</p>
+        <ul>
+          <li><strong>Allowed hierarchy rules (enforced in service layer):</strong> <code>EPIC</code> (top) &rarr; <code>STORY / TASK / BUG</code> (<code>parent_id = epic.id</code>) &rarr; <code>SUBTASK</code> (<code>parent_id = story.id</code>, inherits <code>epic_id</code>!).</li>
+          <li><strong>Why store BOTH <code>parent_id</code> AND <code>epic_id</code>?</strong> <code>epic_id</code> lets you compute an Epic's entire progress bar (<em>"14 of 20 items DONE"</em>) in <strong>one simple indexed query</strong> instead of recursive SQL!</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>epic_progress.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- Epic progress rollup in 1 single query (no recursion!)
+SELECT status, COUNT(*) AS cnt, COALESCE(SUM(story_points), 0) AS pts
+FROM issues
+WHERE epic_id = 101
+GROUP BY status;</pre>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Modeling Nested Comments &amp; Replies (Deep Dive)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Approach</th><th>Read Full Thread</th><th>Insert Reply</th><th>Best For</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Adjacency List</strong> (<code>parent_id</code> only)</td><td>Needs Recursive CTE</td><td><code>O(1)</code></td><td>Infinite-depth Reddit trees (slow reads)</td></tr>
+              <tr><td><strong>Materialized Path</strong> (<code>1/45/89</code>)</td><td><code>LIKE '1/45/%'</code></td><td><code>O(1)</code></td><td>Medium nested trees; path edits hurt</td></tr>
+              <tr><td><strong>2-Level Flat Thread</strong> (<code>root_comment_id</code> + <code>parent_comment_id</code>)</td><td><strong>1 indexed query, zero recursion!</strong></td><td><code>O(1)</code></td><td><strong>Jira / Slack / GitHub / YouTube!</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>comments_queries.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- Fetch top-level comments AND all their replies in exact display order (1 query!):
+SELECT id, author_id, parent_comment_id, root_comment_id, depth,
+       CASE WHEN is_deleted THEN '[comment deleted]' ELSE body END AS body,
+       created_at
+FROM comments
+WHERE issue_id = 1042
+ORDER BY COALESCE(root_comment_id, id) ASC,   -- groups each reply right under its root!
+         (root_comment_id IS NOT NULL) ASC,   -- root comment comes first (false &lt; true)
+         created_at ASC;</pre>
+        </div>
+        <p><strong>Deleting a comment that has replies:</strong> Never hard-delete it (that orphans or wipes out other users' replies!). Set <code>is_deleted = true</code> and render <em>"[comment deleted]"</em> while keeping the thread structure intact.</p>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Low-Level Design (LLD) — Class Structure &amp; Patterns</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Core Domain Model &amp; Service Relationships</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">IssueService
+  ├── depends on ──► IssueRepository      (PostgreSQL persistence)
+  ├── depends on ──► PermissionService    (RBAC: ADMIN / MEMBER / VIEWER)
+  ├── depends on ──► WorkflowEngine       (validates status transitions: State/Rule Table)
+  ├── depends on ──► RankGenerator        (computes LexoRank string between neighbors)
+  └── publishes  ──► DomainEventPublisher (Outbox: IssueCreated, StatusChanged, CommentReplied)
+
+Issue { id, key, type, parentId, epicId, title, description, status, rank, version }
+Comment { id, issueId, authorId, rootCommentId, parentCommentId, body, deleted }
+IssueHistory { issueId, actorId, field, oldVal, newVal, createdAt }</pre>
+        </div>
+        <ul>
+          <li><strong>Patterns used cleanly:</strong> <em>Strategy / Rule Table</em> (custom project workflows), <em>Observer / Domain Events</em> (audit history, search sync, notifications), <em>Chain of Responsibility</em> (validation → RBAC → workflow → save), and <em>Optimistic Locking</em> (<code>version</code> field).</li>
+        </ul>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> LLD — Workflow Validation &amp; Move Logic (Java)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>IssueService.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">enum IssueType { EPIC, STORY, TASK, BUG, SUBTASK }
+enum Status    { TODO, IN_PROGRESS, IN_REVIEW, DONE }
+
+class HierarchyPolicy {
+    static boolean isAllowedParent(IssueType child, IssueType parent) {
+        return switch (child) {
+            case EPIC -&gt; parent == null;
+            case STORY, TASK, BUG -&gt; parent == null || parent == IssueType.EPIC;
+            case SUBTASK -&gt; parent == IssueType.STORY || parent == IssueType.TASK || parent == IssueType.BUG;
+        };
+    }
+}
+
+class WorkflowEngine {
+    private static final Map&lt;Status, Set&lt;Status&gt;&gt; ALLOWED = Map.of(
+        Status.TODO,        Set.of(Status.IN_PROGRESS),
+        Status.IN_PROGRESS, Set.of(Status.TODO, Status.IN_REVIEW),
+        Status.IN_REVIEW,   Set.of(Status.IN_PROGRESS, Status.DONE),
+        Status.DONE,        Set.of(Status.IN_PROGRESS)   // reopen
+    );
+
+    void validateTransition(Status from, Status to) {
+        if (from == to) return; // pure reorder inside same column!
+        if (!ALLOWED.getOrDefault(from, Set.of()).contains(to)) {
+            throw new IllegalStateException("Cannot transition " + from + " -&gt; " + to);
+        }
+    }
+}
+
+@Transactional
+public Issue moveIssue(String key, Status target, String prevRank, String nextRank,
+                       int expectedVersion, long actorId) {
+    Issue issue = issueRepo.findByKey(key).orElseThrow();
+    authService.requireRole(issue.projectId(), actorId, Role.MEMBER);
+    workflow.validateTransition(issue.status(), target);
+
+    String newRank = rankGen.between(prevRank, nextRank);
+    int updated = issueRepo.updatePositionWithVersion(
+        issue.id(), target, newRank, expectedVersion
+    );
+    if (updated == 0) {
+        throw new ConflictException("Issue was modified by someone else. Please refresh.");
+    }
+
+    historyRepo.save(new IssueHistory(issue.id(), actorId, "status",
+        issue.status().name(), target.name()));
+    outbox.publish(new IssueMovedEvent(issue.id(), issue.projectId(), target, newRank));
+    return issue;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Drag-and-Drop Board Ordering (LexoRank Explained!)</h2>
+        <p><strong>Naive bug:</strong> Storing <code>position = 1, 2, 3, ..., 10000</code> means dragging card #10,000 to position #1 forces updating <strong>10,000 rows inside one lock-heavy transaction</strong>!</p>
+        <p><strong>How Jira actually solves it (LexoRank):</strong> Give each card a lexicographically sortable <em>string</em> key (like <code>"aaa"</code>, <code>"bbb"</code>, <code>"ccc"</code> — or Jira's bucketed base-36 strings <code>"0|hzzzzz:"</code>). To drop a card <em>between</em> <code>"aaa"</code> and <code>"bbb"</code>, simply compute the midpoint string <strong><code>"aam"</code></strong> — updating <strong>just 1 single row!</strong></p>
+        <div class="code-block">
+          <div class="code-header"><span>LexoRank In Practice</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Before:  [Card A: "aaa"]   [Card B: "bbb"]   [Card C: "ccc"]
+Drag C between A and B:
+         [Card A: "aaa"]   [Card C: "aam"]   [Card B: "bbb"]   &lt;-- ONLY 1 DB UPDATE!
+
+When strings ever get too long (after hundreds of drops in the exact same gap):
+  A background job rebalances column strings cleanly back to short evenly spaced ranks!</pre>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Atomic Issue Keys (<code>PAY-1042</code>)</h2>
+        <p>Every project needs readable sequential keys (<code>PAY-1</code>, <code>PAY-2</code>...) with <strong>zero duplicate keys</strong> even when 50 engineers click "Create Issue" at the exact same millisecond.</p>
+        <div class="code-block">
+          <div class="code-header"><span>atomic_issue_key.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- Inside the SAME transaction as INSERT INTO issues:
+UPDATE projects
+SET issue_counter = issue_counter + 1
+WHERE id = 7
+RETURNING project_key, issue_counter;
+-- Returns ('PAY', 1042) -&gt; issue_key = 'PAY-1042'!
+-- Row lock is held for microseconds; if INSERT fails, counter rolls back cleanly!</pre>
+        </div>
+        <p><em>Scaling tip:</em> For a massive project receiving 1,000 creates/sec, allocate small counter blocks (e.g., 50 numbers at a time in memory per pod) if minor gaps on pod crash are acceptable.</p>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Rich Descriptions &amp; Concurrent Editing</h2>
+        <ul>
+          <li><strong>Storage format:</strong> Store structured document JSON (Atlassian Document Format / ProseMirror JSON in <code>JSONB</code>) or sanitized Markdown — <strong>never render raw unsanitized HTML</strong> (prevents stored XSS!).</li>
+          <li><strong>Handling two users editing the description simultaneously:</strong>
+            <ul>
+              <li><em>Standard Jira approach (simple &amp; safe):</em> Optimistic locking via <code>version</code>! Save sends <code>version: 4</code>; if DB is now at <code>version: 5</code>, return <code>409 Conflict</code> with latest text so the user can merge instead of silently overwriting a teammate's paragraph.</li>
+              <li><em>Real-time Google-Docs-style co-editing (if requested):</em> WebSocket room per issue using a <strong>CRDT</strong> (Yjs / Automerge) or OT server, periodically snapshotting JSONB back to Postgres.</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Attachments &amp; Search (JQL)</h2>
+        <ul>
+          <li><strong>Attachments:</strong> API checks permission &amp; file size &rarr; returns a 5-minute <strong>S3 presigned PUT URL</strong> &rarr; client uploads straight to S3 (zero API memory pressure!) &rarr; saves metadata row (<code>s3_key</code>, <code>mime_type</code>, <code>size_bytes</code>) &rarr; serves downloads via presigned GET / CDN.</li>
+          <li><strong>JQL Search:</strong> Postgres <code>LIKE '%login%'</code> can't scale across 1B tickets. Consume Kafka events (<code>issue.created/updated</code>) into <strong>OpenSearch</strong> with structured fields (<code>project_key</code>, <code>status</code>, <code>assignee_id</code>, <code>labels</code>, <code>updated_at</code>) plus full-text analyzed <code>title</code> &amp; <code>description</code>. Always inject the user's allowed <code>project_id</code> filter at query time so search never leaks private projects!</li>
+        </ul>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Real-Time Board Updates &amp; Notifications</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Live Board Sync + Mention Notifications</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">User A moves PAY-1042 ──► Postgres + Outbox commit ──► Kafka "issue.updated"
+  ├──► Consumer 1: Redis Pub/Sub "board:proj-7" ──► WS Gateways ──► User B's board updates live!
+  ├──► Consumer 2: OpenSearch indexer (updates search index in ~1s)
+  └──► Consumer 3: Notification worker (dedup by event_id, fans out to watchers &amp; @mentions
+                   via separate Email / Push / In-App queues!)</pre>
+        </div>
+        <p>Keep WebSocket payloads tiny (just changed issue fields + new <code>rank</code> + <code>version</code>) so clients patch the board card smoothly without refetching 500 tickets.</p>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> 8 Scenario-Based Questions &amp; Clear Solutions</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Scenario</th><th>Exact Design / Solution</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. Two users drag the same ticket to different columns simultaneously</strong></td><td>Optimistic locking: <code>UPDATE issues SET status=?, board_rank=?, version=version+1 WHERE id=? AND version=?</code>. Winner gets <code>200 OK</code>; loser gets <code>0</code> rows &rarr; <code>409 Conflict</code> and refreshes the card live.</td></tr>
+              <tr><td><strong>2. User A saves description while User B already saved a newer edit</strong></td><td>Same <code>version</code> check catches it before overwriting! Return <code>409 Conflict</code> with User B's text so User A reviews/merges (or use CRDTs if live co-editing is required).</td></tr>
+              <tr><td><strong>3. Delete a comment that already has 12 nested replies</strong></td><td><strong>Soft delete</strong> (<code>is_deleted = true</code>). Keep the row in DB, render <em>"[comment deleted]"</em>, so all 12 child replies stay attached in context.</td></tr>
+              <tr><td><strong>4. Convert a <code>Task</code> into a <code>Subtask</code> (or <code>Story</code> into an <code>Epic</code>)</strong></td><td>Validate hierarchy rules in one transaction: a <code>Task</code> with existing subtasks cannot become a <code>Subtask</code> until its children are detached/re-parented. Update <code>issue_type</code>, <code>parent_id</code>, and recompute <code>epic_id</code> for affected descendants + write an <code>issue_history</code> entry.</td></tr>
+              <tr><td><strong>5. Board has 50,000 tickets and loads slowly</strong></td><td>Archive closed/<code>DONE</code> tickets older than 30 days (partial index <code>WHERE is_archived = false</code>), return only lightweight card fields (no descriptions/comments!), paginate per column, and cache active boards in Redis (invalidate on <code>issue.updated</code>).</td></tr>
+              <tr><td><strong>6. Move ticket from Project <code>PAY-42</code> to <code>SEC-19</code> without breaking old links</strong></td><td>Generate a new key <code>SEC-19</code> from <code>SEC.issue_counter</code>, keep the <em>same</em> immutable internal <code>issue.id</code>, and insert <code>('PAY-42' &rarr; issue.id)</code> into an <code>issue_key_aliases</code> table so old URLs redirect seamlessly!</td></tr>
+              <tr><td><strong>7. Prevent circular dependency ("A blocks B blocks C blocks A")</strong></td><td>Before inserting <code>(A BLOCKS B)</code> into <code>issue_links</code>, run a short BFS/DFS starting from <code>B</code> along <code>BLOCKS</code> edges — if it reaches <code>A</code>, reject with <code>400 Bad Request</code>! (Cap traversal depth for safety.)</td></tr>
+              <tr><td><strong>8. One viral company-wide ticket gets 20,000 simultaneous viewers</strong></td><td>Hot-key defense: add a tiny <strong>2–5 s local L1 in-memory cache</strong> in front of Redis for read-heavy issue payloads, push live edits via WebSocket pub/sub instead of polling, and debounce viewer-presence counts.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Scaling, Sharding &amp; Reliability Summary</h2>
+        <ul>
+          <li><strong>Shard key (when DB exceeds one primary):</strong> Shard by <strong><code>workspace_id</code></strong>! Every project, issue, sprint, comment, and board query lives inside one workspace — so 99% of queries stay single-shard with full ACID transactions!</li>
+          <li><strong>Read/Write split:</strong> Route boards, comments, and history reads to Postgres read replicas + Redis (route user's own reads to primary for 2–3 s after a write for <em>read-your-writes</em> consistency).</li>
+          <li><strong>No silent data loss:</strong> Transactional Outbox ensures every DB commit eventually reaches OpenSearch, WebSockets, and Notifications (with idempotent consumers + DLQ).</li>
+          <li><strong>Multi-AZ HA &amp; Backups:</strong> Standby primary for automatic failover (&lt;30 s RTO), continuous WAL archiving for point-in-time recovery (RPO &lt;5 s), and S3 versioning for attachments.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Self-contained Jira System Design Guide (HLD + LLD + Schema)</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>
