@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="violet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: System Design — Complete Interview Guide</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: System Design</h1>
+      <p class="subtitle">Learn distributed systems from first principles AND pass your interview — plain-English intuition, worked math, step-by-step diagrams, trade-offs, and 5 full mock-interview blueprints.</p>
+      <div class="meta-badges">
+        <span class="badge">30 Deep Sections</span>
+        <span class="badge">Worked Examples</span>
+        <span class="badge">5 Mock Walkthroughs</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. What Is System Design?</a></li>
+          <li><a href="#s2">2. Back-of-the-Envelope Estimation</a></li>
+          <li><a href="#s3">3. Vertical vs Horizontal Scaling</a></li>
+          <li><a href="#s4">4. Networking Essentials</a></li>
+          <li><a href="#s5">5. Load Balancing &amp; Proxies</a></li>
+          <li><a href="#s6">6. Content Delivery Networks (CDN)</a></li>
+          <li><a href="#s7">7. Consistent Hashing</a></li>
+          <li><a href="#s8">8. Relational DBs &amp; Indexing</a></li>
+          <li><a href="#s9">9. NoSQL &amp; Data Modeling</a></li>
+          <li><a href="#s10">10. Replication &amp; Read Replicas</a></li>
+          <li><a href="#s11">11. Partitioning &amp; Sharding</a></li>
+          <li><a href="#s12">12. Distributed ID Generation</a></li>
+          <li><a href="#s13">13. Caching Fundamentals</a></li>
+          <li><a href="#s14">14. Cache Failures &amp; Hot Keys</a></li>
+          <li><a href="#s15">15. CAP &amp; PACELC Theorems</a></li>
+          <li><a href="#s16">16. Consistency Models &amp; Quorums</a></li>
+          <li><a href="#s17">17. Consensus &amp; Leader Election</a></li>
+          <li><a href="#s18">18. Distributed Locks &amp; Leases</a></li>
+          <li><a href="#s19">19. Queues, Pub/Sub &amp; Streams</a></li>
+          <li><a href="#s20">20. Rate Limiting Algorithms</a></li>
+          <li><a href="#s21">21. Probabilistic Data Structures</a></li>
+          <li><a href="#s22">22. Blob Storage &amp; Media Pipelines</a></li>
+          <li><a href="#s23">23. Search &amp; Inverted Indexes</a></li>
+          <li><a href="#s24">24. Reliability &amp; Multi-Region HA</a></li>
+          <li><a href="#s25">25. Blueprint: URL Shortener</a></li>
+          <li><a href="#s26">26. Blueprint: News Feed</a></li>
+          <li><a href="#s27">27. Blueprint: Real-Time Chat</a></li>
+          <li><a href="#s28">28. Blueprint: Notification System</a></li>
+          <li><a href="#s29">29. Blueprint: Search Autocomplete</a></li>
+          <li><a href="#s30">30. Interview Framework &amp; Cheat Sheet</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#practice-blueprints">Practice Blueprints</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> What Is System Design?</h2>
+        <p><strong>Think of it like city planning.</strong> Writing code is like building one house. System design is designing roads, water pipes, power plants, and backup generators so <em>millions</em> of people can live in the city without traffic jams or blackouts when one power line snaps.</p>
+        <p>Every system design starts by splitting the problem into two questions:</p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Functional Requirements ("What?")</h4>
+            <ul>
+              <li>Exact user actions &amp; core features.</li>
+              <li>Example for Twitter: post a tweet, follow users, view home timeline.</li>
+              <li>Keep it tight: pick the <strong>top 3–4</strong> flows for an interview.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Non-Functional Requirements ("How well?")</h4>
+            <ul>
+              <li><strong>Scale:</strong> DAU, QPS, storage/year.</li>
+              <li><strong>Latency:</strong> e.g., feed loads in &lt;200 ms p99.</li>
+              <li><strong>Availability vs Consistency:</strong> OK with 2-second stale feed? Never OK with double-charging a card!</li>
+            </ul>
+          </div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Canonical Web Architecture — Notice Where Each Piece Lives</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Client ──► DNS ──► CDN (static images/JS/video cached near user)
+                    │
+                    ▼
+             [Load Balancer / L7]  (spreads traffic, terminates TLS)
+               │              │
+               ▼              ▼
+          [App Server]   [App Server]  (stateless! add more anytime)
+           │    │    │
+     ┌─────┘    │    └─────────┐
+     ▼          ▼              ▼
+ [Redis]   [Primary DB]   [Message Queue] ──► [Async Workers]
+ (fast!)    (source of         (slow jobs:        │
+              truth)            emails/video)     ▼
+                │                          [Object Store / Search]
+                ▼
+         [Read Replicas] (scale reads)</pre>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Back-of-the-Envelope Estimation</h2>
+        <p><strong>Why do this?</strong> Before picking one database vs twenty shards, you need to know if you're building a neighborhood coffee shop (50 req/s) or Starbucks worldwide (500,000 req/s). Interviewers don't want exact decimals — they want <strong>fast, rounded order-of-magnitude math</strong>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Anchor / Latency</th><th>Approx. Value</th><th>Real-World Intuition</th></tr></thead>
+            <tbody>
+              <tr><td>RAM read</td><td>~100 ns</td><td>Grabbing a pen on your desk</td></tr>
+              <tr><td>NVMe SSD read</td><td>~100 µs (0.1 ms)</td><td>Walking to the next room (1,000× slower than RAM)</td></tr>
+              <tr><td>Same-DC network hop</td><td>~0.5 ms</td><td>Calling a coworker on the same floor</td></tr>
+              <tr><td>Cross-continent RTT</td><td>~100–150 ms</td><td>Light moving through fiber US &harr; Europe</td></tr>
+              <tr><td>1 day in seconds</td><td>86,400 s &rarr; <strong>10⁵ s</strong></td><td>Round to 100,000 so division is instant!</td></tr>
+              <tr><td>Data scale units</td><td>10⁶ = MB, 10⁹ = GB, 10¹² = TB</td><td>1M users × 1 KB = 1 GB</td></tr>
+              <tr><td>Peak multiplier</td><td><strong>3×–5× average QPS</strong></td><td>Traffic spikes during lunch, drops at 3 AM</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Step-by-Step Worked Example (Always Talk Out Loud Like This)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Prompt: "Design an Instagram-like photo feed" (assume 100M DAU)
+1. Writes/day:   10% upload 1 photo/day = 10M photos/day
+   Write QPS:    10M / 10⁵ s = 100 photos/sec  (peak ~300–500/s)
+2. Reads/day:    each user views 50 feeds/day = 5B reads/day
+   Read QPS:     5B / 10⁵ s = 50,000 reads/sec (peak ~150k/s)  --&gt; READ-HEAVY (500:1!)
+3. Storage:      avg photo = 2 MB
+   Per day:      10M × 2 MB = 20 TB/day
+   Per year:     20 TB × 365 ≈ 7.3 PB/year --&gt; MUST use Object Storage (S3) + CDN, NOT Postgres!
+4. Metadata:     1 KB per photo row × 10M/day = 10 GB/day ≈ 3.6 TB/year --&gt; Easily fits in sharded DB</pre>
+        </div>
+        <div class="callout"><strong>Decision rule from the math:</strong> Always turn your numbers into an <em>architectural decision</em>! Don't just calculate "50k read QPS" and stop — say: <em>"Since one Postgres node handles roughly 5k–10k read QPS, we definitely need Redis caching and read replicas."</em></div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Vertical vs Horizontal Scaling</h2>
+        <p><strong>Analogy:</strong> You need to deliver 10× more packages. <strong>Vertical scaling</strong> buys a bigger truck (more CPU, RAM, NVMe on one machine). <strong>Horizontal scaling</strong> hires 10 normal vans (more commodity servers behind a load balancer).</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Factor</th><th>Vertical (Scale Up)</th><th>Horizontal (Scale Out)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Speed to do</strong></td><td>Fast (upgrade instance size)</td><td>Needs stateless design + load balancer</td></tr>
+              <tr><td><strong>Upper limit</strong></td><td>Hard hardware &amp; price ceiling</td><td>Scales nearly indefinitely</td></tr>
+              <tr><td><strong>Fault tolerance</strong></td><td>Single point of failure (SPOF)</td><td>One machine dies &rarr; others keep serving</td></tr>
+              <tr><td><strong>Best used for</strong></td><td>Early MVP, single relational DB</td><td>Web/API tiers, workers, distributed stores</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>The Secret Requirement for Horizontal Scaling: Statelessness</h3>
+        <p>If Server A stores a user's login session or uploaded avatar on its own local hard drive, the next request landing on Server B fails! Make app servers <strong>stateless</strong> by pushing sessions into <strong>Redis</strong> (or signed JWTs) and files into <strong>S3</strong>. Then any server can serve any user, and you can autoscale from 4 to 400 servers automatically.</p>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Networking Essentials for System Design</h2>
+        <p>Every request travels through a stack of choices that dictate speed, reliability, and whether the server can "push" live updates to clients.</p>
+        <ul>
+          <li><strong>DNS (Phonebook of the internet):</strong> Turns <code>api.example.com</code> into an IP address. Cached at browser, OS, ISP, and resolver layers up to its <code>TTL</code>. <em>Trade-off:</em> Long TTL = faster lookups; short TTL (30–60 s) = faster failover when switching regions.</li>
+          <li><strong>TCP vs UDP:</strong> TCP guarantees every byte arrives in order (via 3-way handshake + ACKs + retransmission) — great for REST, DBs, payments. UDP skips delivery guarantees for lower latency — great for video calls, live gaming, and QUIC (HTTP/3).</li>
+          <li><strong>HTTP/1.1 &rarr; HTTP/2 &rarr; HTTP/3:</strong> HTTP/1.1 opens multiple TCP connections. HTTP/2 multiplexes many requests over <em>one</em> TCP connection (header compression + bidirectional gRPC). HTTP/3 runs over QUIC/UDP so one dropped packet doesn't stall every other stream (head-of-line blocking).</li>
+        </ul>
+        <h3>Picking a Real-Time Client Update Pattern</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mechanism</th><th>Direction</th><th>How It Works</th><th>Best For</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Short Polling</strong></td><td>Client &rarr; Server</td><td>Repeats <code>GET</code> every N sec (wasteful)</td><td>Quick prototypes only</td></tr>
+              <tr><td><strong>Long Polling</strong></td><td>Client &rarr; Server</td><td>Server holds request open until new data arrives</td><td>Simple rare notifications</td></tr>
+              <tr><td><strong>SSE (Server-Sent Events)</strong></td><td>Server &rarr; Client</td><td>Single persistent HTTP stream (auto-reconnects!)</td><td>Live scores, stock tickers, AI streaming</td></tr>
+              <tr><td><strong>WebSockets</strong></td><td>Both ways</td><td>Full-duplex persistent TCP tunnel</td><td>Chat, multiplayer games, Google Docs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Load Balancing &amp; Reverse Proxies</h2>
+        <p><strong>Analogy:</strong> A restaurant host standing at the door. Instead of 100 diners rushing the same waiter, the host checks which waiters are free (health checks) and seats groups evenly across the floor.</p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Layer 4 (Transport: TCP/UDP)</h4>
+            <ul>
+              <li>Sees only IP + port (never reads HTTP).</li>
+              <li>Ultra-fast, minimal CPU overhead (e.g., AWS NLB).</li>
+              <li>Great for raw TCP, game servers, massive L4 ingress.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Layer 7 (Application: HTTP/gRPC)</h4>
+            <ul>
+              <li>Reads URL path, headers, cookies, JWTs.</li>
+              <li>Routes <code>/api</code> vs <code>/images</code>, does TLS termination, canary splits (e.g., NGINX, Envoy, ALB).</li>
+              <li>Slightly higher CPU cost for far smarter routing.</li>
+            </ul>
+          </div>
+        </div>
+        <h3>Routing Algorithms (Which Server Gets the Request?)</h3>
+        <ul>
+          <li><strong>Round Robin / Weighted:</strong> Cycles 1, 2, 3 (give bigger servers higher weights).</li>
+          <li><strong>Least Connections:</strong> Sends to whoever has the fewest active requests — better when request durations vary widely (e.g., fast reads vs slow exports).</li>
+          <li><strong>Consistent Hashing:</strong> Pins a user/key to the same server so warm in-memory caches hit more often.</li>
+        </ul>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Content Delivery Networks (CDN)</h2>
+        <p><strong>Analogy:</strong> Instead of shipping every book from one warehouse in New York, Amazon keeps popular bestsellers in local warehouses in Mumbai, London, and Tokyo. Users get content in <strong>10 ms instead of 200 ms</strong>, and your origin servers stay cool.</p>
+        <ul>
+          <li><strong>Pull CDN (most common):</strong> First user in Tokyo triggers a miss &rarr; CDN pulls from origin &rarr; caches at edge using <code>Cache-Control: public, max-age=86400</code>. Next 10,000 users in Tokyo hit the edge directly!</li>
+          <li><strong>Push CDN:</strong> You proactively upload large assets (game patches, movies) to edge nodes before launch day. Saves cold-miss storms on rare huge files.</li>
+          <li><strong>Cache Invalidation / Busting:</strong> Hardest part! Either append a content hash to URLs (<code>bundle.a1b2c3.js</code>, cache forever) or call the CDN purge API when content changes.</li>
+        </ul>
+        <div class="callout"><strong>Bonus power:</strong> CDNs aren't just for images/CSS. They absorb volumetric DDoS attacks, terminate TLS close to the user, and can cache public API GETs (e.g., product pages) for 5–60 seconds to shield your database from viral traffic spikes.</div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Consistent Hashing</h2>
+        <p><strong>The problem it solves:</strong> Suppose you have 4 cache servers and route keys with <code>hash(key) % 4</code>. One server crashes, so now you divide by <code>3</code>. Almost <strong>every single key</strong> changes servers (75%+ cache miss storm!) and your database melts down.</p>
+        <p><strong>The brilliant idea:</strong> Map both <em>servers</em> and <em>keys</em> onto the same circular number ring (<code>0</code> to <code>2³² − 1</code>). To find which server owns a key, walk <strong>clockwise</strong> until you hit the first server!</p>
+        <div class="code-block">
+          <div class="code-header"><span>Consistent Hashing Ring (Adding Node D Only Affects One Arc!)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">              0° (Node A)
+           .─────●─────.
+        ╱                 ╲
+Node C ●                   ● Key "user:99" ──► walks clockwise ──► hits Node B
+        ╲       ● Node D  ╱  (Adding D steals ONLY keys between A and D!)
+           '─────●─────'
+             180° (Node B)</pre>
+        </div>
+        <h3>Why Virtual Nodes (vnodes) Are Mandatory</h3>
+        <p>With only 3 physical nodes, random hashing might clump two servers together, leaving one poor server holding 70% of all keys. By giving each physical server <strong>100–200 virtual positions</strong> around the ring, keys spread smoothly (&lt;5% variance). When a node dies, its keys scatter evenly across <em>all</em> remaining servers — not dumped onto a single unlucky neighbor!</p>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Relational Databases &amp; Indexing</h2>
+        <p>Relational DBs (PostgreSQL, MySQL) are the default workhorse because they give you schemas, foreign keys, rich joins, and strict <strong>ACID</strong> transactions (Atomicity, Consistency, Isolation, Durability). The #1 reason they slow down? <strong>Missing or bad indexes</strong> causing full table scans.</p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>B-Tree Index (Read-Optimized)</h4>
+            <ul>
+              <li>Like a sorted book index — balanced tree of pages on disk.</li>
+              <li>Handles <code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>, and <code>ORDER BY</code> in <code>O(log n)</code>.</li>
+              <li>Updates modify pages in place (random disk I/O on massive writes).</li>
+              <li>Used by: PostgreSQL, MySQL InnoDB.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>LSM-Tree (Write-Optimized)</h4>
+            <ul>
+              <li>Writes append sequentially to an in-memory <strong>MemTable</strong> + WAL — blazingly fast!</li>
+              <li>Periodically flushes sorted immutable files (<strong>SSTables</strong>) and merges them in the background (compaction).</li>
+              <li>Reads check MemTable + Bloom filters + SSTables.</li>
+              <li>Used by: Cassandra, RocksDB, ScyllaDB.</li>
+            </ul>
+          </div>
+        </div>
+        <h3>3 Practical Indexing Rules</h3>
+        <ol>
+          <li><strong>Leftmost prefix rule:</strong> A composite index on <code>(user_id, created_at)</code> speeds up queries by <code>user_id</code> OR both columns — <em>not</em> by <code>created_at</code> alone! Put equality columns first, range columns last.</li>
+          <li><strong>Covering index:</strong> Including selected columns avoids bouncing back to the main table row (index-only scan).</li>
+          <li><strong>Indexes aren't free:</strong> Every index speeds up reads but slows down every <code>INSERT/UPDATE/DELETE</code> and consumes RAM.</li>
+        </ol>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> NoSQL &amp; Data Modeling</h2>
+        <p><strong>Don't pick NoSQL because "SQL doesn't scale."</strong> Modern Postgres scales remarkably far! Pick a NoSQL engine when its <em>data model and write/read distribution</em> fit your access pattern far better than joins.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Examples</th><th>Think of It Like...</th><th>Best Interview Use Case</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Key-Value</strong></td><td>Redis, DynamoDB</td><td>Giant distributed hash map</td><td>Sessions, shopping cart, URL shortener, rate limits</td></tr>
+              <tr><td><strong>Document</strong></td><td>MongoDB, Firestore</td><td>Folders of self-contained JSON files</td><td>Product catalog, CMS, flexible user settings</td></tr>
+              <tr><td><strong>Wide-Column</strong></td><td>Cassandra, ScyllaDB</td><td>Sorted map of rows grouped by partition key</td><td>Chat history, activity logs, massive time-ordered writes</td></tr>
+              <tr><td><strong>Graph</strong></td><td>Neo4j, Neptune</td><td>Whiteboard of nodes &amp; arrows</td><td>Friends-of-friends, fraud rings, org permissions</td></tr>
+              <tr><td><strong>Time-Series</strong></td><td>ClickHouse, TimescaleDB</td><td>Timestamped append-only ledger</td><td>Metrics, analytics events, IoT telemetry</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Database Scaling: Replication &amp; Read Replicas</h2>
+        <p><strong>Why replicate?</strong> Two reasons: survive a dead machine (durability/failover) and spread heavy reads across multiple copies.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Leader-Follower (Primary-Replica) Replication</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Writes ──► [ Primary / Leader ]
+              │  (WAL / binlog)
+              ├──► [ Read Replica 1 ] ◄── Reads
+              └──► [ Read Replica 2 ] ◄── Reads</pre>
+        </div>
+        <ul>
+          <li><strong>Synchronous replication:</strong> Primary waits for replica to save before replying <code>OK</code>. Zero data loss — <em>but</em> slower writes and blocks if the replica dies.</li>
+          <li><strong>Asynchronous replication (most common):</strong> Primary replies immediately and ships logs in the background. Fast — <em>but</em> creates <strong>replication lag</strong> (user updates profile, refreshes page, reads from stale replica, and thinks their edit vanished!).</li>
+          <li><strong>Multi-Leader:</strong> Two regions both accept writes locally for low latency, syncing async. Hard part: <strong>write conflicts</strong> (two users edit the same wiki line at once) &rarr; resolve with Last-Write-Wins (risky with clock skew), CRDTs, or app-level merge.</li>
+          <li><strong>Leaderless (Dynamo-style):</strong> No single leader — client writes to <code>W</code> of <code>N</code> nodes and reads from <code>R</code> of <code>N</code> nodes directly (see Section 16).</li>
+        </ul>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Database Scaling: Partitioning &amp; Sharding</h2>
+        <p>Replication scales <em>reads</em>, NOT <em>writes</em> or total disk size (every replica holds the full dataset). When one Primary hits its write QPS or storage wall, you <strong>shard</strong> — splitting rows horizontally across independent DB servers.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Strategy</th><th>Example</th><th>Pros</th><th>Watch Out For</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Range Sharding</strong></td><td>IDs 1–10M &rarr; S1, 10M–20M &rarr; S2</td><td>Fast range scans</td><td><strong>Hot shard!</strong> Newest IDs/dates hammer only the last shard</td></tr>
+              <tr><td><strong>Hash Sharding</strong></td><td><code>hash(user_id) % 8</code></td><td>Even write spread</td><td>Hard range scans; resharding hurts unless consistent hashing</td></tr>
+              <tr><td><strong>Directory / Lookup</strong></td><td>Config table maps <code>tenant_id &rarr; Shard</code></td><td>Flexible rebalancing</td><td>Lookup table is an extra hop &amp; critical dependency</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>The 3 Hardest Problems With Sharding</h3>
+        <ol>
+          <li><strong>Cross-shard joins &amp; transactions:</strong> Joining Shard 1 and Shard 4 in SQL is slow or impossible — choose a shard key that keeps related rows together (e.g., shard orders by <code>user_id</code>).</li>
+          <li><strong>Hotspots / Celebrity keys:</strong> Even hash sharding puts Taylor Swift's 100M followers on <em>one</em> shard. Fix with <strong>key salting</strong> (append <code>#0..9</code> random suffix across 10 shards) or caching.</li>
+          <li><strong>Resharding:</strong> Moving data live without downtime uses dual-write + background backfill + atomic cutover (or consistent hashing / Vitess).</li>
+        </ol>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Distributed ID Generation</h2>
+        <p>With 16 database shards, normal <code>AUTO_INCREMENT</code> gives you 16 different rows all with <code>id = 1</code>! Worse, sequential IDs let competitors scrape your business size (<code>/orders/10042</code>).</p>
+        <div class="code-block">
+          <div class="code-header"><span>Twitter Snowflake — 64-bit Sortable ID (Fits in BIGINT!)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">[ 1 bit |       41 bits       |    10 bits    |   12 bits    ]
+  sign       timestamp (ms)      machine / DC     sequence
+   0       ~69 years lifespan     1,024 nodes    4,096 IDs/ms/node
+
+Example throughput: 1,024 nodes × 4,096 IDs/ms ≈ 4 BILLION IDs per second!</pre>
+        </div>
+        <ul>
+          <li><strong>UUIDv4 (random 128-bit):</strong> Zero coordination, super simple — <em>but</em> 2× larger than BIGINT and random order fragments B-Tree index pages badly on huge write-heavy tables.</li>
+          <li><strong>UUIDv7 / ULID (sortable 128-bit):</strong> Puts a timestamp prefix in front of randomness — zero coordination <em>and</em> friendly to B-Trees!</li>
+          <li><strong>Snowflake (64-bit):</strong> Compact, sortable, zero runtime coordination — just assign unique machine IDs and guard against <strong>NTP clock drift</strong> going backwards (wait or alert if clock moves backward).</li>
+        </ul>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Caching Fundamentals</h2>
+        <p><strong>Why cache?</strong> Reading from Redis takes <strong>~0.5–1 ms</strong>; hitting a busy SQL join takes <strong>10–100 ms</strong>. Plus, the <strong>80/20 rule</strong> means 20% of keys usually serve 80% of all traffic — so a relatively tiny cache saves most of your database!</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Strategy</th><th>How It Works</th><th>Pros / Cons</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Cache-Aside (Lazy)</strong></td><td>App checks Redis. Miss? App queries DB, writes to Redis with TTL, returns.</td><td>Default winner! Only caches what's read; survives Redis crash (degrades slower).</td></tr>
+              <tr><td><strong>Write-Through</strong></td><td>App writes Redis &rarr; Redis sync-writes DB before returning.</td><td>Always fresh; adds write latency + caches data nobody may read.</td></tr>
+              <tr><td><strong>Write-Behind (Back)</strong></td><td>App writes Redis &rarr; Redis flushes batches to DB async.</td><td>Fastest writes (great for like counters); risks data loss if Redis dies before flush.</td></tr>
+              <tr><td><strong>Read-Through</strong></td><td>App only talks to cache layer, which fetches DB on miss.</td><td>Cleaner app code; tighter coupling to cache middleware.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Eviction Policies (when memory fills up):</strong> <code>LRU</code> (evict least recently used — best default), <code>LFU</code> (evict least frequently used — avoids one-off batch scans kicking out hot keys), always combine with a sensible <strong>TTL</strong>.</p>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Cache Failures &amp; Hot Keys</h2>
+        <p>Adding Redis fixes DB load — until Redis fails or expires in one of four classic production disasters:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Failure Mode</th><th>What Happens</th><th>Exact Fix to Say</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Stampede (Thundering Herd)</strong></td>
+                <td>One mega-popular key expires &rarr; 5,000 requests all miss and slam the DB at once</td>
+                <td><strong>Request coalescing (singleflight)</strong> so only 1 request hits DB while others wait; or background refresh before TTL expires</td>
+              </tr>
+              <tr>
+                <td><strong>Penetration</strong></td>
+                <td>Bot queries non-existent IDs (<code>user=-1</code>) &rarr; misses cache AND hits DB every single time</td>
+                <td>Cache negative results (<code>"NULL"</code> with 30–60 s TTL) or put a <strong>Bloom filter</strong> in front</td>
+              </tr>
+              <tr>
+                <td><strong>Avalanche</strong></td>
+                <td>500k keys share the exact same 1-hour TTL and all expire together (or Redis crashes cold)</td>
+                <td>Add <strong>random jitter</strong> to TTLs (<code>3600 + rand(0,300)</code>), HA Redis cluster, circuit breaker</td>
+              </tr>
+              <tr>
+                <td><strong>Hot Key</strong></td>
+                <td>One viral tweet exceeds a single Redis shard's network limit (~100k ops/s)</td>
+                <td>Tiny <strong>local L1 in-memory cache</strong> (1–3 s TTL) on each app server, or replicate key across N shards</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> CAP &amp; PACELC Theorems</h2>
+        <p><strong>Analogy:</strong> Two friends (Server A &amp; Server B) keep copies of a bank balance. The phone line between them snaps — a <strong>Network Partition (P)</strong>. A customer walks up to Server B asking to withdraw money. Server B has only <em>two</em> choices:</p>
+        <ul>
+          <li><strong>Choose Consistency (CP):</strong> <em>"Sorry, I can't reach Server A, so I refuse to serve you."</em> Data stays 100% accurate, but the system is temporarily unavailable. (Examples: bank ledger, seat booking, etcd, ZooKeeper.)</li>
+          <li><strong>Choose Availability (AP):</strong> <em>"Sure, here's the balance I last saw!"</em> System stays up, but Server A and B might diverge until the line heals. (Examples: social likes, DNS, shopping cart, Cassandra.)</li>
+        </ul>
+        <h3>Why PACELC Is Even Better</h3>
+        <p>Network partitions don't happen all day — most of the time the network is healthy! <strong>PACELC</strong> adds the missing half: <em>"If <strong>P</strong>artition, choose <strong>A</strong> or <strong>C</strong>; <strong>E</strong>lse (normal day), choose <strong>L</strong>atency vs <strong>C</strong>onsistency."</em></p>
+        <p>Example: Sync-replicated DBs stay consistent on normal days at the cost of higher write latency (<strong>PC/EC</strong>). Async-replicated DynamoDB replies fast immediately at the cost of slightly stale reads (<strong>PA/EL</strong>).</p>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Consistency Models &amp; Quorums</h2>
+        <p>Consistency isn't just "strong vs weak" — it's a spectrum. Picking the <em>weakest</em> model your business tolerates gives you dramatically better latency and availability.</p>
+        <ol>
+          <li><strong>Linearizable (Strongest):</strong> Once a write finishes, <em>every</em> user worldwide sees it immediately. Acts like one single box. Slowest (cross-DC round trips).</li>
+          <li><strong>Causal:</strong> Related events stay in order (you never see a reply before the comment it answers!), while unrelated events can arrive in different orders.</li>
+          <li><strong>Read-Your-Writes:</strong> <em>You</em> always see your own edit immediately, even if friends see it 2 seconds later.</li>
+          <li><strong>Eventual (Weakest):</strong> If no new writes arrive, all replicas eventually agree. Fast and super available (like DNS or view counters).</li>
+        </ol>
+        <h3>Quorum Math (Leaderless DBs like Dynamo / Cassandra)</h3>
+        <p>With <code>N</code> total replicas, require <code>W</code> write confirmations and read from <code>R</code> nodes. As long as <strong><code>W + R &gt; N</code></strong>, at least one node you read overlaps with the latest write set (pick the value with the newest version/timestamp).</p>
+        <p>Example (<code>N=3</code>): <code>W=2, R=2</code> = balanced strong overlap; <code>W=1, R=3</code> = super-fast writes, slow reads; <code>W=3, R=1</code> = super-fast reads, slow writes (breaks if 1 node is down).</p>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Consensus &amp; Leader Election</h2>
+        <p><strong>The problem:</strong> You have 5 cluster nodes. How do they agree on <em>who is the boss</em> and <em>which transactions happened in what exact order</em> — without two nodes both thinking they are the boss (<strong>split-brain</strong>)?</p>
+        <p><strong>How Raft (used in etcd, CockroachDB, Consul) solves it simply:</strong></p>
+        <ul>
+          <li><strong>Quorum Majority:</strong> Needs <code>⌊N/2⌋ + 1</code> votes to decide anything. A 3-node cluster survives 1 crash; 5 nodes survive 2. (Always use an <strong>odd</strong> number of nodes — 4 nodes doesn't tolerate more failures than 3!)</li>
+          <li><strong>Terms (Epochs):</strong> Every election increments a term number. A node ignores stale messages from older leaders automatically.</li>
+          <li><strong>Log Replication:</strong> Only the leader accepts writes, appends to followers, and marks a write <em>committed</em> only once a majority confirms.</li>
+        </ul>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Distributed Locks &amp; Leases</h2>
+        <p><strong>Example:</strong> Only 1 concert seat left (Seat A12). Two users hit "Buy" at the exact same millisecond on two different servers. Without coordination, you sell the same seat twice!</p>
+        <h3>How to Lock Safely (And the Subtle Trap!)</h3>
+        <div class="code-block">
+          <div class="code-header"><span>Safe Redis Lock (Acquire + Atomic Check-and-Delete)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-http">Acquire: SET seat:A12 "worker-A-uuid" NX PX 10000   # only if absent, auto-expire 10s
+Release: Lua script checks GET(seat:A12) == "worker-A-uuid" BEFORE DEL(seat:A12)</pre>
+        </div>
+        <p><strong>Wait — why can even a lock fail? (The GC Pause / Network Delay Trap)</strong></p>
+        <div class="code-block">
+          <div class="code-header"><span>Fencing Token Solution</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">1. Worker A gets lock + fencing token #33
+2. Worker A freezes (GC pause / slow network) for 15s --&gt; lock expires!
+3. Worker B gets lock + fencing token #34 --&gt; writes to DB (DB saves lastToken = 34)
+4. Worker A wakes up, tries to write with token #33 --&gt; DB REJECTS (33 &lt; 34)! ✓</pre>
+        </div>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> Queues, Pub/Sub &amp; Event Streams</h2>
+        <p><strong>Analogy:</strong> A coffee shop! Instead of the cashier making every latte while the line stalls (synchronous), the cashier writes orders on cups and puts them on a counter (queue). Baristas (workers) pull cups at their own steady pace — even if 50 people walk in at once!</p>
+        <div class="code-block">
+          <div class="code-header"><span>Kafka Partitioning &amp; Consumer Group Scaling</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Producer (key=userId) ──► Topic "orders"  [P0]  [P1]  [P2]
+                                            │     │     │
+Group A — Order Workers (3 active max):    [W0]  [W1]  [W2]  (strict order per partition!)
+Group B — Analytics (reads independently): [      A0      ]  (can replay past events!)</pre>
+        </div>
+        <ul>
+          <li><strong>Why queues save your system:</strong> <em>Decoupling</em> (slow email server won't break checkout), <em>load leveling</em> (smooths 10× traffic spikes), and <em>fan-out</em> (one <code>OrderPlaced</code> event triggers Billing, Inventory, AND Notifications).</li>
+          <li><strong>Ordering guarantee:</strong> Kafka guarantees ordering only <em>within one partition</em>. Use <code>orderId</code> or <code>userId</code> as the partition key when per-entity order matters.</li>
+          <li><strong>Failures:</strong> Brokers deliver <strong>at-least-once</strong> (duplicates happen!). Make workers <strong>idempotent</strong> and send poison messages to a <strong>Dead Letter Queue (DLQ)</strong> after max retries.</li>
+        </ul>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Rate Limiting Algorithms</h2>
+        <p><strong>Why?</strong> Stop abusive bots, protect downstream DBs from runaway retries, and enforce paid API tiers (e.g., 100 req/min on Free plan). Return <code>HTTP 429 Too Many Requests</code> + <code>Retry-After</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Algorithm</th><th>Simple Mental Model</th><th>Trade-Off</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Token Bucket</strong></td><td>Bucket holds max <code>B</code> tokens, refills at <code>R/s</code>. Each req spends 1 token.</td><td><strong>Industry favorite!</strong> Allows short legitimate bursts + tiny memory.</td></tr>
+              <tr><td><strong>Leaky Bucket</strong></td><td>Fixed queue dripping out at a strictly constant rate.</td><td>Smooths downstream load perfectly; bursts wait or drop.</td></tr>
+              <tr><td><strong>Fixed Window</strong></td><td>Simple counter per minute (<code>user:12:01</code>).</td><td>Easiest, but <strong>boundary bug:</strong> 100 reqs at 12:00:59 + 100 at 12:01:01 = 200 in 2 sec!</td></tr>
+              <tr><td><strong>Sliding Window Log</strong></td><td>Keep exact timestamp of every request in a sorted set.</td><td>100% accurate, zero boundary spike — uses lots of RAM.</td></tr>
+              <tr><td><strong>Sliding Window Counter</strong></td><td>Blends current + previous fixed-window counts proportionally.</td><td>Best balance of accuracy and O(1) memory.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> Probabilistic Data Structures</h2>
+        <p><strong>Why do they exist?</strong> Storing 1 billion visited URLs exactly in a HashSet takes tens of GB of RAM. Probabilistic structures trade a tiny ~1% approximation error for <strong>1000× less memory</strong>!</p>
+        <ul>
+          <li><strong>Bloom Filter ("Have I probably seen this?"):</strong> A bit array + <code>k</code> hashes. Guarantees <strong>0% false negatives</strong> (if it says NO, it's definitely NOT there) and a tiny false-positive rate (if it says YES, double-check DB). Used by web crawlers (seen URL?), Chrome safe browsing, and RocksDB/Cassandra (skip disk files that don't have the key).</li>
+          <li><strong>HyperLogLog ("How many unique users?"):</strong> Counts 100M unique visitors within ~1% accuracy using only <strong>~12 KB</strong> of memory (Redis <code>PFADD</code> / <code>PFCOUNT</code>)!</li>
+          <li><strong>Count-Min Sketch ("What are the Top-K trending items?"):</strong> Estimates stream frequencies in fixed memory — great for trending hashtags or spotting DDoS source IPs.</li>
+        </ul>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> Blob Storage &amp; Media Pipelines</h2>
+        <p><strong>Why NOT store photos/videos in Postgres or stream them through your API servers?</strong> Huge binary files bloat DB backups, wreck buffer caches, and tie up expensive app server RAM/bandwidth for seconds per upload.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Direct Presigned Upload Pattern (Zero Load on App Servers!)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">1. Client ──► API Server: "I want to upload video.mp4 (200 MB)"  (auth + quota check)
+2. API    ──► Client:     S3 Presigned PUT URL (expires in 5 min)
+3. Client ──► S3 Bucket:  Uploads chunks DIRECTLY (multipart + resumable on bad Wi-Fi!)
+4. S3 Event ──► Queue ──► Worker: Malware scan, thumbnail, transcode 360p/720p/1080p (HLS)
+5. Worker ──► DB (status=READY, cdn_url) + Serve via CDN worldwide</pre>
+        </div>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> Search &amp; Inverted Indexes</h2>
+        <p><strong>Why SQL fails:</strong> <code>SELECT * FROM docs WHERE body LIKE '%system%'</code> cannot use a normal B-Tree index — it scans <em>every row on disk</em>! Search engines (Elasticsearch / OpenSearch) flip the index upside down, just like the index at the back of a textbook.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Inverted Index = Word &rarr; List of Document IDs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Doc 1: "fast distributed cache"
+Doc 2: "distributed sql database"
+
+Word           Postings List (docId, count)
+"cache"       ──► [(1, 1)]
+"database"    ──► [(2, 1)]
+"distributed" ──► [(1, 1), (2, 1)]    &lt;-- multi-word search just intersects lists!
+"fast"        ──► [(1, 1)]</pre>
+        </div>
+        <ul>
+          <li><strong>Ranking:</strong> Uses <strong>BM25</strong> (rewards rare matching words and shorter docs) + business signals (popularity, recency). Modern systems combine keyword search with <strong>vector embeddings</strong> (hybrid search) for semantic meaning.</li>
+          <li><strong>Architecture rule:</strong> Keep Postgres as the source of truth! Stream edits via <strong>CDC / Kafka</strong> into OpenSearch asynchronously (accept 1–3 s indexing lag).</li>
+        </ul>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> Reliability, Availability &amp; Multi-Region HA</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Availability ("Nines")</th><th>Allowed Downtime / Year</th><th>Allowed Downtime / Month</th></tr></thead>
+            <tbody>
+              <tr><td><strong>99%</strong></td><td>3.65 days</td><td>7.31 hours</td></tr>
+              <tr><td><strong>99.9%</strong></td><td>8.77 hours</td><td>43.8 minutes</td></tr>
+              <tr><td><strong>99.99%</strong></td><td>52.6 minutes</td><td>4.38 minutes</td></tr>
+              <tr><td><strong>99.999%</strong></td><td>5.26 minutes</td><td>26.3 seconds</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>Parallel vs Series Math:</strong> Two <code>99%</code> components in <em>series</em> drop reliability (<code>0.99 × 0.99 = 98.01%</code>). Two <code>99%</code> redundant backups in <em>parallel</em> skyrocket reliability (<code>1 − 0.01 × 0.01 = 99.99%</code>)!</li>
+          <li><strong>RPO (data loss tolerance):</strong> "At most 5 seconds of lost writes if a region burns down."</li>
+          <li><strong>RTO (downtime tolerance):</strong> "Back online within 2 minutes of failover."</li>
+          <li><strong>Active-Passive vs Active-Active:</strong> Active-Passive keeps a standby region ready (cheaper, simpler consistency). Active-Active serves traffic in all regions (lowest latency, instant failover, hard cross-region write conflicts).</li>
+        </ul>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> Mock Blueprint: URL Shortener (TinyURL / bit.ly)</h2>
+        <p><strong>1. Requirements &amp; Math:</strong> Shorten long URL &rarr; 7-char link; redirect fast (&lt;20 ms p99); optional expiry &amp; click counts. Assume <strong>100M new URLs/month</strong> (~40 writes/s) and <strong>100:1 read/write</strong> (~4,000 redirects/s, peak ~15k/s). 5 years = 6B rows × 500 B ≈ <strong>3 TB</strong>.</p>
+        <p><strong>2. APIs &amp; Schema:</strong></p>
+        <div class="code-block">
+          <div class="code-header"><span>API + Schema</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-http">POST /v1/urls      { "longUrl": "https://...", "customAlias": null, "expiresAt": null } -> 201 { "shortUrl": "https://sho.rt/aZ9k2Lp" }
+GET  /aZ9k2Lp      -> 302 Found  Location: https://...
+
+Table urls: (short_code VARCHAR(8) PK, long_url TEXT, user_id BIGINT, created_at, expires_at)</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>End-to-End Architecture</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Write: Client ──► LB ──► Write API ──► ID Range / Snowflake ──► Base62 encode
+                                         └─► DB (sharded by short_code)
+
+Read:  Client ──► LB ──► Read API  ──► Redis Cache ──(miss)──► DB Read Replica
+                                         ├─► 302 Redirect (Location header)
+                                         └─► Async click event ──► Kafka ──► ClickHouse</pre>
+        </div>
+        <h3>Deep Dives an Interviewer Will Grill You On</h3>
+        <ul>
+          <li><strong>Why 7 chars Base62?</strong> <code>62⁷ = 3.5 trillion</code> unique codes using <code>[a-zA-Z0-9]</code> — enough for 100+ years at 1,000 new URLs/sec!</li>
+          <li><strong>Base62 vs MD5 hash truncation?</strong> MD5 truncation collides (forces a retry loop checking DB). Pre-allocated integer ranges (Ticket Server / ZooKeeper range lease per app server) + Base62 gives <strong>zero collisions and zero DB lookup on insert</strong>!</li>
+          <li><strong>301 vs 302 redirect?</strong> <code>301 Permanent</code> makes the browser cache the redirect forever (lowest server load, <em>zero</em> click analytics!). <code>302 Found</code> hits your server every time (tracks clicks accurately &amp; lets you revoke/change destination).</li>
+          <li><strong>Abuse prevention:</strong> Rate-limit creation per IP/user, block malware URLs, cap max URL length, lazy-delete expired links.</li>
+        </ul>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> Mock Blueprint: News Feed / Home Timeline</h2>
+        <p><strong>1. Requirements &amp; Math:</strong> Create post (text/media), follow users, view paginated home timeline (&lt;200 ms p99). Assume 100M DAU, 200M posts/day (~2k writes/s), 50 feed reads/user/day (~50k reads/s, peak ~150k/s). Notice how <strong>read-heavy</strong> this is!</p>
+        <div class="code-block">
+          <div class="code-header"><span>Hybrid Fan-Out Architecture (How X / Instagram Actually Solve It)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Post created ──► Post DB ──► Kafka ──► Fan-Out Workers:
+                                          ├─ Normal user (&lt;10k followers): PUSH postId to every follower's Redis feed list!
+                                          └─ Celebrity (&gt;10k followers):    SKIP push! (prevents 50M-write storm)
+
+User opens feed ──► Feed API:
+                      1. Read precomputed postIds from user's Redis timeline (O(1)!)
+                      2. Pull recent posts from any celebrities user follows (cached list)
+                      3. Merge, sort/rank, hydrate full post JSON from Post Cache ──► Return cursor page</pre>
+        </div>
+        <h3>Deep Dives an Interviewer Will Grill You On</h3>
+        <ul>
+          <li><strong>Why not store full post text inside every follower's Redis list?</strong> Wastes 100× RAM and breaks edits/deletes. Store only tiny <code>postId</code>s in Redis lists (~8 bytes each; 500 posts = 4 KB/user!), then batch-fetch post objects via <code>MGET</code>.</li>
+          <li><strong>Inactive users:</strong> Don't waste RAM caching timelines for users who haven't opened the app in 30 days — rebuild lazily from DB if they come back.</li>
+          <li><strong>Pagination:</strong> Use <strong>cursor-based pagination</strong> (<code>before_post_id</code>) instead of <code>OFFSET/LIMIT</code> so new incoming posts don't cause duplicate/skipped items while scrolling!</li>
+        </ul>
+      </section>
+
+      <!-- 27 -->
+      <section class="card" id="s27">
+        <h2><span class="sec-num">27</span> Mock Blueprint: Real-Time Chat (WhatsApp / Slack)</h2>
+        <p><strong>1. Requirements &amp; Math:</strong> 1:1 &amp; group messaging (&lt;100 ms delivery), online presence, sent/delivered/read receipts, persistent history synced across devices. Assume 50M DAU, 40 msgs/day = 2B msgs/day (~20k writes/s, peak ~80k/s) &rarr; write-heavy!</p>
+        <div class="code-block">
+          <div class="code-header"><span>WebSocket Chat Flow</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Alice ──WS──► [Chat Server 1] ──► Save Msg (Cassandra: pk=chat_id, ck=msg_id)
+                    │
+                    ├─► Lookup Redis: "where is Bob?" -&gt; Chat Server 2
+                    ├─► Route to [Chat Server 2] ──WS──► Bob (online, sends ACK!)
+                    └─► If Bob offline ──► Push Queue ──► APNs / FCM</pre>
+        </div>
+        <h3>Deep Dives an Interviewer Will Grill You On</h3>
+        <ul>
+          <li><strong>Why Cassandra/ScyllaDB instead of Postgres?</strong> Chat is append-heavy (80k writes/s) with simple queries ("latest 50 messages in <code>chat_id</code>"). Partitioning by <code>chat_id</code> and clustering by time-sortable <code>msg_id</code> (Snowflake) makes both writes and history pages ultra-fast!</li>
+          <li><strong>Message ordering:</strong> Never trust phone clocks (users have skewed timezones!). Assign monotonic <code>msg_id</code> on the server.</li>
+          <li><strong>Presence storm trap:</strong> If a user has 500 friends and flaps Wi-Fi in a tunnel, broadcasting "online/offline" instantly sends 1,000 events. Use heartbeats (every 10–15 s) with a 30–60 s TTL and <strong>debounce</strong> status changes!</li>
+          <li><strong>Small vs huge groups:</strong> For groups &lt;500, fan out directly to each member's inbox/socket. For 10,000+ channels (Discord/Slack), store once per channel and let online clients pull updates by <code>last_seen_msg_id</code>.</li>
+        </ul>
+      </section>
+
+      <!-- 28 -->
+      <section class="card" id="s28">
+        <h2><span class="sec-num">28</span> Mock Blueprint: Notification System</h2>
+        <p><strong>1. Requirements:</strong> Send Push (APNs/FCM), SMS (Twilio), Email (SES), and In-App alerts at millions/hour. Must support priorities (OTP &gt; promo), user preferences, rate limits, and zero duplicate sends.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Multi-Channel Decoupled Architecture</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Triggers ──► [Notification API] (auth, validate, template lookup, user prefs, rate limit)
+                     │
+         ┌───────────┼───────────┐
+         ▼           ▼           ▼
+    [Push Queue] [SMS Queue] [Email Queue]   (separate critical OTP vs promo queues!)
+         │           │           │
+     [Workers]   [Workers]   [Workers]       (idempotent check via notification_id + DLQ)
+         ▼           ▼           ▼
+     APNs/FCM      Twilio       SES   ──► Status Logs / Analytics (Kafka)</pre>
+        </div>
+        <h3>Deep Dives an Interviewer Will Grill You On</h3>
+        <ul>
+          <li><strong>Isolation:</strong> Separate queues per channel <em>and</em> per priority so a slow SMS vendor or a 10M marketing blast <strong>never delays a 2FA OTP SMS</strong>!</li>
+          <li><strong>Prevent double-notifications:</strong> Require callers to supply an idempotency key (<code>notification_id</code>) stored in Redis/DB before calling Twilio/SES.</li>
+          <li><strong>User fatigue:</strong> Check per-user quiet hours, opt-out flags, and frequency caps (e.g., max 3 promo pushes/day) before enqueueing.</li>
+        </ul>
+      </section>
+
+      <!-- 29 -->
+      <section class="card" id="s29">
+        <h2><span class="sec-num">29</span> Mock Blueprint: Search Autocomplete (Typeahead)</h2>
+        <p><strong>1. Requirements &amp; Math:</strong> Return top 5 suggestions in <strong>&lt;100 ms</strong> as users type. Assume 100M DAU, 10 searches/day × 5 keystrokes/search = <strong>5B prefix queries/day</strong> (~50k QPS, peak ~150k QPS!). Reads crush writes.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Precomputed Top-K Trie + Offline Rebuild Pipeline</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">READ PATH (&lt;50ms):
+  Client (debounce 150ms) ──► CDN / Browser Cache ──► Trie Service (in-memory!)
+  Trie node "sy" stores precomputed top-5: ["system design", "sync", "syntax", ...] --&gt; O(prefix_len)!
+
+WRITE PATH (async, updated every 15 min / hourly):
+  Raw searches ──► Kafka ──► Aggregator (counts per prefix) ──► Build new Trie snapshot ──► Hot-swap</pre>
+        </div>
+        <h3>Deep Dives an Interviewer Will Grill You On</h3>
+        <ul>
+          <li><strong>Why cache top-K at every Trie node?</strong> Walking an entire subtree under <code>"a"</code> would visit millions of words. Storing top-5 right at the node costs a little RAM and guarantees instant <code>O(L)</code> lookup (where <code>L</code> = prefix length, capped at ~50 chars)!</li>
+          <li><strong>Why NOT update the live Trie on every search?</strong> Concurrent mutations require locks that tank read latency. Rebuild a fresh immutable snapshot periodically (plus a tiny fast stream for sudden breaking news) and atomically swap pointers.</li>
+          <li><strong>Sharding a huge Trie:</strong> Shard by first 1–2 letters (using range map/stats since <code>"s"</code> is far hotter than <code>"x"</code>!).</li>
+          <li><strong>Free 5× QPS savings:</strong> Debounce typing on the client (wait 150–250 ms after last keypress) + cache hot 1–2 letter prefixes on the CDN &amp; browser.</li>
+        </ul>
+      </section>
+
+      <!-- 30 -->
+      <section class="card" id="s30">
+        <h2><span class="sec-num">30</span> 45-Minute Interview Framework &amp; Cheat Sheet</h2>
+        <p>Knowing the concepts is half the battle. Pacing your 45-minute interview clearly is what turns knowledge into a <strong>Strong Hire</strong>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Step</th><th>Time</th><th>Exact Phrases &amp; Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Clarify &amp; Estimate</strong></td>
+                <td>5–7 min</td>
+                <td><em>"Let me confirm the 3 core flows and what's out of scope."</em> Confirm scale, read/write ratio, latency, and consistency targets. Run 3-line rounded math and turn it into 1–2 takeaways.</td>
+              </tr>
+              <tr>
+                <td><strong>2. High-Level Design</strong></td>
+                <td>10–15 min</td>
+                <td>Define 2–4 clean APIs and core DB schema first. Draw the simplest working end-to-end diagram (write path + read path). Walk one request from client to DB and back.</td>
+              </tr>
+              <tr>
+                <td><strong>3. Deep Dives</strong></td>
+                <td>15–20 min</td>
+                <td>Ask: <em>"Where will this break first?"</em> Pick the 2–3 hardest bottlenecks (sharding, hot keys, fan-out, consistency, retries/idempotency). Always state <strong>Option A vs Option B + trade-offs</strong>!</td>
+              </tr>
+              <tr>
+                <td><strong>4. Wrap Up &amp; Ops</strong></td>
+                <td>3–5 min</td>
+                <td>Cover metrics/alerts (RED: rate, errors, p99 latency), SPOFs/failover, security/rate limits, and what you'd evolve next.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Rapid-Fire "If You Hear X, Think Y" Cheat Table</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Interviewer Cue</th><th>Pattern / Tech to Mention</th></tr></thead>
+            <tbody>
+              <tr><td>"Read-heavy (100:1)"</td><td>Redis cache-aside, read replicas, CDN, denormalized read views</td></tr>
+              <tr><td>"Write-heavy / append logs"</td><td>LSM-Tree DB (Cassandra/ScyllaDB), Kafka buffer, async batching</td></tr>
+              <tr><td>"Global low-latency users"</td><td>CDN, GeoDNS, multi-region replicas, Active-Active vs Passive</td></tr>
+              <tr><td>"No double-charging / exact once"</td><td>Idempotency key + unique DB constraint + Outbox + Saga</td></tr>
+              <tr><td>"Viral celebrity / skewed traffic"</td><td>Hybrid fan-out, local L1 cache, key salting, rate limiting</td></tr>
+              <tr><td>"Large files / video / images"</td><td>S3 presigned multipart upload + async transcode + HLS + CDN</td></tr>
+              <tr><td>"Prevent duplicate checking at scale"</td><td>Bloom filter (0% false negatives) + HyperLogLog for unique counts</td></tr>
+              <tr><td>"Live updates to browser"</td><td>SSE (1-way) or WebSockets (2-way) + Redis pub/sub router</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn"><strong>Top 6 Mistakes That Sink Candidates:</strong> (1) Drawing boxes before asking requirements. (2) Throwing Kafka/Kubernetes/Redis at tiny scale without saying <em>why</em>. (3) Leaving a Single Point of Failure unmentioned. (4) Staying silent instead of thinking out loud. (5) Giving zero trade-offs (every choice has a downside!). (6) Spending 25 minutes on API schemas and running out of time for bottlenecks.</div>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–7</strong>
+            <span>Estimation, scaling, networking, LB, CDN &amp; consistent hashing</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 8–12</strong>
+            <span>B-Tree vs LSM, NoSQL modeling, replication, sharding &amp; IDs</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 13–18</strong>
+            <span>Caching, CAP/PACELC, consistency, Raft &amp; locks/fencing</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 19–24</strong>
+            <span>Kafka, rate limiting, Bloom/HLL, media, search &amp; HA math</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 25–29</strong>
+            <span>Whiteboard all 5 blueprints from memory out loud</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Section 30 + Timed Mocks</strong>
+            <span>Do 45-min mock runs on the practice blueprints below</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Practice Blueprints -->
+      <section class="card" id="practice-blueprints">
+        <h2>Practice Blueprints to Whiteboard</h2>
+        <ol class="project-list">
+          <li><strong>1. Distributed Pastebin</strong><span>Object store + TTL cleanup + Base62 IDs + CDN</span></li>
+          <li><strong>2. Ticket Booking (BookMyShow)</strong><span>Seat locks + 10-min lease expiry + payment idempotency</span></li>
+          <li><strong>3. Ride-Sharing Location (Uber)</strong><span>GeoHash/QuadTree + high-QPS driver location updates</span></li>
+          <li><strong>4. Web Crawler</strong><span>URL frontier + Bloom filter dedup + politeness rate limit</span></li>
+          <li><strong>5. Metrics &amp; Alerting Pipeline</strong><span>Time-series ingestion + rollups + alert evaluation</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Self-contained System Design Interview Guide</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>
