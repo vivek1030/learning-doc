@@ -3,116 +3,122 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tutorials &amp; Courses</title>
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
-      color: #1f2937;
-      background-color: #f9fafb;
-    }
-
-    header {
-      background-color: #111827;
-      color: #ffffff;
-      padding: 2rem 1.5rem;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.75rem;
-    }
-
-    header p {
-      margin: 0.35rem 0 0;
-      color: #d1d5db;
-    }
-
-    main {
-      max-width: 800px;
-      margin: 2rem auto;
-      padding: 0 1.5rem;
-    }
-
-    h2 {
-      font-size: 1.25rem;
-      margin-bottom: 1rem;
-    }
-
-    .course-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      gap: 1rem;
-    }
-
-    .course-card {
-      background-color: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 1rem 1.25rem;
-    }
-
-    .course-card a {
-      color: #2563eb;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .course-card a:hover {
-      text-decoration: underline;
-    }
-
-    .course-card p {
-      margin: 0.25rem 0 0;
-      color: #4b5563;
-      font-size: 0.95rem;
-    }
-
-    .empty-state {
-      background-color: #ffffff;
-      border: 1px dashed #d1d5db;
-      border-radius: 8px;
-      padding: 1.5rem;
-      color: #4b5563;
-      text-align: center;
-    }
-
-    code {
-      background-color: #f3f4f6;
-      padding: 0.1rem 0.35rem;
-      border-radius: 4px;
-      font-size: 0.9em;
-    }
-  </style>
+  <title>learning-doc — Tutorials &amp; Crash Courses</title>
+  <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
-  <header>
-    <h1>Tutorials</h1>
-    <p>Browse the available courses below.</p>
+  <div class="top-stripe" aria-hidden="true"></div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <span class="brand"><span class="brand-dot" aria-hidden="true"></span>learning-doc</span>
+        <div class="hero-actions">
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+
+      <h1>Tutorials &amp; Crash Courses</h1>
+      <p class="hero-subtitle">Focused, single-page developer guides with concise examples, architecture diagrams, comparison tables, and zero build steps — open directly in your browser anytime.</p>
+
+      <div class="hero-stats" aria-label="Catalog summary">
+        <span class="stat-pill"><strong id="stat-courses">2</strong> Guides</span>
+        <span class="stat-pill"><strong>67</strong> Total Sections</span>
+        <span class="stat-pill"><strong>Offline</strong> Ready</span>
+        <span class="stat-pill"><strong>Dark / Light</strong> Theme</span>
+      </div>
+    </div>
   </header>
 
   <main>
     <section aria-labelledby="courses-heading">
-      <h2 id="courses-heading">Courses</h2>
+      <div class="toolbar">
+        <div class="section-heading">
+          <h2 id="courses-heading">Courses</h2>
+          <span class="result-count" id="result-count">2 available</span>
+        </div>
 
-      <ul class="course-list">
-        <li class="course-card">
-          <a href="tutorial/java.html">Crash Course: Core Java</a>
-          <p>Complete 35-section single-page guide covering basics, OOP, generics, collections, streams, concurrency, JVM, modern Java 21 features, and interview essentials.</p>
+        <div class="controls">
+          <input type="search" id="course-search" placeholder="Search courses or topics..." aria-label="Search courses">
+          <div class="filter-group" role="group" aria-label="Filter by category">
+            <button type="button" class="filter-btn active" data-filter="all">All</button>
+            <button type="button" class="filter-btn" data-filter="language">Language</button>
+            <button type="button" class="filter-btn" data-filter="architecture">Architecture</button>
+          </div>
+        </div>
+      </div>
+
+      <ul class="course-grid">
+        <li class="course-card" data-category="language" data-accent="blue">
+          <div class="card-top">
+            <span class="category-badge">Language</span>
+            <span class="section-meta">35 Sections &bull; 6 Weeks</span>
+          </div>
+          <h3 class="course-title">
+            <a href="tutorial/java.html">Crash Course: Core Java</a>
+          </h3>
+          <p class="course-desc">Complete single-page guide covering basics, OOP, generics, collections, streams, concurrency, JVM internals, modern Java 21 features, and interview essentials.</p>
+          <div class="tag-list">
+            <span class="tag">OOP</span>
+            <span class="tag">Streams</span>
+            <span class="tag">Concurrency</span>
+            <span class="tag">JVM</span>
+            <span class="tag">Java 21</span>
+          </div>
+          <span class="card-cta" aria-hidden="true">Start reading &rarr;</span>
         </li>
-        <li class="course-card">
-          <a href="tutorial/microservices.html">Crash Course: Microservices</a>
-          <p>Complete 32-section single-page guide covering DDD, REST/gRPC/events, API gateways, Sagas, Outbox, CQRS, resilience, security, observability, Docker, Kubernetes, testing, migrations, and interview essentials.</p>
+
+        <li class="course-card" data-category="architecture" data-accent="teal">
+          <div class="card-top">
+            <span class="category-badge">Architecture</span>
+            <span class="section-meta">32 Sections &bull; 6 Weeks</span>
+          </div>
+          <h3 class="course-title">
+            <a href="tutorial/microservices.html">Crash Course: Microservices</a>
+          </h3>
+          <p class="course-desc">End-to-end guide covering DDD, REST/gRPC/events, API gateways, Sagas, Outbox, CQRS, resilience, security, observability, Docker, Kubernetes, testing, and Strangler Fig migrations.</p>
+          <div class="tag-list">
+            <span class="tag">DDD</span>
+            <span class="tag">Kafka</span>
+            <span class="tag">Saga</span>
+            <span class="tag">Security</span>
+            <span class="tag">Kubernetes</span>
+          </div>
+          <span class="card-cta" aria-hidden="true">Start reading &rarr;</span>
         </li>
       </ul>
+
+      <div class="empty-state" id="empty-state">
+        No courses match your search or filter. Try clearing the search box.
+      </div>
+    </section>
+
+    <section class="features-row" aria-label="Built-in reader features">
+      <div class="feature-box">
+        <strong>Zero Dependencies</strong>
+        <span>Pure HTML, CSS, and vanilla JS — no bundler, server, or CDN required.</span>
+      </div>
+      <div class="feature-box">
+        <strong>Searchable Contents</strong>
+        <span>Filterable sidebar table of contents with active section highlighting.</span>
+      </div>
+      <div class="feature-box">
+        <strong>Synced Theme</strong>
+        <span>Light and dark mode saved in <code>localStorage</code> across every page.</span>
+      </div>
+      <div class="feature-box">
+        <strong>Copy-Ready Snippets</strong>
+        <span>Syntax-highlighted code blocks with one-click copy buttons.</span>
+      </div>
     </section>
   </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>Add new guides under <code>tutorial/</code> using <code>css/tutorial.css</code> &amp; <code>js/tutorial.js</code>.</span>
+    </div>
+  </footer>
+
+  <script src="js/index.js"></script>
 </body>
 </html>
