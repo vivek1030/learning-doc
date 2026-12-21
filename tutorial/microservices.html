@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: Microservices — Complete Guide</title>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --surface: #ffffff;
+      --surface-alt: #f3f4f6;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --text-muted: #4b5563;
+      --heading: #111827;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --header-bg: #111827;
+      --header-text: #ffffff;
+      --header-muted: #d1d5db;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-header-bg: #1e293b;
+      --inline-code-bg: #f3f4f6;
+      --inline-code-text: #b91c1c;
+      --rule-bg: #f0fdfa;
+      --rule-border: #14b8a6;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --sidebar-w: 280px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1f2937;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --heading: #f9fafb;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --header-bg: #030712;
+      --header-text: #f9fafb;
+      --header-muted: #9ca3af;
+      --code-bg: #030712;
+      --code-text: #e2e8f0;
+      --code-header-bg: #111827;
+      --inline-code-bg: #1f2937;
+      --inline-code-text: #fca5a5;
+      --rule-bg: rgba(20, 184, 166, 0.12);
+      --rule-border: #2dd4bf;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: #fbbf24;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 1.5rem;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #14b8a6, #3b82f6);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    header.site-header {
+      background-color: var(--header-bg);
+      color: var(--header-text);
+      padding: 1.75rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .back-link {
+      color: #5eead4;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f9fafb;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    #toc-toggle {
+      display: none;
+    }
+
+    header.site-header h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0.4rem 0 0;
+      color: var(--header-muted);
+      max-width: 70ch;
+      font-size: 1rem;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(20, 184, 166, 0.2);
+      color: #99f6e4;
+      border: 1px solid rgba(94, 234, 212, 0.28);
+    }
+
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 2rem;
+      padding: 1.5rem;
+      align-items: start;
+    }
+
+    aside.sidebar {
+      position: sticky;
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 0.9rem 1rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 0.55rem;
+    }
+
+    #toc-search {
+      width: 100%;
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    #toc-search:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    nav.toc-nav {
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+
+    nav.toc-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav.toc-nav a {
+      display: block;
+      padding: 0.34rem 0.6rem;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      line-height: 1.35;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav.toc-nav a:hover {
+      background: var(--surface-alt);
+      color: var(--heading);
+    }
+
+    nav.toc-nav a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    nav.toc-nav li.hidden {
+      display: none;
+    }
+
+    main {
+      display: grid;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    section.card h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.3rem;
+      color: var(--heading);
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.55rem;
+    }
+
+    .sec-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    section.card h3 {
+      margin: 1.2rem 0 0.4rem;
+      font-size: 1.02rem;
+      color: var(--heading);
+    }
+
+    p {
+      margin: 0.5rem 0;
+    }
+
+    ul, ol {
+      margin: 0.5rem 0;
+      padding-left: 1.35rem;
+    }
+
+    li {
+      margin-bottom: 0.3rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    :not(pre) > code {
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+
+    .code-block {
+      margin: 0.85rem 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--code-bg);
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.38rem 0.85rem;
+      background: var(--code-header-bg);
+      color: #94a3b8;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 0.18rem 0.55rem;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .copy-btn.copied {
+      background: #059669;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 0.95rem 1rem;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      tab-size: 2;
+    }
+
+    pre.diagram {
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: #cbd5e1;
+    }
+
+    .callout {
+      margin: 0.85rem 0 0;
+      padding: 0.75rem 1rem;
+      background: var(--rule-bg);
+      border-left: 3px solid var(--rule-border);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.93rem;
+    }
+
+    .callout.warn {
+      background: var(--warn-bg);
+      border-left-color: var(--warn-border);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.85rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--heading);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.85rem;
+      margin: 0.75rem 0;
+    }
+
+    .mini-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+    }
+
+    .mini-card h4 {
+      margin: 0 0 0.35rem;
+      font-size: 0.94rem;
+      color: var(--heading);
+    }
+
+    .mini-card ul {
+      margin: 0.25rem 0 0;
+      font-size: 0.88rem;
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .roadmap-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .roadmap-week {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .roadmap-item strong {
+      display: block;
+      margin: 0.15rem 0;
+      color: var(--heading);
+      font-size: 0.95rem;
+    }
+
+    .roadmap-item span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .project-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+      list-style: none;
+      padding: 0;
+      margin: 0.75rem 0 0;
+    }
+
+    .project-list li {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      margin: 0;
+    }
+
+    .project-list strong {
+      display: block;
+      color: var(--heading);
+    }
+
+    .project-list span {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Syntax Highlighting */
+    .tok-kw { color: #c084fc; font-weight: 500; }
+    .tok-type { color: #38bdf8; }
+    .tok-str { color: #86efac; }
+    .tok-num { color: #fbbf24; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+    .tok-key { color: #7dd3fc; }
+    .tok-ann { color: #f472b6; }
+
+    #back-to-top {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--heading);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+    }
+
+    #back-to-top.show {
+      display: flex;
+    }
+
+    footer {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.5rem 2.5rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+      }
+
+      #toc-toggle {
+        display: inline-block;
+      }
+
+      aside.sidebar {
+        position: static;
+        max-height: none;
+        display: none;
+      }
+
+      aside.sidebar.open {
+        display: flex;
+        max-height: 60vh;
+      }
+
+      section.card {
+        padding: 1.1rem 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: Microservices</h1>
+      <p class="subtitle">A practical, end-to-end guide to microservices architecture — covering domain design, REST/gRPC/events, data consistency, resilience, security, observability, Kubernetes, testing, migrations, and interview essentials.</p>
+      <div class="meta-badges">
+        <span class="badge">32 Sections</span>
+        <span class="badge">Architecture Diagrams</span>
+        <span class="badge">Production Patterns</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. What Are Microservices?</a></li>
+          <li><a href="#s2">2. Monolith vs Modular vs Microservices</a></li>
+          <li><a href="#s3">3. Domain-Driven Design (DDD)</a></li>
+          <li><a href="#s4">4. Service Decomposition Strategies</a></li>
+          <li><a href="#s5">5. Inter-Service Communication</a></li>
+          <li><a href="#s6">6. REST APIs &amp; API Design</a></li>
+          <li><a href="#s7">7. gRPC &amp; Protocol Buffers</a></li>
+          <li><a href="#s8">8. Async Messaging &amp; Events</a></li>
+          <li><a href="#s9">9. API Gateway &amp; BFF Pattern</a></li>
+          <li><a href="#s10">10. Service Discovery &amp; Load Balancing</a></li>
+          <li><a href="#s11">11. Database per Service</a></li>
+          <li><a href="#s12">12. Data Consistency &amp; CAP Theorem</a></li>
+          <li><a href="#s13">13. Saga Pattern</a></li>
+          <li><a href="#s14">14. Transactional Outbox &amp; CDC</a></li>
+          <li><a href="#s15">15. CQRS &amp; Event Sourcing</a></li>
+          <li><a href="#s16">16. Timeouts, Retries &amp; Backoff</a></li>
+          <li><a href="#s17">17. Circuit Breaker, Bulkhead &amp; Rate Limiting</a></li>
+          <li><a href="#s18">18. Caching Strategies</a></li>
+          <li><a href="#s19">19. Configuration &amp; Secrets</a></li>
+          <li><a href="#s20">20. AuthN &amp; AuthZ (OAuth2, OIDC, JWT)</a></li>
+          <li><a href="#s21">21. Zero-Trust &amp; mTLS</a></li>
+          <li><a href="#s22">22. Service Mesh</a></li>
+          <li><a href="#s23">23. Observability: Structured Logging</a></li>
+          <li><a href="#s24">24. Observability: Metrics &amp; SLOs</a></li>
+          <li><a href="#s25">25. Observability: Distributed Tracing</a></li>
+          <li><a href="#s26">26. Health Checks &amp; Graceful Shutdown</a></li>
+          <li><a href="#s27">27. Containers &amp; Docker</a></li>
+          <li><a href="#s28">28. Kubernetes Essentials</a></li>
+          <li><a href="#s29">29. Testing Microservices</a></li>
+          <li><a href="#s30">30. CI/CD &amp; Deployment Strategies</a></li>
+          <li><a href="#s31">31. Migration: Strangler Fig Pattern</a></li>
+          <li><a href="#s32">32. Interview Essentials</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#mini-projects">Mini Projects to Practice</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> What Are Microservices?</h2>
+        <p><strong>Microservices</strong> is an architectural style that structures an application as a collection of small, autonomous services modeled around <strong>business domains</strong>. Each service can be developed, deployed, scaled, and operated independently.</p>
+
+        <div class="code-block">
+          <div class="code-header"><span>Reference Architecture</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Clients (Web / Mobile / Partner APIs)
+               │
+               ▼
+       ┌───────────────┐
+       │  API Gateway  │  (Auth, routing, rate limit, TLS)
+       └───┬───┬───┬───┘
+           │   │   │
+   ┌───────┘   │   └────────┐
+   ▼           ▼            ▼
+┌──────┐   ┌────────┐   ┌──────────┐
+│ User │   │ Order  │   │ Payment  │
+│ Svc  │   │  Svc   │   │   Svc    │
+└──┬───┘   └───┬────┘   └────┬─────┘
+   │           │             │
+[Users DB] [Orders DB]  [Payments DB]
+               │             ▲
+               ▼             │
+        ┌─────────────────────────┐
+        │   Message Broker (Bus)  │  (Kafka / RabbitMQ)
+        └─────────────────────────┘</pre>
+        </div>
+
+        <h3>Core Characteristics</h3>
+        <ul>
+          <li><strong>Single business capability:</strong> Organized around domain capabilities (Orders, Billing, Shipping), not technical layers (UI, Logic, DB).</li>
+          <li><strong>Independent deployability:</strong> Shipping Order Service v2 does not require redeploying User Service.</li>
+          <li><strong>Decentralized data:</strong> Each service owns its schema and storage; no direct cross-service SQL joins.</li>
+          <li><strong>Design for failure:</strong> Network calls fail, stall, or duplicate — resilience is mandatory, not optional.</li>
+          <li><strong>Smart endpoints, dumb pipes:</strong> Business logic lives in services; transport stays lightweight (HTTP, gRPC, Kafka).</li>
+        </ul>
+        <div class="callout"><strong>Key rule:</strong> "Micro" is not about line count. A service is the right size when one small team (typically 4–8 engineers) can own, change, and operate it end-to-end.</div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Monolith vs Modular Monolith vs Microservices</h2>
+        <p>Microservices solve <em>organizational and scaling</em> problems — they add distributed systems complexity. Always evaluate the simplest architecture that meets your needs.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Monolith</th>
+                <th>Modular Monolith</th>
+                <th>Microservices</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Deployment</strong></td>
+                <td>Single artifact</td>
+                <td>Single artifact</td>
+                <td>Independent per service</td>
+              </tr>
+              <tr>
+                <td><strong>Boundaries</strong></td>
+                <td>Often blurred</td>
+                <td>Enforced in code/modules</td>
+                <td>Hard network &amp; data boundaries</td>
+              </tr>
+              <tr>
+                <td><strong>Transactions</strong></td>
+                <td>Single ACID DB transaction</td>
+                <td>ACID per module or shared DB</td>
+                <td>Eventual consistency (Sagas/Outbox)</td>
+              </tr>
+              <tr>
+                <td><strong>Scaling</strong></td>
+                <td>Whole app together</td>
+                <td>Whole app together</td>
+                <td>Per service independently</td>
+              </tr>
+              <tr>
+                <td><strong>Latency</strong></td>
+                <td>In-process (nanoseconds)</td>
+                <td>In-process (nanoseconds)</td>
+                <td>Network hops (milliseconds)</td>
+              </tr>
+              <tr>
+                <td><strong>Ops overhead</strong></td>
+                <td>Low</td>
+                <td>Low</td>
+                <td>High (CI/CD, tracing, K8s, security)</td>
+              </tr>
+              <tr>
+                <td><strong>Best for</strong></td>
+                <td>MVPs, tiny teams</td>
+                <td>Most growing products</td>
+                <td>Large orgs, independent scaling needs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>Monolith-first rule:</strong> When domain boundaries are still evolving, start with a well-structured <strong>modular monolith</strong>. Extract services only when independent scaling, release cadence, fault isolation, or team autonomy justifies the cost.</div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Domain-Driven Design (DDD) Essentials</h2>
+        <p>DDD provides the mental model for drawing clean service boundaries so services remain loosely coupled and highly cohesive.</p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Strategic DDD (Service Boundaries)</h4>
+            <ul>
+              <li><strong>Subdomains:</strong> Core (competitive edge), Supporting (necessary custom), Generic (buy/reuse, e.g. auth, email).</li>
+              <li><strong>Bounded Context:</strong> Explicit boundary where a domain model and vocabulary have one unambiguous meaning.</li>
+              <li><strong>Ubiquitous Language:</strong> Shared terminology used in code, APIs, events, and business discussions.</li>
+              <li><strong>Context Map:</strong> Defines how contexts interact (Shared Kernel, Customer-Supplier, Anti-Corruption Layer).</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Tactical DDD (Inside a Service)</h4>
+            <ul>
+              <li><strong>Entity:</strong> Has a unique identity that persists across state changes (e.g., <code>Order</code>, <code>Customer</code>).</li>
+              <li><strong>Value Object:</strong> Immutable and compared by value (e.g., <code>Money</code>, <code>Address</code>).</li>
+              <li><strong>Aggregate:</strong> Consistency boundary protecting invariants; accessed only via its Aggregate Root.</li>
+              <li><strong>Domain Event:</strong> Immutable fact about something that happened (e.g., <code>OrderPlaced</code>).</li>
+            </ul>
+          </div>
+        </div>
+        <p>Example: The word <code>Product</code> means different things across contexts — in <em>Catalog</em> it has descriptions and images; in <em>Inventory</em> it has SKU and warehouse count; in <em>Billing</em> it has price and tax code. Splitting by bounded context prevents bloated, tangled models.</p>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Service Decomposition Strategies</h2>
+        <ul>
+          <li><strong>Decompose by Business Capability:</strong> Align services with what the organization does (Order Management, Payments, Fulfillment, Customer Support).</li>
+          <li><strong>Decompose by Subdomain (DDD):</strong> Map each bounded context to one or a small group of services.</li>
+          <li><strong>Team Topology Alignment (Conway's Law):</strong> Systems mirror the communication structure of the teams that build them — align services to stream-aligned teams.</li>
+          <li><strong>Change Frequency &amp; Scaling Profile:</strong> Separate volatile or CPU-heavy workloads (e.g., video transcoding, search indexing) from stable CRUD services.</li>
+        </ul>
+
+        <h3>Common Anti-Patterns to Avoid</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Anti-Pattern</th><th>Symptom</th><th>Fix</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Distributed Monolith</strong></td>
+                <td>Services must be deployed together; synchronous chains break everything</td>
+                <td>Re-draw boundaries around aggregates; switch to async events</td>
+              </tr>
+              <tr>
+                <td><strong>Nano-Services</strong></td>
+                <td>Dozens of tiny wrappers doing one SQL query each</td>
+                <td>Merge services that always change together</td>
+              </tr>
+              <tr>
+                <td><strong>Shared Database</strong></td>
+                <td>Multiple services read/write the same tables</td>
+                <td>Enforce API/event ownership per table</td>
+              </tr>
+              <tr>
+                <td><strong>Entity / CRUD-only Split</strong></td>
+                <td>One service per database table with chatty orchestration</td>
+                <td>Model around business workflows and invariants</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Inter-Service Communication Overview</h2>
+        <p>Every cross-service call trades off <strong>latency, coupling, and complexity</strong>. Choose between synchronous request-response and asynchronous messaging deliberately.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Style</th>
+                <th>Examples</th>
+                <th>Coupling</th>
+                <th>Use When</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Sync Request/Response</strong></td>
+                <td>REST (HTTP/JSON), gRPC (HTTP/2 + Protobuf), GraphQL</td>
+                <td>Temporal &amp; availability coupled</td>
+                <td>Caller needs an immediate answer (e.g., user login, price quote)</td>
+              </tr>
+              <tr>
+                <td><strong>Async Point-to-Point</strong></td>
+                <td>RabbitMQ queue, AWS SQS</td>
+                <td>Decoupled in time</td>
+                <td>Distributing background work/commands to one consumer</td>
+              </tr>
+              <tr>
+                <td><strong>Async Pub/Sub / Streaming</strong></td>
+                <td>Apache Kafka, NATS, AWS SNS/EventBridge</td>
+                <td>Loosely coupled, fan-out</td>
+                <td>Broadcasting facts (<code>OrderPlaced</code>) to many interested services</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn"><strong>Watch the availability math:</strong> If 5 synchronous services each have <code>99.9%</code> uptime and every request calls all 5 sequentially, combined uptime drops to <code>0.999^5 ≈ 99.5%</code> (over 3.6 hours of downtime per month).</div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> REST APIs &amp; API Design</h2>
+        <p>REST over HTTP/JSON remains the most widely used choice for public APIs and simple internal services due to universal tooling and human readability.</p>
+        <div class="code-block">
+          <div class="code-header"><span>HTTP Contract — Order API</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-http">POST /v1/orders HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Idempotency-Key: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+
+{
+  "customerId": "cust_42",
+  "items": [{ "sku": "BOOK-101", "qty": 2 }]
+}
+
+HTTP/1.1 201 Created
+Location: /v1/orders/ord_8812
+Content-Type: application/json
+
+{
+  "id": "ord_8812",
+  "status": "PENDING",
+  "total": { "amount": 49.98, "currency": "USD" }
+}</pre>
+        </div>
+        <h3>API Design Checklist</h3>
+        <ul>
+          <li><strong>Nouns, not verbs:</strong> Use <code>POST /orders</code> and <code>DELETE /orders/{id}</code>, not <code>/createOrder</code>.</li>
+          <li><strong>Idempotency:</strong> <code>GET</code>, <code>PUT</code>, and <code>DELETE</code> must be idempotent; support an <code>Idempotency-Key</code> header for critical <code>POST</code> requests (e.g., payments).</li>
+          <li><strong>Standard error payloads:</strong> Return consistent JSON errors (RFC 9457 Problem Details: <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code>).</li>
+          <li><strong>Pagination:</strong> Prefer <strong>cursor-based</strong> pagination over offset/limit for large, changing datasets.</li>
+          <li><strong>Evolution &amp; versioning:</strong> Add optional fields freely (backward compatible); version only on breaking changes via URI (<code>/v2/...</code>) or header.</li>
+        </ul>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> gRPC &amp; Protocol Buffers</h2>
+        <p><strong>gRPC</strong> uses HTTP/2 and strongly typed binary <strong>Protocol Buffers</strong>. It is ideal for low-latency internal service-to-service calls and polyglot systems.</p>
+        <div class="code-block">
+          <div class="code-header"><span>inventory.proto</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-proto">syntax = "proto3";
+package inventory.v1;
+
+service InventoryService {
+  rpc CheckStock (StockRequest) returns (StockResponse);
+  rpc WatchStock (StockRequest) returns (stream StockEvent);
+}
+
+message StockRequest {
+  string sku = 1;
+}
+
+message StockResponse {
+  string sku = 1;
+  int32 available_qty = 2;
+  bool in_stock = 3;
+}
+
+message StockEvent {
+  string sku = 1;
+  int32 delta = 2;
+  int64 timestamp_ms = 3;
+}</pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Feature</th><th>REST (HTTP/1.1 + JSON)</th><th>gRPC (HTTP/2 + Protobuf)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Payload</strong></td><td>Text (JSON) — easy to debug</td><td>Binary (Protobuf) — smaller &amp; faster</td></tr>
+              <tr><td><strong>Contract</strong></td><td>Optional (OpenAPI spec)</td><td>Strict schema (<code>.proto</code> codegen)</td></tr>
+              <tr><td><strong>Streaming</strong></td><td>Limited (SSE / WebSockets)</td><td>Unary, client, server &amp; bidirectional</td></tr>
+              <tr><td><strong>Browser support</strong></td><td>Native everywhere</td><td>Needs gRPC-Web proxy</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>Protobuf rule:</strong> Never reuse or change a field number (<code>= 1</code>, <code>= 2</code>) in production. Mark deleted fields as <code>reserved</code> so older clients decode safely.</div>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Asynchronous Messaging &amp; Event-Driven Architecture</h2>
+        <p>Asynchronous messaging decouples producers from consumers, absorbs traffic spikes, and prevents cascading failures.</p>
+        <ul>
+          <li><strong>Command:</strong> Imperative request aimed at one consumer (<code>ChargeCard</code>) — typically via a queue.</li>
+          <li><strong>Event:</strong> Fact that already happened, broadcast to zero or more consumers (<code>PaymentSucceeded</code>) — typically via pub/sub or log topic.</li>
+          <li><strong>Delivery guarantees:</strong> Most brokers offer <strong>at-least-once</strong> delivery (duplicates happen). Always make consumers <strong>idempotent</strong> by tracking processed <code>eventId</code>s.</li>
+          <li><strong>Dead Letter Queue (DLQ):</strong> Move poison messages that fail after max retries to a DLQ for inspection instead of blocking the partition/queue forever.</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Aspect</th><th>RabbitMQ (Smart Broker)</th><th>Apache Kafka (Distributed Log)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Model</strong></td><td>Queues + exchanges; messages deleted once acked</td><td>Append-only log; consumers track offsets</td></tr>
+              <tr><td><strong>Replayability</strong></td><td>No (unless requeued)</td><td>Yes — rewind offset within retention window</td></tr>
+              <tr><td><strong>Routing</strong></td><td>Rich (topic, direct, headers, fanout)</td><td>Simple topics + partition keys</td></tr>
+              <tr><td><strong>Ordering</strong></td><td>Per queue (single consumer)</td><td>Guaranteed within a partition</td></tr>
+              <tr><td><strong>Best for</strong></td><td>Task queues, RPC, complex routing</td><td>High-throughput events, audit logs, stream processing</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> API Gateway &amp; BFF Pattern</h2>
+        <p>An <strong>API Gateway</strong> serves as the single entry point for external clients, keeping cross-cutting concerns out of every internal service.</p>
+        <h3>API Gateway Responsibilities</h3>
+        <ul>
+          <li>Request routing &amp; path rewriting to internal services</li>
+          <li>TLS termination &amp; edge authentication (JWT validation / OAuth2)</li>
+          <li>Rate limiting, throttling, and request size limits</li>
+          <li>Response aggregation (careful not to push business logic into the gateway)</li>
+          <li>Edge CORS, caching, and request logging</li>
+        </ul>
+        <h3>Backend for Frontend (BFF)</h3>
+        <p>Instead of one giant gateway trying to serve web, iOS, Android, and partner APIs differently, create a lightweight BFF per client experience (e.g., <code>mobile-bff</code> returns compact payloads; <code>web-bff</code> aggregates dashboard widgets). Avoid putting core domain rules inside a BFF.</p>
+        <div class="code-block">
+          <div class="code-header"><span>API Gateway Route Config (Conceptual YAML)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-yaml">routes:
+  - id: orders-service
+    path: /api/v1/orders/**
+    upstream: http://order-svc.prod.svc.cluster.local:8080
+    timeout_ms: 2000
+    rate_limit:
+      requests_per_second: 100
+      burst: 200
+    auth: jwt_required</pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Service Discovery &amp; Load Balancing</h2>
+        <p>In dynamic container environments, pod IPs change constantly during deploys, crashes, and autoscaling. Services must locate healthy instances dynamically.</p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Client-Side Discovery</h4>
+            <ul>
+              <li>Client queries a registry (e.g., Eureka, Consul) and picks an instance locally.</li>
+              <li>One fewer network hop.</li>
+              <li>Couples clients to discovery SDKs per language.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Server-Side Discovery (Standard Today)</h4>
+            <ul>
+              <li>Client calls a stable DNS/VIP (e.g., Kubernetes <code>Service</code> or ALB).</li>
+              <li>Platform routes traffic to healthy backends.</li>
+              <li>Language-agnostic and simpler for apps.</li>
+            </ul>
+          </div>
+        </div>
+        <h3>Common Load Balancing Algorithms</h3>
+        <ul>
+          <li><strong>Round Robin / Weighted Round Robin:</strong> Cycles sequentially (good for uniform stateless workloads).</li>
+          <li><strong>Least Connections:</strong> Sends traffic to the instance handling the fewest active requests.</li>
+          <li><strong>Power of Two Choices (P2C):</strong> Randomly picks two healthy backends and chooses the less loaded one.</li>
+          <li><strong>Consistent Hashing:</strong> Pins requests by key (e.g., tenant/user ID) to improve local cache locality.</li>
+        </ul>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Database per Service &amp; Polyglot Persistence</h2>
+        <p>Each microservice must own its private data store. Other services access that data <em>only</em> via its API or published events — never by querying its tables directly.</p>
+        <h3>Polyglot Persistence (Right DB for the Job)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Workload</th><th>Good Fit</th><th>Example Service</th></tr></thead>
+            <tbody>
+              <tr><td>Relational transactions</td><td>PostgreSQL, MySQL</td><td>Orders, Billing, Ledger</td></tr>
+              <tr><td>Flexible documents</td><td>MongoDB, DynamoDB</td><td>Product Catalog, CMS</td></tr>
+              <tr><td>Key-value / cache / sessions</td><td>Redis, Valkey</td><td>Cart, Rate Limiter, Sessions</td></tr>
+              <tr><td>Full-text search &amp; facets</td><td>OpenSearch, Elasticsearch</td><td>Search &amp; Filtering</td></tr>
+              <tr><td>Time-series / telemetry</td><td>TimescaleDB, ClickHouse</td><td>Metrics, IoT Events</td></tr>
+              <tr><td>Graphs &amp; relationships</td><td>Neo4j</td><td>Social Graph, Fraud Rings</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>How to Replace Cross-Service SQL Joins</h3>
+        <ul>
+          <li><strong>API Composition:</strong> Aggregator/BFF calls multiple services in parallel and joins results in memory.</li>
+          <li><strong>CQRS / Read Replicas (Projections):</strong> Subscribe to events from other services and maintain a denormalized local read table tailored to your query.</li>
+          <li><strong>Data Duplication (Controlled):</strong> Store immutable snapshot fields you need (e.g., <code>unitPrice</code> and <code>productTitle</code> on an order line item).</li>
+        </ul>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Data Consistency &amp; CAP Theorem</h2>
+        <p>With data split across services, single-database ACID transactions no longer span the whole workflow. Distributed systems rely on <strong>eventual consistency</strong>.</p>
+        <ul>
+          <li><strong>CAP Theorem:</strong> During a <strong>Network Partition (P)</strong> — which will happen in real networks — a distributed data store must choose between <strong>Consistency (C)</strong> (reject/block stale writes) and <strong>Availability (A)</strong> (serve potentially stale data).</li>
+          <li><strong>PACELC Extension:</strong> If there is a Partition (P), choose A or C; <em>Else</em> (E), trade off <strong>Latency (L)</strong> vs <strong>Consistency (C)</strong>.</li>
+          <li><strong>ACID vs BASE:</strong> Single DBs guarantee Atomicity, Consistency, Isolation, Durability. Distributed services often operate on <em>Basically Available, Soft state, Eventual consistency</em>.</li>
+        </ul>
+        <div class="callout"><strong>Avoid 2PC (Two-Phase Commit) across microservices:</strong> Distributed XA locks hurt availability, block under coordinator crashes, and do not work well with REST APIs or message brokers. Use <strong>Sagas</strong> and the <strong>Outbox pattern</strong> instead.</div>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Saga Pattern</h2>
+        <p>A <strong>Saga</strong> models a distributed business transaction as a sequence of local transactions. If any step fails, the saga executes <strong>compensating transactions</strong> to semantically undo prior steps.</p>
+        <div class="code-block">
+          <div class="code-header"><span>E-Commerce Order Saga Flow</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Happy Path:
+  [Create Order] ──► [Reserve Stock] ──► [Charge Card] ──► [Confirm Order]
+
+Failure at Charge Card (Compensate in reverse):
+  [Create Order] ──► [Reserve Stock] ──► [Charge Card X]
+                                              │
+  [Cancel Order] ◄── [Release Stock] ◄────────┘</pre>
+        </div>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Choreography (Event-Driven)</h4>
+            <ul>
+              <li>Each service listens for events and emits the next event.</li>
+              <li>No central coordinator; great for simple 2–4 step flows.</li>
+              <li>Risk: hard to visualize and debug in large workflows; cyclic event chains.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Orchestration (Central State Machine)</h4>
+            <ul>
+              <li>An orchestrator (e.g., Temporal, Step Functions) tells each service what to run next.</li>
+              <li>Clear state, easy retries, explicit compensation logic, simple monitoring.</li>
+              <li>Risk: keep business logic inside services, not the orchestrator.</li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>Design tip:</strong> Compensating actions are <em>not</em> DB rollbacks — you can't "unsend" an email. Use a <strong>pivot transaction</strong> (the point of no return, like charging the card) after all easily undoable checks succeed.</p>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Transactional Outbox &amp; CDC</h2>
+        <p><strong>The Dual-Write Problem:</strong> Saving to your database and publishing to Kafka are two separate network calls. If the app crashes between them, your DB and event stream go permanently out of sync.</p>
+        <p><strong>Solution — Transactional Outbox:</strong> Insert the business record <em>and</em> the outgoing event into an <code>outbox</code> table within the <strong>same local ACID transaction</strong>. A separate relay process publishes unpublished rows to the broker.</p>
+        <div class="code-block">
+          <div class="code-header"><span>outbox.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">CREATE TABLE outbox_events (
+  id             UUID PRIMARY KEY,
+  aggregate_type VARCHAR(64)  NOT NULL,
+  aggregate_id   VARCHAR(64)  NOT NULL,
+  event_type     VARCHAR(128) NOT NULL,
+  payload        JSONB        NOT NULL,
+  created_at     TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  published_at   TIMESTAMPTZ  NULL
+);
+
+BEGIN;
+  INSERT INTO orders (id, customer_id, status) VALUES ('ord_8812', 'cust_42', 'PENDING');
+  INSERT INTO outbox_events (id, aggregate_type, aggregate_id, event_type, payload)
+  VALUES ('evt_101', 'Order', 'ord_8812', 'OrderCreated', '{"orderId":"ord_8812","total":49.98}');
+COMMIT;</pre>
+        </div>
+        <h3>How the Relay Reads the Outbox</h3>
+        <ul>
+          <li><strong>Polling publisher:</strong> Background worker selects rows where <code>published_at IS NULL</code>, publishes to broker, then marks them sent. Simple, slight polling delay.</li>
+          <li><strong>CDC (Change Data Capture):</strong> Tools like <strong>Debezium</strong> tail the DB transaction log (PostgreSQL WAL / MySQL binlog) and stream outbox inserts to Kafka with low latency and zero polling load.</li>
+        </ul>
+        <div class="callout">Consumers must still be <strong>idempotent</strong> because the relay provides <em>at-least-once</em> delivery (it may crash after publishing and before committing the ack).</div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> CQRS &amp; Event Sourcing</h2>
+        <p><strong>CQRS (Command Query Responsibility Segregation)</strong> separates the write model (optimized for validation and invariants) from the read model (optimized for fast, tailored queries).</p>
+        <div class="code-block">
+          <div class="code-header"><span>CQRS Flow</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Write: Client ──► Command API ──► [Write DB (Normalized)] ──► Event Bus
+                                                                 │
+Read:  Client ◄── Query API   ◄── [Read DB (Denormalized)] ◄─────┘ (Projector)</pre>
+        </div>
+        <h3>Event Sourcing</h3>
+        <p>Instead of overwriting current state, store every state change as an immutable sequence of events (<code>AccountOpened</code>, <code>MoneyDeposited</code>, <code>MoneyWithdrawn</code>). Rebuild current state by replaying events (with periodic <strong>snapshots</strong> for long streams).</p>
+        <ul>
+          <li><strong>Great for:</strong> Ledgers, audit-heavy domains, temporal queries ("state at Tuesday 3 PM"), rebuilding new read views from history.</li>
+          <li><strong>Avoid when:</strong> Simple CRUD suffices — event schema evolution, replay tooling, and eventual consistency add real complexity.</li>
+        </ul>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Resilience: Timeouts, Retries &amp; Backoff</h2>
+        <p>Never make a network call without an explicit timeout. An unbounded wait hangs threads, exhausts connection pools, and turns one slow dependency into a total outage.</p>
+        <ul>
+          <li><strong>Timeouts:</strong> Always set both <em>connect timeout</em> (e.g., 200–500 ms) and <em>read/request timeout</em> (tuned to p99 latency + margin). Propagate remaining <strong>deadlines</strong> downstream.</li>
+          <li><strong>Exponential Backoff + Full Jitter:</strong> Space retries out randomly to prevent thousands of clients retrying in lockstep (thundering herd).</li>
+          <li><strong>Retry Budgets &amp; Safety:</strong> Only retry transient errors (<code>429</code>, <code>502</code>, <code>503</code>, <code>504</code>, network reset) and <strong>only</strong> on idempotent operations. Never retry <code>400</code> or <code>404</code>.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>BackoffWithJitter.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-java">long baseMs = 100;
+long maxMs = 5_000;
+int maxAttempts = 4;
+
+for (int attempt = 0; attempt &lt; maxAttempts; attempt++) {
+  try {
+    return callDownstream();
+  } catch (TransientException ex) {
+    if (attempt == maxAttempts - 1) throw ex;
+    long expCap = Math.min(maxMs, baseMs * (1L &lt;&lt; attempt));
+    long sleepMs = ThreadLocalRandom.current().nextLong(expCap + 1); // full jitter
+    Thread.sleep(sleepMs);
+  }
+}</pre>
+        </div>
+        <div class="callout warn"><strong>Retry amplification:</strong> If 3 layers each retry 3 times, 1 user request can trigger <code>3 × 3 × 3 = 27</code> backend calls! Retry at <em>one</em> well-defined layer (usually the caller closest to the network boundary).</div>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Resilience: Circuit Breaker, Bulkhead &amp; Rate Limiting</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pattern</th><th>Problem It Solves</th><th>How It Works</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Circuit Breaker</strong></td>
+                <td>Repeatedly waiting on a dead dependency</td>
+                <td><strong>Closed</strong> (normal) &rarr; failure threshold hit &rarr; <strong>Open</strong> (fail fast immediately) &rarr; timer expires &rarr; <strong>Half-Open</strong> (allow probe requests).</td>
+              </tr>
+              <tr>
+                <td><strong>Bulkhead</strong></td>
+                <td>One slow service starving all threads/connections</td>
+                <td>Isolate pools/semaphores per dependency so a slow Recommendation service cannot exhaust Checkout threads.</td>
+              </tr>
+              <tr>
+                <td><strong>Rate Limiting</strong></td>
+                <td>Traffic spikes or abusive clients overloading services</td>
+                <td>Token bucket, leaky bucket, or sliding window counters returning <code>429 Too Many Requests</code> + <code>Retry-After</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Graceful Degradation</strong></td>
+                <td>Hard outages on non-critical features</td>
+                <td>Return cached data, defaults, or hide non-essential widgets (e.g., show bestsellers if personalized recs fail).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Circuit Breaker State Transitions</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">  [CLOSED] ── failure rate &gt; 50% (min 20 calls) ──► [OPEN (fail fast 30s)]
+     ▲                                                       │
+     │                                                 timer expires
+     │                                                       ▼
+     └──── probe requests succeed ────────────────── [HALF-OPEN]
+                                                             │
+                                      probe fails ───────────┘ (re-open)</pre>
+        </div>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Caching Strategies</h2>
+        <p>Caching reduces latency and database load — at the cost of staleness and invalidation complexity.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Strategy</th><th>Flow</th><th>Trade-Off</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Cache-Aside (Lazy)</strong></td><td>App checks cache &rarr; on miss reads DB &rarr; populates cache with TTL</td><td>Most common; first read misses; resilient if cache fails</td></tr>
+              <tr><td><strong>Write-Through</strong></td><td>App writes cache &rarr; cache synchronously writes DB</td><td>Cache stays fresh; slightly higher write latency</td></tr>
+              <tr><td><strong>Write-Behind</strong></td><td>App writes cache &rarr; cache flushes to DB asynchronously</td><td>Fastest writes; risk of data loss if cache crashes</td></tr>
+              <tr><td><strong>Read-Through</strong></td><td>App reads cache only; cache loads from DB on miss</td><td>Cleaner app code; tighter coupling to cache layer</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Production Caching Pitfalls</h3>
+        <ul>
+          <li><strong>Cache Stampede (Thundering Herd):</strong> When a hot key expires, thousands of requests hit the DB at once. Prevent with request coalescing (singleflight), mutex locks, or jittered TTLs.</li>
+          <li><strong>Cache Penetration:</strong> Queries for non-existent IDs bypass cache every time. Cache negative results (<code>NULL</code> sentinel) briefly or use a Bloom filter.</li>
+          <li><strong>Always set TTLs &amp; eviction policy:</strong> Never store unbounded data; configure Redis <code>maxmemory-policy allkeys-lru</code> (or <code>lfu</code>).</li>
+        </ul>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> Configuration &amp; Secrets Management</h2>
+        <p>Following the <strong>12-Factor App</strong> principle: build <em>one</em> immutable container image and inject environment-specific configuration at runtime.</p>
+        <ul>
+          <li><strong>Non-sensitive config:</strong> Environment variables, Kubernetes <code>ConfigMap</code>, or centralized config servers (Consul, AWS AppConfig, Spring Cloud Config).</li>
+          <li><strong>Secrets (API keys, DB passwords, TLS keys):</strong> Never commit to Git or bake into Docker images. Use a secrets manager (HashiCorp Vault, AWS Secrets Manager, GCP Secret Manager) with audit logs and automatic rotation.</li>
+          <li><strong>Validate at startup (fail fast):</strong> Reject missing or malformed env vars immediately during boot rather than failing on the first user request.</li>
+        </ul>
+        <div class="callout warn"><strong>Avoid config-induced outages:</strong> Version config changes just like code, roll them out gradually (canary), and never couple every service's startup to a single flaky config server without local caching.</div>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Security: AuthN &amp; AuthZ (OAuth 2.0, OIDC, JWT)</h2>
+        <p>Separate <strong>Authentication</strong> ("who are you?") from <strong>Authorization</strong> ("what are you allowed to do?").</p>
+        <ul>
+          <li><strong>OAuth 2.0:</strong> Delegated authorization framework issuing access tokens. Use <em>Authorization Code + PKCE</em> for user apps and <em>Client Credentials</em> for machine-to-machine calls.</li>
+          <li><strong>OpenID Connect (OIDC):</strong> Identity layer on top of OAuth 2.0 providing a signed <code>id_token</code> describing the user.</li>
+          <li><strong>JWT (JSON Web Token):</strong> Self-contained signed token (<code>header.payload.signature</code>). Services verify signatures offline via the IdP's public JWKS endpoint — no per-request IdP lookup.</li>
+          <li><strong>Defense in depth:</strong> Validate token signatures/expiry at the API Gateway <em>and</em> enforce fine-grained ownership/RBAC checks inside the target service (e.g., "can user 42 view order 8812?").</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>Decoded JWT Claims</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-json">{
+  "iss": "https://auth.example.com",
+  "sub": "user_42",
+  "aud": "orders-api",
+  "exp": 1766356800,
+  "iat": 1766353200,
+  "roles": ["customer"],
+  "scope": "orders:read orders:write"
+}</pre>
+        </div>
+        <div class="callout"><strong>JWT hygiene:</strong> Keep access tokens short-lived (5–15 min), always verify <code>alg</code>, <code>iss</code>, <code>aud</code>, and <code>exp</code>, and never store secrets or PII in the payload (it is Base64-encoded, not encrypted).</div>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> Zero-Trust &amp; Service-to-Service Security (mTLS)</h2>
+        <p>In a microservices network, "inside the VPC" is not a trust boundary. Apply <strong>Zero-Trust</strong>: authenticate and authorize every service-to-service call.</p>
+        <ul>
+          <li><strong>mTLS (Mutual TLS):</strong> Both client and server present cryptographic certificates during the TLS handshake, verifying identity in both directions and encrypting traffic in transit.</li>
+          <li><strong>Automated workload identity:</strong> Use SPIFFE/SPIRE or cert-manager to issue and automatically rotate short-lived X.509 certificates (hours, not years).</li>
+          <li><strong>Least privilege:</strong> Pair network policies (which pod can talk to which port) with identity-based authorization policies (e.g., only <code>checkout-svc</code> may call <code>payment-svc</code>).</li>
+        </ul>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> Service Mesh</h2>
+        <p>A <strong>Service Mesh</strong> (e.g., Istio, Linkerd, Cilium) moves cross-cutting networking concerns out of application libraries into infrastructure proxies (sidecars like Envoy or eBPF data planes).</p>
+        <div class="code-block">
+          <div class="code-header"><span>Sidecar Proxy Architecture</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">┌──────────────── Pod A ───────────────┐      ┌──────────────── Pod B ───────────────┐
+│  [Order App] ◄──localhost──► [Proxy] │─mTLS─► [Proxy] ◄──localhost──► [Payment App]│
+└──────────────────────────────────────┘      └──────────────────────────────────────┘
+                                   ▲                ▲
+                             Control Plane (certs, policies, routes)</pre>
+        </div>
+        <ul>
+          <li><strong>What you get:</strong> Transparent mTLS, traffic splitting (canary/shadow), retries, timeouts, circuit breaking, and uniform telemetry across languages.</li>
+          <li><strong>What it costs:</strong> Added CPU/memory overhead, extra network hops, debugging complexity, and steeper operations burden.</li>
+          <li><strong>Rule of thumb:</strong> Don't add a service mesh on day one. Adopt it once you run dozens of polyglot services and need uniform mTLS, policy, or traffic control.</li>
+        </ul>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> Observability: Structured Logging</h2>
+        <p>The three pillars of observability are <strong>Logs</strong>, <strong>Metrics</strong>, and <strong>Traces</strong>. Plain-text logs cannot be searched effectively across 50 containers — always emit structured JSON to <code>stdout</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Structured JSON Log Event</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-json">{
+  "timestamp": "2026-12-21T16:12:04.512Z",
+  "level": "ERROR",
+  "service": "payment-svc",
+  "version": "1.8.2",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "span_id": "00f067aa0ba902b7",
+  "order_id": "ord_8812",
+  "msg": "Gateway charge timeout",
+  "latency_ms": 2003
+}</pre>
+        </div>
+        <ul>
+          <li>Include <code>trace_id</code> / correlation ID on every log line so you can stitch logs across services.</li>
+          <li>Use centralized aggregation (Loki, OpenSearch, Datadog) — never SSH into pods to tail log files.</li>
+          <li><strong>Never log secrets, tokens, passwords, or raw PII</strong> (credit cards, SSNs).</li>
+        </ul>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> Observability: Metrics &amp; SLOs</h2>
+        <p>Metrics are cheap, aggregatable numeric time series (Prometheus / OpenTelemetry) used for dashboards and alerting.</p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>RED Method (For Services)</h4>
+            <ul>
+              <li><strong>R</strong>ate: Requests per second</li>
+              <li><strong>E</strong>rrors: Failed requests per second</li>
+              <li><strong>D</strong>uration: Latency percentiles (p50, p95, p99)</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>USE Method (For Resources)</h4>
+            <ul>
+              <li><strong>U</strong>tilization: % busy (CPU, disk, pool)</li>
+              <li><strong>S</strong>aturation: Queue depth / waiting work</li>
+              <li><strong>E</strong>rrors: Hardware, OOM, dropped packets</li>
+            </ul>
+          </div>
+        </div>
+        <ul>
+          <li><strong>SLI (Indicator):</strong> Measured metric (e.g., % of <code>/orders</code> requests returning non-5xx under 300 ms).</li>
+          <li><strong>SLO (Objective):</strong> Internal target (e.g., <code>99.9%</code> over 30 days &rarr; 43.8 min <em>error budget</em>).</li>
+          <li><strong>SLA (Agreement):</strong> External contract with penalties if missed — always looser than your SLO.</li>
+          <li><strong>Avoid high-cardinality labels:</strong> Never put <code>user_id</code> or <code>order_id</code> in Prometheus metric labels — it explodes memory.</li>
+        </ul>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> Observability: Distributed Tracing</h2>
+        <p>Distributed tracing follows a single request as it crosses gateways, services, databases, and message brokers — pinpointing exactly which hop caused latency or failure.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Trace Waterfall (Single Request)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Trace ID: 4bf92f3577b34da6a3ce929d0e0e4736   Total: 245ms
+├─ api-gateway       [████████████████████████████████]  245ms
+│  └─ order-svc      [  ████████████████████████████  ]  220ms
+│     ├─ postgres    [    ███                         ]   18ms
+│     ├─ invent-svc  [        ████                    ]   30ms
+│     └─ payment-svc [             █████████████████  ]  155ms  &lt;-- bottleneck!</pre>
+        </div>
+        <ul>
+          <li><strong>OpenTelemetry (OTel):</strong> Vendor-neutral standard SDK &amp; collector for traces, metrics, and logs (export to Jaeger, Tempo, Honeycomb, Datadog).</li>
+          <li><strong>Context Propagation:</strong> Pass the W3C Trace Context header on every outgoing HTTP/gRPC call and Kafka message header:</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>W3C Trace Context Header</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-http">traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+             │  │                                │                └─ flags (sampled)
+             │  │                                └─ parent span ID (16 hex)
+             │  └─ trace ID (32 hex)
+             └─ version</pre>
+        </div>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> Health Checks &amp; Graceful Shutdown</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Probe</th><th>Question Answered</th><th>On Failure</th><th>Should Check Downstream DB?</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Startup</strong></td><td>Has the app finished booting?</td><td>Keep waiting / restart if timeout</td><td>Optional (init migrations/warm-up)</td></tr>
+              <tr><td><strong>Liveness</strong></td><td>Is the process alive &amp; un-deadlocked?</td><td>Restart container</td><td><strong>No!</strong> (Avoids cascading restarts)</td></tr>
+              <tr><td><strong>Readiness</strong></td><td>Can this pod safely take traffic?</td><td>Remove from Service load balancer</td><td>Yes (critical DB/broker reachable)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Graceful Shutdown Sequence (Zero Dropped Requests)</h3>
+        <ol>
+          <li>Kubernetes sends <code>SIGTERM</code> and removes pod IP from Service endpoints (happens concurrently).</li>
+          <li>App immediately flips readiness to failing (optional small <code>preStop</code> sleep of 3–5 s lets kube-proxy/ALB drain).</li>
+          <li>Stop accepting new requests/messages; finish in-flight requests up to <code>terminationGracePeriodSeconds</code>.</li>
+          <li>Close DB pools, flush async logs/metrics, commit Kafka offsets, and exit with code <code>0</code>.</li>
+        </ol>
+      </section>
+
+      <!-- 27 -->
+      <section class="card" id="s27">
+        <h2><span class="sec-num">27</span> Containers &amp; Docker Best Practices</h2>
+        <p>Package each microservice as a small, immutable, non-root container image using a <strong>multi-stage build</strong>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Dockerfile (Multi-Stage)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-dockerfile"># Stage 1: Build (large SDK image discarded later)
+FROM eclipse-temurin:21-jdk-alpine AS build
+WORKDIR /app
+COPY pom.xml .
+COPY .mvn .mvn
+COPY mvnw .
+RUN ./mvnw -q dependency:go-offline
+COPY src ./src
+RUN ./mvnw -q package -DskipTests
+
+# Stage 2: Minimal runtime image
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+RUN addgroup -S app &amp;&amp; adduser -S app -G app
+USER app
+COPY --from=build /app/target/order-svc.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]</pre>
+        </div>
+        <ul>
+          <li>Order <code>COPY</code> commands from least-changing (dependencies) to most-changing (source) to maximize layer caching.</li>
+          <li>Run as a non-root <code>USER</code>, pin exact image digests/tags (never <code>:latest</code> in prod), and scan images for CVEs (Trivy, Grype).</li>
+        </ul>
+      </section>
+
+      <!-- 28 -->
+      <section class="card" id="s28">
+        <h2><span class="sec-num">28</span> Kubernetes Essentials for Microservices</h2>
+        <p>Kubernetes orchestrates scheduling, self-healing, service discovery, autoscaling, and rolling deployments.</p>
+        <div class="code-block">
+          <div class="code-header"><span>order-svc.yaml</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-svc
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: order-svc
+  template:
+    metadata:
+      labels:
+        app: order-svc
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: order-svc
+          image: ghcr.io/org/order-svc:1.4.0
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: order-svc-config
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits:   { memory: "512Mi" }
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8080 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8080 }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-svc
+spec:
+  selector:
+    app: order-svc
+  ports:
+    - port: 80
+      targetPort: 8080</pre>
+        </div>
+        <ul>
+          <li>Always define CPU/memory <code>requests</code> (for scheduling &amp; HPA). Use <code>PodDisruptionBudget</code> so node drains keep a minimum number of replicas alive.</li>
+          <li>Pair Deployments with <strong>HorizontalPodAutoscaler (HPA)</strong> scaling on CPU, memory, or custom queue-lag metrics (e.g., KEDA for Kafka lag).</li>
+        </ul>
+      </section>
+
+      <!-- 29 -->
+      <section class="card" id="s29">
+        <h2><span class="sec-num">29</span> Testing Microservices</h2>
+        <p>Spinning up all 30 services for every PR is slow and flaky. Shift verification left with a balanced test pyramid.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Layer</th><th>Scope</th><th>Tools / Approach</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Unit Tests</strong></td><td>Domain logic, aggregates, value objects</td><td>Fast, isolated, no network/DB</td></tr>
+              <tr><td><strong>Integration Tests</strong></td><td>Your DB queries, Kafka serialization, HTTP handlers</td><td>Testcontainers (real Postgres/Kafka in Docker)</td></tr>
+              <tr><td><strong>Contract Tests</strong></td><td>API/event compatibility between consumer &amp; provider</td><td>Consumer-Driven Contracts (Pact), OpenAPI/Protobuf diff</td></tr>
+              <tr><td><strong>Component Tests</strong></td><td>One full service with stubbed external dependencies</td><td>WireMock + Testcontainers</td></tr>
+              <tr><td><strong>E2E Tests</strong></td><td>A handful of critical user journeys</td><td>Keep minimal &amp; fast; run post-deploy smoke checks</td></tr>
+              <tr><td><strong>Chaos / Load Tests</strong></td><td>Verify timeouts, circuit breakers, autoscaling</td><td>k6, Gatling, Litmus / Gremlin fault injection</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>Why contract testing shines:</strong> Consumer services publish the exact requests/responses they expect; the provider verifies them independently in CI — catching breaking changes without booting both services together.</div>
+      </section>
+
+      <!-- 30 -->
+      <section class="card" id="s30">
+        <h2><span class="sec-num">30</span> CI/CD &amp; Deployment Strategies</h2>
+        <p>Decouple <strong>deployment</strong> (shipping code) from <strong>release</strong> (exposing features to users) so rollbacks take seconds.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Strategy</th><th>How It Works</th><th>Pros / Cons</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Rolling Update</strong></td><td>Replaces old pods gradually with new pods</td><td>Low extra infra; brief mixed-version state</td></tr>
+              <tr><td><strong>Blue-Green</strong></td><td>Two full environments; flip router from Blue to Green</td><td>Instant rollback; 2× infra cost during deploy</td></tr>
+              <tr><td><strong>Canary</strong></td><td>Route 1% &rarr; 10% &rarr; 50% &rarr; 100% while watching SLOs</td><td>Smallest blast radius; needs solid metrics</td></tr>
+              <tr><td><strong>Shadow / Mirror</strong></td><td>Duplicate live traffic to v2, discard responses</td><td>Tests prod load safely; watch out for side effects!</td></tr>
+              <tr><td><strong>Feature Flags</strong></td><td>Toggle behavior at runtime without redeploying</td><td>Safe progressive rollouts; clean up stale flags</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Zero-Downtime DB Migrations (Expand &amp; Contract)</h3>
+        <ol>
+          <li><strong>Expand:</strong> Add new column/table (nullable), keeping old column untouched.</li>
+          <li><strong>Dual-write &amp; backfill:</strong> Deploy app writing to both; backfill historical rows.</li>
+          <li><strong>Switch reads:</strong> Deploy app reading from the new column once verified.</li>
+          <li><strong>Contract:</strong> Remove old column code and drop the old column in a later release.</li>
+        </ol>
+      </section>
+
+      <!-- 31 -->
+      <section class="card" id="s31">
+        <h2><span class="sec-num">31</span> Migration: Strangler Fig Pattern</h2>
+        <p>Never attempt a "big-bang" rewrite of a working monolith. Extract capabilities incrementally using the <strong>Strangler Fig Pattern</strong>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Incremental Extraction</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Client ──► [Routing Facade / API Gateway]
+              ├── /api/notifications/*  ──► [New Notification Service] (extracted)
+              ├── /api/billing/*        ──► [New Billing Service]      (extracted)
+              └── /*                    ──► [Legacy Monolith]          (shrinking)</pre>
+        </div>
+        <ol>
+          <li>Place a proxy/API gateway in front of the monolith.</li>
+          <li>Pick a low-risk, high-value boundary (e.g., notifications, search, billing).</li>
+          <li>Build the new microservice behind an <strong>Anti-Corruption Layer (ACL)</strong> so legacy quirks don't leak into the new domain model.</li>
+          <li>Shadow or canary traffic to verify parity, migrate its data (CDC/dual-write), and cut over routing.</li>
+          <li>Repeat until the legacy monolith disappears — or stops shrinking because what remains is fine as-is.</li>
+        </ol>
+      </section>
+
+      <!-- 32 -->
+      <section class="card" id="s32">
+        <h2><span class="sec-num">32</span> Interview Essentials — Quick Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Question</th><th>Crisp Answer</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>How do you handle distributed transactions?</strong></td>
+                <td>Avoid 2PC; use <strong>Saga</strong> (choreography for simple flows, orchestration for complex) with idempotent steps and compensating transactions.</td>
+              </tr>
+              <tr>
+                <td><strong>How do you avoid dual-write bugs?</strong></td>
+                <td><strong>Transactional Outbox</strong> pattern (write domain row + event row in one local ACID transaction) relayed via poller or <strong>CDC (Debezium)</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>How do you query data across 3 services?</strong></td>
+                <td>API composition in a BFF/aggregator for real-time reads, or <strong>CQRS read projections</strong> built from domain events for heavy/complex queries.</td>
+              </tr>
+              <tr>
+                <td><strong>At-least-once vs exactly-once delivery?</strong></td>
+                <td>Brokers guarantee at-least-once; achieve <em>effectively-once</em> processing by making consumers <strong>idempotent</strong> with deduplication keys.</td>
+              </tr>
+              <tr>
+                <td><strong>How do you prevent cascading failures?</strong></td>
+                <td>Strict timeouts + deadline propagation, jittered retries (at one layer), circuit breakers, bulkheads, rate limits, and graceful degradation.</td>
+              </tr>
+              <tr>
+                <td><strong>Why should liveness probes NOT check the DB?</strong></td>
+                <td>A brief DB blip would cause Kubernetes to restart every healthy pod simultaneously, amplifying the outage into a total cold-start storm.</td>
+              </tr>
+              <tr>
+                <td><strong>How do you debug a slow request across 10 services?</strong></td>
+                <td><strong>Distributed tracing</strong> (OpenTelemetry + W3C <code>traceparent</code>) combined with structured JSON logs carrying the same <code>trace_id</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>When should you NOT use microservices?</strong></td>
+                <td>Small teams, early MVPs with unstable domain boundaries, or workloads without independent scaling/deployment needs.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>System Design Walkthrough Checklist</h3>
+        <ul>
+          <li>Clarify functional requirements, non-functional scale (QPS, p99 latency, availability target, data size).</li>
+          <li>Define service boundaries (DDD) and data ownership (which DB per service).</li>
+          <li>Map sync (REST/gRPC) vs async (Kafka/RabbitMQ) paths and justify each.</li>
+          <li>Address failure modes: idempotency, retries, circuit breakers, DLQs, Sagas/Outbox.</li>
+          <li>Cover security (OAuth2/OIDC, mTLS), observability (RED metrics, OTel traces), and rollout strategy (canary + expand/contract).</li>
+        </ul>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–4</strong>
+            <span>Foundations, trade-offs, DDD &amp; decomposition</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 5–10</strong>
+            <span>REST, gRPC, messaging, gateway &amp; discovery</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 11–15</strong>
+            <span>Database per service, CAP, Saga, Outbox &amp; CQRS</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 16–22</strong>
+            <span>Resilience, caching, OAuth2/JWT, mTLS &amp; mesh</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 23–28</strong>
+            <span>Logging, metrics, tracing, probes, Docker &amp; K8s</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 29–32</strong>
+            <span>Testing, CI/CD, Strangler Fig &amp; interview prep</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Projects -->
+      <section class="card" id="mini-projects">
+        <h2>Mini Projects to Practice</h2>
+        <ol class="project-list">
+          <li><strong>1. Mini E-Commerce Order Flow</strong><span>Order + Inventory + Payment with Outbox &amp; Saga</span></li>
+          <li><strong>2. API Gateway + Rate Limiter</strong><span>JWT validation, routing &amp; Redis token bucket</span></li>
+          <li><strong>3. Real-Time Search Projection</strong><span>CQRS service syncing Postgres events via Kafka to OpenSearch</span></li>
+          <li><strong>4. Resilient Client Lab</strong><span>Simulate flaky downstream + retries, jitter &amp; circuit breaker</span></li>
+          <li><strong>5. Full OTel Observability Stack</strong><span>3 services instrumented with JSON logs, Prometheus &amp; Jaeger</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Self-contained Microservices Architecture Guide</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script>
+    (function () {
+      // Theme toggle
+      const themeBtn = document.getElementById("theme-toggle");
+      const root = document.documentElement;
+      const savedTheme = localStorage.getItem("microservices-tutorial-theme");
+      if (savedTheme === "dark") {
+        root.setAttribute("data-theme", "dark");
+        themeBtn.textContent = "Light Mode";
+      }
+      themeBtn.addEventListener("click", () => {
+        const isDark = root.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          root.removeAttribute("data-theme");
+          themeBtn.textContent = "Dark Mode";
+          localStorage.setItem("microservices-tutorial-theme", "light");
+        } else {
+          root.setAttribute("data-theme", "dark");
+          themeBtn.textContent = "Light Mode";
+          localStorage.setItem("microservices-tutorial-theme", "dark");
+        }
+      });
+
+      // Mobile TOC toggle
+      const tocToggle = document.getElementById("toc-toggle");
+      const sidebar = document.getElementById("sidebar");
+      tocToggle.addEventListener("click", () => {
+        const open = sidebar.classList.toggle("open");
+        tocToggle.setAttribute("aria-expanded", String(open));
+      });
+
+      // Close mobile TOC when clicking a link
+      document.querySelectorAll("#toc-list a").forEach(link => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth <= 900) {
+            sidebar.classList.remove("open");
+            tocToggle.setAttribute("aria-expanded", "false");
+          }
+        });
+      });
+
+      // TOC search filter
+      const searchInput = document.getElementById("toc-search");
+      const tocItems = Array.from(document.querySelectorAll("#toc-list li"));
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim().toLowerCase();
+        tocItems.forEach(li => {
+          const match = li.textContent.toLowerCase().includes(q);
+          li.classList.toggle("hidden", !match);
+        });
+      });
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      const HIGHLIGHT_RULES = {
+        java: {
+          kw: new Set(["class","public","private","protected","static","final","void","return","try","catch","throw","if","else","for","new","long","int","boolean","null"]),
+          re: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|\b\d[\d_]*[lL]?\b|\b[A-Za-z_]\w*\b)/g
+        },
+        sql: {
+          kw: new Set(["CREATE","TABLE","PRIMARY","KEY","VARCHAR","NOT","NULL","TIMESTAMPTZ","DEFAULT","BEGIN","INSERT","INTO","VALUES","COMMIT","UUID","JSONB","SELECT","WHERE","IS"]),
+          re: /(--[^\n]*|'(?:''|[^'])*'|\b\d+\b|\b[A-Za-z_]\w*\b)/g
+        },
+        proto: {
+          kw: new Set(["syntax","package","service","rpc","returns","stream","message","string","int32","int64","bool","reserved"]),
+          re: /(\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b\d+\b|\b[A-Za-z_]\w*\b)/g
+        },
+        dockerfile: {
+          kw: new Set(["FROM","AS","WORKDIR","COPY","RUN","USER","EXPOSE","ENTRYPOINT","ENV"]),
+          re: /(#[^\n]*|"(?:\\.|[^"\\])*"|\b\d+\b|\b[A-Z_][A-Z0-9_]*\b)/g
+        },
+        yaml: {
+          kw: new Set(["true","false","null"]),
+          re: /(#[^\n]*|"(?:\\.|[^"\\])*"|^[ \t-]*[A-Za-z0-9_.-]+(?=:)|\b\d+\b|\b(?:true|false|null)\b)/gm
+        },
+        json: {
+          kw: new Set(["true","false","null"]),
+          re: /("(?:\\.|[^"\\])*"(?=\s*:)|"(?:\\.|[^"\\])*"|-?\b\d+(?:\.\d+)?\b|\b(?:true|false|null)\b)/g
+        },
+        http: {
+          kw: new Set(["GET","POST","PUT","DELETE","PATCH","HTTP"]),
+          re: /(\b(?:GET|POST|PUT|DELETE|PATCH)\b|"(?:\\.|[^"\\])*"|^[A-Za-z-]+(?=:)|HTTP\/\d\.\d \d{3} [A-Za-z ]+)/gm
+        }
+      };
+
+      function highlight(code, lang) {
+        const rule = HIGHLIGHT_RULES[lang];
+        if (!rule) return escapeHtml(code);
+        let out = "";
+        let lastIndex = 0;
+        let match;
+        rule.re.lastIndex = 0;
+        while ((match = rule.re.exec(code)) !== null) {
+          out += escapeHtml(code.slice(lastIndex, match.index));
+          const tok = match[0];
+          const escaped = escapeHtml(tok);
+          if (tok.startsWith("//") || tok.startsWith("/*") || tok.startsWith("#") || tok.startsWith("--")) {
+            out += `<span class="tok-cmt">${escaped}</span>`;
+          } else if (lang === "json" && tok.startsWith('"') && code[rule.re.lastIndex] === ":") {
+            out += `<span class="tok-key">${escaped}</span>`;
+          } else if ((lang === "yaml" || lang === "http") && !tok.startsWith('"') && code[rule.re.lastIndex] === ":") {
+            out += `<span class="tok-key">${escaped}</span>`;
+          } else if (tok.startsWith('"') || tok.startsWith("'")) {
+            out += `<span class="tok-str">${escaped}</span>`;
+          } else if (tok.startsWith("HTTP/")) {
+            out += `<span class="tok-type">${escaped}</span>`;
+          } else if (/^-?\d/.test(tok)) {
+            out += `<span class="tok-num">${escaped}</span>`;
+          } else if (rule.kw.has(tok) || rule.kw.has(tok.toUpperCase()) && lang === "sql") {
+            out += `<span class="tok-kw">${escaped}</span>`;
+          } else if (lang === "java" && /^[A-Z]/.test(tok)) {
+            out += `<span class="tok-type">${escaped}</span>`;
+          } else {
+            out += escaped;
+          }
+          lastIndex = rule.re.lastIndex;
+        }
+        out += escapeHtml(code.slice(lastIndex));
+        return out;
+      }
+
+      document.querySelectorAll("pre[class^='language-']").forEach(pre => {
+        const lang = pre.className.replace("language-", "").trim();
+        pre.innerHTML = highlight(pre.textContent, lang);
+      });
+
+      // Copy buttons
+      document.querySelectorAll(".code-block").forEach(block => {
+        const btn = block.querySelector(".copy-btn");
+        const pre = block.querySelector("pre");
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(pre.textContent);
+            btn.textContent = "Copied!";
+            btn.classList.add("copied");
+            setTimeout(() => {
+              btn.textContent = "Copy";
+              btn.classList.remove("copied");
+            }, 1500);
+          } catch {
+            btn.textContent = "Failed";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+          }
+        });
+      });
+
+      // Reading progress & back-to-top
+      const progressBar = document.getElementById("progress-bar");
+      const backToTop = document.getElementById("back-to-top");
+
+      window.addEventListener("scroll", () => {
+        const doc = document.documentElement;
+        const maxScroll = doc.scrollHeight - doc.clientHeight;
+        const pct = maxScroll > 0 ? (doc.scrollTop / maxScroll) * 100 : 0;
+        progressBar.style.width = `${pct}%`;
+        backToTop.classList.toggle("show", doc.scrollTop > 400);
+      }, { passive: true });
+
+      backToTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Active TOC highlight on scroll
+      const sections = document.querySelectorAll("main section[id]");
+      const navLinks = new Map();
+      document.querySelectorAll("#toc-list a").forEach(a => {
+        navLinks.set(a.getAttribute("href").slice(1), a);
+      });
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            navLinks.forEach(a => a.classList.remove("active"));
+            const active = navLinks.get(entry.target.id);
+            if (active) active.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-15% 0px -75% 0px" });
+
+      sections.forEach(sec => observer.observe(sec));
+    })();
+  </script>
+</body>
+</html>
