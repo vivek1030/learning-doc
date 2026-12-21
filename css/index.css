@@ -25,6 +25,7 @@
   --amber: #f59e0b;
   --amber-soft: #fde68a;
   --lime: #a3e635;
+  --lime-soft: #d9f99d;
   --orange: #fb923c;
   --inline-code-bg: #fef08a;
   --inline-code-text: #111111;
@@ -60,6 +61,7 @@
   --amber: #fbbf24;
   --amber-soft: #78350f;
   --lime: #a3e635;
+  --lime-soft: #365314;
   --orange: #fb923c;
   --inline-code-bg: #2e2e36;
   --inline-code-text: #fde047;
@@ -379,6 +381,11 @@ main {
 .course-card[data-accent="pink"] {
   --card-accent: var(--pink);
   --card-soft: var(--pink-soft);
+}
+
+.course-card[data-accent="lime"] {
+  --card-accent: var(--lime);
+  --card-soft: var(--lime-soft);
 }
 
 .course-card::before {

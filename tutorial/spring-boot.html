@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="lime">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: Spring Boot 3 — Complete Guide</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: Spring Boot 3</h1>
+      <p class="subtitle">Clear, plain-English explanations with runnable examples — understand how Spring Boot actually works behind the scenes: IoC/DI, auto-configuration, REST APIs, JPA &amp; N+1 fixes, <code>@Transactional</code> proxies, Flyway, Security 6, caching, Kafka, Actuator, testing, and Docker.</p>
+      <div class="meta-badges">
+        <span class="badge">28 Sections</span>
+        <span class="badge">Spring Boot 3.x</span>
+        <span class="badge">Java 17/21</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. What Is Spring Boot?</a></li>
+          <li><a href="#s2">2. IoC, DI &amp; Bean Lifecycle</a></li>
+          <li><a href="#s3">3. Bean Scopes &amp; Conditionals</a></li>
+          <li><a href="#s4">4. Auto-Configuration Internals</a></li>
+          <li><a href="#s5">5. Project Structure &amp; Starters</a></li>
+          <li><a href="#s6">6. Configuration &amp; Profiles</a></li>
+          <li><a href="#s7">7. Building REST APIs</a></li>
+          <li><a href="#s8">8. Request Validation</a></li>
+          <li><a href="#s9">9. Global Exception Handling</a></li>
+          <li><a href="#s10">10. Spring Data JPA Basics</a></li>
+          <li><a href="#s11">11. Relationships &amp; N+1 Problem</a></li>
+          <li><a href="#s12">12. @Transactional Internals</a></li>
+          <li><a href="#s13">13. Migrations (Flyway)</a></li>
+          <li><a href="#s14">14. External APIs (RestClient)</a></li>
+          <li><a href="#s15">15. Caching &amp; Redis</a></li>
+          <li><a href="#s16">16. Spring Security 6 &amp; JWT</a></li>
+          <li><a href="#s17">17. Filters, Interceptors &amp; AOP</a></li>
+          <li><a href="#s18">18. Async, Scheduling &amp; Events</a></li>
+          <li><a href="#s19">19. Kafka Messaging</a></li>
+          <li><a href="#s20">20. Resilience4j Patterns</a></li>
+          <li><a href="#s21">21. Actuator &amp; Observability</a></li>
+          <li><a href="#s22">22. Structured Logging (MDC)</a></li>
+          <li><a href="#s23">23. Virtual Threads (Boot 3.2+)</a></li>
+          <li><a href="#s24">24. Testing Spring Boot Apps</a></li>
+          <li><a href="#s25">25. OpenAPI / Swagger Docs</a></li>
+          <li><a href="#s26">26. Docker &amp; Graceful Shutdown</a></li>
+          <li><a href="#s27">27. Performance &amp; HikariCP</a></li>
+          <li><a href="#s28">28. Quick Reference Q&amp;As</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#mini-projects">Mini Projects to Practice</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> What Is Spring Boot &amp; Why Use It?</h2>
+        <p><strong>Plain-English analogy:</strong> Plain <strong>Spring Framework</strong> gives you a toolbox with lumber, nails, and wiring — powerful, but you spend days setting up XML/Java config, matching library versions, and installing a separate Tomcat server. <strong>Spring Boot</strong> is the pre-built house frame with sensible defaults already plugged in — you just move in and write your business logic.</p>
+        <ul>
+          <li><strong>Starter dependencies:</strong> Instead of hunting for 10 compatible JAR versions, adding <code>spring-boot-starter-web</code> brings in Spring MVC, Jackson (JSON), Tomcat, and validation versions that are already tested together.</li>
+          <li><strong>Auto-configuration:</strong> Boot peeks at your classpath ("Oh, I see PostgreSQL and JPA!") and creates the default beans for you automatically. If you define your own bean, Boot politely steps aside.</li>
+          <li><strong>Embedded server:</strong> Tomcat lives <em>inside</em> your compiled JAR, so deploying is literally <code>java -jar app.jar</code> — no separate app server installation needed.</li>
+          <li><strong>Actuator:</strong> Ready-made endpoints for health checks, memory/CPU/HTTP metrics, and graceful shutdown.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>Every HTTP Request Takes This Exact Path</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">HTTP Request ──► Embedded Tomcat (receives bytes on port 8080)
+                       │
+                       ▼
+                 Servlet / Security Filters (auth, CORS, traceId)
+                       │
+                       ▼
+                 DispatcherServlet (Spring's front controller / router)
+                       │
+                       ▼
+                 HandlerInterceptor.preHandle() (optional MVC check)
+                       │
+                       ▼
+                 @RestController (validates JSON &amp; calls service)
+                       │
+                       ▼
+                 @Service (@Transactional proxy wraps business logic)
+                       │
+                       ▼
+                 @Repository (JPA/Hibernate runs SQL against DB)</pre>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> IoC Container, DI &amp; Bean Lifecycle</h2>
+        <p><strong>Inversion of Control (IoC):</strong> Normally, your class creates its own dependencies (<code>new OrderRepository()</code>), locking it tightly to one concrete class. With IoC, you hand that job to Spring's <code>ApplicationContext</code> — Spring creates objects ("beans"), stores them, and hands them to whoever asks.</p>
+        <p><strong>Dependency Injection (DI):</strong> Simply <em>how</em> Spring gives those objects to your class (via constructor, setter, or field).</p>
+        <div class="code-block">
+          <div class="code-header"><span>ConstructorInjection.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">@Service
+public class OrderService {
+    private final OrderRepository repo;
+    private final PaymentClient payment;
+
+    // Only one constructor? Spring injects dependencies automatically!
+    public OrderService(OrderRepository repo, PaymentClient payment) {
+        this.repo = repo;
+        this.payment = payment;
+    }
+}</code></pre>
+        </div>
+        <div class="callout"><strong>Why constructor injection beats field <code>@Autowired</code>:</strong>
+          (1) Dependencies are <code>final</code>, so they can never be null or swapped later.
+          (2) If Class A needs Class B and B needs A (circular dependency), your app fails loudly at startup instead of silently breaking later.
+          (3) Unit tests don't need Spring at all — just call <code>new OrderService(mockRepo, mockPayment)</code>!
+        </div>
+        <h3>Bean Lifecycle (What Spring Actually Does From Start to Stop)</h3>
+        <div class="code-block">
+          <div class="code-header"><span>Bean Lifecycle Order</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">1. Instantiate object (call constructor)
+2. Inject dependencies (populate fields/refs)
+3. Aware callbacks (BeanNameAware, ApplicationContextAware)
+4. BeanPostProcessor.postProcessBeforeInitialization()
+5. @PostConstruct / afterPropertiesSet()  &lt;-- safe to use injected fields here!
+6. BeanPostProcessor.postProcessAfterInitialization()  &lt;-- wraps bean in AOP proxy (@Transactional/@Cacheable)!
+7. Bean lives in context serving requests
+8. @PreDestroy / destroy()  &lt;-- runs on graceful shutdown to close resources</pre>
+        </div>
+        <p><strong>Why step 6 matters:</strong> Because Spring creates the proxy <em>around</em> your real bean during initialization, calling a method directly on <code>this</code> inside the bean skips that outer proxy (which causes the famous <code>@Transactional</code> self-invocation bug in Section 12!).</p>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Bean Scopes &amp; Conditional Beans</h2>
+        <p>A <strong>bean scope</strong> controls how many copies of an object Spring creates and how long each copy lives.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Scope</th><th>How Many Copies?</th><th>When to Use / Watch Out</th></tr></thead>
+            <tbody>
+              <tr><td><code>singleton</code> (default)</td><td><strong>1 shared instance</strong> per Spring context</td><td>Services, controllers, repositories. <strong>Never store per-user mutable fields</strong> on a singleton — two concurrent users will overwrite each other's data!</td></tr>
+              <tr><td><code>prototype</code></td><td>Brand-new instance every time requested</td><td>Stateful helper objects. Note: Spring hands it off and does <em>not</em> call <code>@PreDestroy</code>.</td></tr>
+              <tr><td><code>request</code> / <code>session</code></td><td>1 per HTTP request / user session</td><td>Web-only request metadata (Spring injects a proxy if used inside a singleton).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>Two implementations of the same interface?</strong> If both <code>StripeClient</code> and <code>PayPalClient</code> implement <code>PaymentClient</code>, Spring doesn't know which to inject and crashes at startup with <code>NoUniqueBeanDefinitionException</code>. Fix by marking a default with <code>@Primary</code> or picking explicitly with <code>@Qualifier("stripeClient")</code>.</li>
+          <li><strong>Conditional beans:</strong> Register a bean <em>only</em> when a condition holds: <code>@ConditionalOnProperty(name = "sms.enabled", havingValue = "true")</code>, <code>@ConditionalOnMissingBean</code> (only if the user didn't define their own), or <code>@Profile("prod")</code>.</li>
+        </ul>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Auto-Configuration Internals (How "Spring Magic" Works)</h2>
+        <p>It's not magic — it's just smart <code>if</code> checks at startup! <code>@SpringBootApplication</code> is actually a shortcut for three annotations:</p>
+        <ol>
+          <li><strong><code>@SpringBootConfiguration</code></strong> — marks this class as a config class that can declare <code>@Bean</code> methods.</li>
+          <li><strong><code>@ComponentScan</code></strong> — walks the current package and all sub-packages looking for <code>@Component</code>, <code>@Service</code>, <code>@Repository</code>, <code>@RestController</code>. <em>(Put your main class at the root package, otherwise sibling packages won't be scanned!)</em></li>
+          <li><strong><code>@EnableAutoConfiguration</code></strong> — opens a text file inside <code>spring-boot-autoconfigure.jar</code> called <code>META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</code> listing ~150 candidate config classes.</li>
+        </ol>
+        <p><strong>Real example:</strong> Boot checks <code>DataSourceAutoConfiguration</code>. It asks: <em>(1) Is <code>DataSource.class</code> on the classpath? Yes! (2) Is <code>spring.datasource.url</code> configured? Yes! (3) Did the developer already define their own <code>DataSource</code> bean? No!</em> &rarr; So Spring Boot creates a HikariCP <code>DataSource</code> automatically. Define your own <code>@Bean DataSource</code> and Boot backs off instantly.</p>
+        <div class="callout"><strong>See it yourself:</strong> Run your app with <code>--debug</code> — Boot prints the full <em>Conditions Evaluation Report</em> showing exactly which auto-configs matched ("Positive matches") and which didn't ("Negative matches").</div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Project Structure &amp; Package Layout</h2>
+        <p>Beginners often group files by <em>technical layer</em> (<code>controllers/</code>, <code>services/</code>, <code>repositories/</code>). Once you have 40 entities, every feature forces you to jump between 5 huge folders. Prefer <strong>package-by-feature</strong> instead — everything related to Orders lives together, making it easy to read, test, or even split into a microservice later.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Recommended Package Layout</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">src/main/java/com/example/shop/
+├── ShopApplication.java        &lt;-- @SpringBootApplication at root package!
+├── order/                      &lt;-- high cohesion: all Order code in one place
+│   ├── OrderController.java
+│   ├── OrderService.java
+│   ├── OrderRepository.java
+│   ├── Order.java              &lt;-- @Entity
+│   └── dto/CreateOrderRequest.java
+├── payment/
+└── common/
+    └── GlobalExceptionHandler.java</pre>
+        </div>
+        <p><strong>Essential starters:</strong> <code>web</code> (REST + Tomcat), <code>data-jpa</code> (Hibernate + repositories), <code>validation</code> (Bean Validation), <code>security</code>, <code>actuator</code>, <code>data-redis</code>, <code>kafka</code>, <code>test</code>.</p>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Configuration, Type-Safe Binding &amp; Profiles</h2>
+        <p>Hardcoding URLs or DB passwords inside Java means recompiling for every environment (dev, staging, prod). Externalize settings in <code>application.yml</code> and override secrets with environment variables.</p>
+        <div class="code-block">
+          <div class="code-header"><span>application.yml</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-yaml">server:
+  port: 8080
+  shutdown: graceful              # finish in-flight requests on SIGTERM
+
+spring:
+  application:
+    name: order-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orders}  # env var with local default
+  jpa:
+    open-in-view: false           # close DB connection after service layer finishes!
+    hibernate:
+      ddl-auto: validate          # verify schema matches entities; Flyway makes changes
+
+app:
+  payment:
+    base-url: https://api.payments.example.com
+    timeout-ms: 2000</pre>
+        </div>
+        <p><strong>Why <code>@ConfigurationProperties</code> beats scattered <code>@Value</code>:</strong> Instead of repeating <code>@Value("${app.payment.timeout-ms}")</code> in 5 classes with zero validation, bind the whole group to one validated immutable Java <code>record</code> — if a required value is missing, the app fails clearly at startup!</p>
+        <div class="code-block">
+          <div class="code-header"><span>PaymentProperties.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">@ConfigurationProperties(prefix = "app.payment")
+@Validated
+public record PaymentProperties(
+    @NotBlank String baseUrl,
+    @Min(100) int timeoutMs
+) {}</code></pre>
+        </div>
+        <p>Enable with <code>@ConfigurationPropertiesScan</code>. Switch environments using <code>SPRING_PROFILES_ACTIVE=prod</code> (loads <code>application-prod.yml</code>). <strong>Override priority (highest wins):</strong> CLI args (<code>--server.port=9090</code>) &gt; Environment variables (<code>SERVER_PORT=9090</code>) &gt; profile YAML &gt; default <code>application.yml</code>.</p>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Building REST APIs With DTOs &amp; Records</h2>
+        <p><strong>Why never return a JPA <code>@Entity</code> straight from a controller?</strong> Three real bugs: <strong>(1)</strong> It leaks private columns like <code>passwordHash</code> or internal IDs. <strong>(2)</strong> Jackson can trigger accidental lazy-load SQL queries or infinite JSON loops (<code>Order &rarr; Items &rarr; Order &rarr; ...</code>). <strong>(3)</strong> Mass-assignment risk — an attacker sending <code>"role": "ADMIN"</code> in a JSON request could overwrite fields you never meant them to touch! Always use dedicated <code>record</code> DTOs for input and output.</p>
+        <div class="code-block">
+          <div class="code-header"><span>OrderController.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">@RestController                   // = @Controller + @ResponseBody (returns JSON, not HTML view)
+@RequestMapping("/api/v1/orders")
+public class OrderController {
+    private final OrderService service;
+
+    public OrderController(OrderService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    public ResponseEntity&lt;OrderResponse&gt; create(@Valid @RequestBody CreateOrderRequest req) {
+        OrderResponse created = service.create(req);
+        URI location = URI.create("/api/v1/orders/" + created.id());
+        return ResponseEntity.created(location).body(created); // 201 Created + Location header
+    }
+
+    @GetMapping
+    public Page&lt;OrderResponse&gt; list(@PageableDefault(size = 20) Pageable pageable) {
+        return service.list(pageable); // supports ?page=0&amp;size=20&amp;sort=createdAt,desc automatically
+    }
+
+    @GetMapping("/{id}")
+    public OrderResponse getById(@PathVariable Long id) {
+        return service.getById(id);
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Request Validation (<code>jakarta.validation</code>)</h2>
+        <p>Instead of writing repetitive <code>if (req.getCustomerId() == null || req.getCustomerId().isBlank())</code> inside every method, declare rules directly on your request DTO and let Spring reject invalid payloads with <code>400 Bad Request</code> <em>before</em> your controller code even runs.</p>
+        <div class="code-block">
+          <div class="code-header"><span>CreateOrderRequest.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public record CreateOrderRequest(
+    @NotBlank(message = "customerId is required") String customerId,
+    @NotEmpty @Valid List&lt;ItemRequest&gt; items   // @Valid cascades into each item!
+) {}
+
+public record ItemRequest(
+    @NotBlank String sku,
+    @Min(1) @Max(100) int qty
+) {}</code></pre>
+        </div>
+        <p><strong>Subtle trap:</strong> Forgetting <code>@Valid</code> on <code>List&lt;ItemRequest&gt;</code> means Spring only checks the list isn't empty — it skips <code>@Min(1)</code> inside each item! And for validating <code>@PathVariable</code> / <code>@RequestParam</code> (like <code>@Positive Long id</code>), add <code>@Validated</code> on the controller class itself.</p>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Global Exception Handling (<code>ProblemDetail</code>)</h2>
+        <p>Without a global handler, a thrown exception returns an ugly Whitelabel/stack-trace JSON — or forces you to wrap every endpoint in noisy <code>try/catch</code> blocks. <code>@RestControllerAdvice</code> acts like a single safety net across all controllers, turning Java exceptions into clean, consistent HTTP responses using the standard <strong>RFC 9457 <code>ProblemDetail</code></strong> format.</p>
+        <div class="code-block">
+          <div class="code-header"><span>GlobalExceptionHandler.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ProblemDetail handleNotFound(OrderNotFoundException ex) {
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        pd.setTitle("Order Not Found");
+        return pd;
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
+        ProblemDetail pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        pd.setTitle("Validation Failed");
+        Map&lt;String, String&gt; errors = new LinkedHashMap&lt;&gt;();
+        ex.getBindingResult().getFieldErrors()
+            .forEach(fe -&gt; errors.put(fe.getField(), fe.getDefaultMessage()));
+        pd.setProperty("errors", errors);
+        return pd;
+    }
+}</code></pre>
+        </div>
+        <p><strong>What clients receive:</strong> <code>{ "title": "Validation Failed", "status": 400, "errors": { "customerId": "customerId is required" } }</code> — clean, predictable, and never leaks internal class names or SQL errors.</p>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Spring Data JPA &amp; Repositories</h2>
+        <p>With plain JDBC, every query needs boilerplate SQL, <code>PreparedStatement</code>, and manual <code>ResultSet</code> mapping. <strong>Spring Data JPA</strong> lets you declare just an interface extending <code>JpaRepository</code> — Spring generates the working implementation class at startup automatically!</p>
+        <div class="code-block">
+          <div class="code-header"><span>OrderRepository.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public interface OrderRepository extends JpaRepository&lt;Order, Long&gt; {
+    // Derived query: Spring parses the method name into SQL at startup!
+    List&lt;Order&gt; findByCustomerIdAndStatus(String customerId, OrderStatus status);
+
+    // Explicit JPQL with DTO projection: fetches ONLY id &amp; total (faster + lighter!)
+    @Query("SELECT new com.example.shop.order.dto.OrderSummary(o.id, o.total) " +
+           "FROM Order o WHERE o.status = :status")
+    Slice&lt;OrderSummary&gt; findSummaries(@Param("status") OrderStatus status, Pageable pageable);
+}</code></pre>
+        </div>
+        <p><strong><code>Page</code> vs <code>Slice</code> (important performance detail!):</strong> When you return <code>Page&lt;Order&gt;</code>, Spring runs <em>two</em> SQL queries: your data query <strong>plus</strong> a slow <code>SELECT COUNT(*)</code> across the whole table just to calculate "Page 1 of 4,210." If your UI only needs a "Next / Load More" button, return <strong><code>Slice</code></strong> — it fetches <code>pageSize + 1</code> rows to check <code>hasNext()</code> with <em>zero</em> count query!</p>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Entity Relationships &amp; Solving the N+1 Problem</h2>
+        <p><strong>What is the N+1 problem in plain English?</strong> Suppose you fetch <strong>100 orders</strong> and want to print each order's items. Hibernate runs:</p>
+        <ul>
+          <li><strong>1 query:</strong> <code>SELECT * FROM orders LIMIT 100</code></li>
+          <li><strong>+ 100 queries (N!):</strong> Inside your loop, calling <code>order.getItems()</code> triggers <code>SELECT * FROM items WHERE order_id = ?</code> <em>one hundred separate times</em>!</li>
+        </ul>
+        <p>That turns a 5 ms request into 101 network round trips taking 500 ms+! In dev with 3 test rows you never notice — in prod with 100 rows it crushes your database.</p>
+        <h3>How to Prevent &amp; Fix It</h3>
+        <ol>
+          <li><strong>Default everything to <code>LAZY</code>:</strong> <code>@OneToMany</code> is already <code>LAZY</code>, but <code>@ManyToOne</code> and <code>@OneToOne</code> default to <code>EAGER</code> — explicitly set <code>fetch = FetchType.LAZY</code> so Hibernate never pulls extra tables you didn't ask for.</li>
+          <li><strong>Turn off OSIV (<code>spring.jpa.open-in-view: false</code>):</strong> By default, Boot holds the DB connection open during the entire HTTP request (even while Jackson writes JSON!). Disabling it catches accidental lazy loads right away and frees DB connections faster.</li>
+          <li><strong>Fetch what you need in 1 query:</strong> Use <code>JOIN FETCH</code> in JPQL (<code>SELECT o FROM Order o JOIN FETCH o.items</code>), <code>@EntityGraph(attributePaths = "items")</code> on the repository method, or a flat DTO projection query.</li>
+        </ol>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> <code>@Transactional</code> Internals &amp; Classic Traps</h2>
+        <p><strong>How it works behind the scenes:</strong> Spring does <em>not</em> edit your Java bytecode inside your method. Instead, it creates a wrapper object (a <strong>dynamic proxy</strong>) around your bean. Think of it like a security guard standing in front of your office door:</p>
+        <div class="code-block">
+          <div class="code-header"><span>Proxy Wrapper Around @Transactional</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">External caller ──► [ Spring AOP Proxy ]
+                       1. BEGIN DB transaction
+                       2. Calls real OrderService.placeOrder()
+                       3. No RuntimeException? COMMIT!
+                          RuntimeException?    ROLLBACK!
+
+Internal call (this.saveAudit()):
+  OrderService.placeOrder() ──► directly calls this.saveAudit()
+  (NEVER walks back through the outer door guard --&gt; proxy SKIPPED!)</pre>
+        </div>
+        <div class="callout warn"><strong>The 3 Famous <code>@Transactional</code> Bugs:</strong>
+          <ol>
+            <li><strong>Self-invocation fails silently:</strong> If Method A (non-transactional) calls <code>this.methodB()</code> (marked <code>@Transactional</code>) inside the <em>same class</em>, it bypasses the proxy and <strong>no transaction starts</strong>! Fix: move Method B into another Spring bean.</li>
+            <li><strong>Only <code>public</code> methods are proxied:</strong> Putting <code>@Transactional</code> on a <code>private</code> method does nothing.</li>
+            <li><strong>Checked exceptions COMMIT by default!</strong> Spring only rolls back on unchecked exceptions (<code>RuntimeException</code> &amp; <code>Error</code>). If you throw a checked <code>IOException</code> or custom checked exception, add <code>@Transactional(rollbackFor = Exception.class)</code>.</li>
+          </ol>
+        </div>
+        <ul>
+          <li><strong><code>@Transactional(readOnly = true)</code> on queries:</strong> Tells Hibernate to skip dirty-checking snapshots (saves CPU/memory) and allows routing to read replicas.</li>
+          <li><strong>Keep transactions short:</strong> <em>Never</em> call a slow REST API or payment gateway inside <code>@Transactional</code> — you hold a precious DB connection hostage while waiting on the network!</li>
+        </ul>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Database Migrations With Flyway</h2>
+        <p><strong>Why never use <code>ddl-auto: update</code> in production?</strong> Hibernate guesses schema changes automatically — it can drop columns/data, forget proper indexes, and cause race conditions when 5 app pods start at once! Use <strong>Flyway</strong> to treat database schema changes just like version-controlled Git commits.</p>
+        <div class="code-block">
+          <div class="code-header"><span>src/main/resources/db/migration/V1__create_orders.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">CREATE TABLE orders (
+  id          BIGSERIAL PRIMARY KEY,
+  customer_id VARCHAR(64)    NOT NULL,
+  status      VARCHAR(32)    NOT NULL,
+  total       NUMERIC(12, 2) NOT NULL,
+  created_at  TIMESTAMPTZ    NOT NULL DEFAULT now()
+);</pre>
+        </div>
+        <p><strong>How Flyway tracks state:</strong> On startup, Flyway checks a table called <code>flyway_schema_history</code>, runs any new <code>V2__...sql</code> scripts in order, and stores a checksum. <strong>Golden rule:</strong> Never edit a migration file that already ran — create a brand-new <code>V3__...sql</code> file instead! (Double underscore <code>__</code> between version and description is mandatory.)</p>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Calling External APIs (<code>RestClient</code>)</h2>
+        <p>Older code used <code>RestTemplate</code> (maintenance mode). Spring Boot 3.2 introduced <strong><code>RestClient</code></strong> — a cleaner, fluent synchronous HTTP client. (Use <code>WebClient</code> only if your app is reactive/WebFlux.)</p>
+        <div class="code-block">
+          <div class="code-header"><span>RestClientConfig.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">@Bean
+RestClient paymentClient(RestClient.Builder builder, PaymentProperties props) {
+    SimpleClientHttpRequestFactory rf = new SimpleClientHttpRequestFactory();
+    rf.setConnectTimeout(Duration.ofMillis(500));              // ALWAYS set timeouts!
+    rf.setReadTimeout(Duration.ofMillis(props.timeoutMs()));
+    return builder.baseUrl(props.baseUrl()).requestFactory(rf).build();
+}
+
+// Calling the API:
+PaymentResponse res = paymentClient.post()
+    .uri("/charges")
+    .body(req)
+    .retrieve()
+    .body(PaymentResponse.class);</code></pre>
+        </div>
+        <p><strong>Why timeouts matter:</strong> Without connect/read timeouts, a hanging downstream payment server freezes your app threads indefinitely until your entire service stops responding!</p>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> Caching With Spring Cache &amp; Redis</h2>
+        <p>Why hit Postgres repeatedly for product details that change once a week? Add <code>@EnableCaching</code> + Redis, and Spring uses an AOP proxy to check Redis <em>before</em> running your method:</p>
+        <div class="code-block">
+          <div class="code-header"><span>ProductService.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">@Cacheable(value = "products", key = "#id")     // Hit Redis first; on miss, run method &amp; store!
+public ProductDto getById(Long id) {
+    return repo.findById(id).map(ProductDto::from).orElseThrow();
+}
+
+@CacheEvict(value = "products", key = "#id")    // Delete stale entry when product updates!
+public void update(Long id, UpdateProductRequest req) {
+    // update DB, then cache key is deleted automatically
+}</code></pre>
+        </div>
+        <p><strong>Two must-remember rules:</strong> (1) Always configure a <strong>TTL</strong> in <code>RedisCacheConfiguration</code> so memory never grows forever. (2) Just like <code>@Transactional</code>, <code>@Cacheable</code> uses proxies — calling <code>this.getById(id)</code> from the same class skips the cache!</p>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Spring Security 6 &amp; Stateless JWT</h2>
+        <p><strong>How Spring Security works:</strong> Every incoming HTTP request passes through a chain of security filters (checking CORS, authentication token, role rules) <em>before</em> it ever reaches your controller. In Spring Security 6 (Boot 3), the old <code>WebSecurityConfigurerAdapter</code> class was removed — you simply declare a <code>SecurityFilterChain</code> bean.</p>
+        <div class="code-block">
+          <div class="code-header"><span>SecurityConfig.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">@Configuration
+@EnableMethodSecurity // lets you put @PreAuthorize("hasRole('ADMIN')") on methods!
+public class SecurityConfig {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+            .csrf(AbstractHttpConfigurer::disable) // safe ONLY for stateless Bearer JWT (no cookies)
+            .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -&gt; auth
+                .requestMatchers("/actuator/health/**", "/api/v1/auth/**").permitAll()
+                .anyRequest().authenticated()
+            )
+            .oauth2ResourceServer(oauth2 -&gt; oauth2.jwt(Customizer.withDefaults()))
+            .build();
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(); // salted slow hash — never store plain passwords!
+    }
+}</code></pre>
+        </div>
+        <p><strong>Why disable CSRF for JWT APIs (and NOT cookie apps)?</strong> CSRF tricks a browser into automatically attaching session cookies to a forged request. When clients explicitly send <code>Authorization: Bearer &lt;jwt&gt;</code> in a header, browsers don't auto-attach it — so stateless APIs disable CSRF safely.</p>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Filters vs Interceptors vs AOP (Clear Comparison)</h2>
+        <p>All three let you run code "around" other logic — the difference is <strong>where they live</strong> and <strong>what they can see</strong>:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tool</th><th>Where It Runs</th><th>What It Can See</th><th>Best Use Case</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Servlet Filter</strong> (<code>OncePerRequestFilter</code>)</td><td>Outer Servlet container (<em>before</em> <code>DispatcherServlet</code>)</td><td>Raw <code>HttpServletRequest</code> / <code>Response</code> only</td><td>Auth/JWT, CORS, compression, putting <code>traceId</code> in MDC</td></tr>
+              <tr><td><strong><code>HandlerInterceptor</code></strong></td><td>Inside Spring MVC (just before/after controller)</td><td>Target controller method + annotations</td><td>Checking custom annotations, tenant context, MVC timing</td></tr>
+              <tr><td><strong>Spring AOP (<code>@Aspect</code>)</strong></td><td>Around <em>any</em> Spring bean method (even non-web!)</td><td>Method name, arguments, return value, thrown exception</td><td>Audit logging, metrics, <code>@Transactional</code>, <code>@Retry</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Async, Scheduling &amp; Application Events</h2>
+        <ul>
+          <li><strong><code>@Async</code>:</strong> Runs a slow non-blocking task (sending welcome email) on a background thread so the user gets their HTTP response immediately. Add <code>@EnableAsync</code> and <strong>define a bounded <code>ThreadPoolTaskExecutor</code> bean</strong> — the default creates an unlimited number of threads!</li>
+          <li><strong><code>@Scheduled</code>:</strong> Runs cron jobs (<code>@Scheduled(cron = "0 0 2 * * *")</code>). <em>Multi-pod trap:</em> If you run 5 Kubernetes replicas, all 5 fire the job at 2 AM! Pair with <strong>ShedLock</strong> (DB lock row) so only one pod runs it.</li>
+          <li><strong><code>@TransactionalEventListener(phase = AFTER_COMMIT)</code>:</strong> Why publish a Kafka message or email directly inside a DB transaction? If the DB rolls back afterward, you just sent an email for an order that doesn't exist! <code>AFTER_COMMIT</code> waits until Postgres actually commits.</li>
+        </ul>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> Messaging With Spring Kafka</h2>
+        <p>Use Kafka when Service A wants to announce an event (<code>OrderCreated</code>) without waiting for Services B, C, and D to finish — decoupling availability and absorbing traffic spikes.</p>
+        <div class="code-block">
+          <div class="code-header"><span>OrderEventConsumer.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Producer: pass orderId as KEY so all events for one order go to the SAME partition (ordered!)
+kafkaTemplate.send("order-events", order.id().toString(), event);
+
+// Consumer: auto-retries 3× on failure, then moves poison message to order-events.dlt!
+@RetryableTopic(attempts = "3", dltTopicSuffix = ".dlt")
+@KafkaListener(topics = "order-events", groupId = "inventory-svc")
+public void onOrderCreated(OrderCreatedEvent event) {
+    inventoryService.reserve(event); // make idempotent — duplicates can arrive!
+}</code></pre>
+        </div>
+        <p><strong>Remember:</strong> Kafka gives <em>at-least-once</em> delivery, so guard against duplicate <code>eventId</code>s. And <code>@RetryableTopic</code> prevents one broken message from stalling the entire partition forever!</p>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Resilience With Resilience4j</h2>
+        <p>When a downstream payment server goes down, repeatedly waiting for 5-second timeouts fills up all your Tomcat threads and crashes <em>your</em> service too. <strong>Resilience4j</strong> prevents cascading failures cleanly with annotations:</p>
+        <div class="code-block">
+          <div class="code-header"><span>PaymentGateway.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">@CircuitBreaker(name = "payments", fallbackMethod = "fallback")
+@Retry(name = "payments")
+public PaymentResult charge(ChargeRequest req) {
+    return paymentClient.post().uri("/charges").body(req)
+        .retrieve().body(PaymentResult.class);
+}
+
+// Fallback signature MUST match original parameters + trailing Throwable!
+private PaymentResult fallback(ChargeRequest req, Throwable ex) {
+    return PaymentResult.pending("Payment service unavailable — queued for retry");
+}</code></pre>
+        </div>
+        <p><strong>What happens:</strong> If &gt;50% of recent calls fail, the circuit breaker trips <strong>Open</strong> and instantly jumps to <code>fallback()</code> for 30 s — giving the payment server room to recover instead of hammering it with retries.</p>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> Spring Boot Actuator &amp; Observability</h2>
+        <p>Actuator exposes built-in operational endpoints so Kubernetes, Prometheus, and engineers can inspect a running service without guessing.</p>
+        <div class="code-block">
+          <div class="code-header"><span>application.yml (Actuator + K8s Probes)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-yaml">management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus   # NEVER expose /env or /heapdump publicly!
+  endpoint:
+    health:
+      probes:
+        enabled: true                     # exposes /actuator/health/liveness &amp; /readiness</code></pre>
+        </div>
+        <ul>
+          <li><strong>Liveness (<code>/health/liveness</code>):</strong> "Is my JVM alive?" (No DB check — avoids restart storms during brief DB blips!)</li>
+          <li><strong>Readiness (<code>/health/readiness</code>):</strong> "Can I take traffic right now?" (Checks DB/critical deps — removes pod from LB if unhealthy.)</li>
+          <li><strong>Metrics &amp; Tracing:</strong> Add <code>micrometer-registry-prometheus</code> for HTTP/JVM/HikariCP dashboards and <code>micrometer-tracing-bridge-otel</code> for OpenTelemetry distributed traces.</li>
+        </ul>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> Logging Best Practices (SLF4J + MDC)</h2>
+        <ul>
+          <li><strong>Use placeholders, not <code>+</code>:</strong> Write <code>log.debug("Order {} payload={}", id, req);</code> — if DEBUG is disabled, Java skips building the string entirely (saves CPU/memory!).</li>
+          <li><strong>MDC (Mapped Diagnostic Context):</strong> A per-thread map attached automatically to every log line inside one request. Put <code>traceId</code> and <code>userId</code> in MDC (Micrometer Tracing does this automatically!) so you can filter all logs for one user request across 10 services. <em>Always call <code>MDC.clear()</code> in a <code>finally</code> block when adding custom keys so pooled threads don't leak old values!</em></li>
+          <li><strong>Structured JSON logs:</strong> Boot 3.4+ enables JSON console output with one line: <code>logging.structured.format.console=logstash</code>. Never log passwords, JWTs, or credit card numbers.</li>
+        </ul>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> Virtual Threads in Spring Boot 3.2+</h2>
+        <p><strong>Plain-English explanation:</strong> Normal OS (platform) threads are heavy (~1 MB stack each) — Tomcat defaults to ~200 threads, so 200 slow DB calls block everyone else. Java 21 <strong>Virtual Threads</strong> are super-cheap JVM-managed threads: the moment a request waits on a DB or REST call, the JVM parks it cleanly and lets another request use the CPU core!</p>
+        <div class="code-block">
+          <div class="code-header"><span>application.yml</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-yaml">spring:
+  threads:
+    virtual:
+      enabled: true   # runs Tomcat &amp; @Async tasks on Java 21 virtual threads!</code></pre>
+        </div>
+        <p><strong>When it helps vs doesn't:</strong> Huge win for <em>I/O-bound</em> apps (REST, JDBC, Kafka). Zero speedup for <em>CPU-bound</em> work (image compression, crypto). In Java 21, avoid calling blocking I/O inside <code>synchronized</code> blocks (pins the carrier OS thread — use <code>ReentrantLock</code> instead).</p>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> Testing Spring Boot Applications</h2>
+        <p>Booting the full <code>@SpringBootTest</code> context for every test makes your suite slow. Pick the <strong>narrowest test slice</strong> that proves what you want to verify:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Test Style</th><th>What It Loads</th><th>Speed</th><th>What It Verifies</th></tr></thead>
+            <tbody>
+              <tr><td>Plain JUnit + Mockito</td><td>No Spring container!</td><td>Milliseconds</td><td>Pure business rules inside <code>@Service</code></td></tr>
+              <tr><td><code>@WebMvcTest(OrderController.class)</code></td><td>Web/MVC layer only (mock services)</td><td>Fast (~1–2s)</td><td>URLs, JSON serialization, <code>@Valid</code>, status codes, error handler</td></tr>
+              <tr><td><code>@DataJpaTest</code></td><td>Repositories + Hibernate + DB only</td><td>Fast (~2–3s)</td><td>Custom JPQL, Flyway migrations, unique constraints</td></tr>
+              <tr><td><code>@SpringBootTest</code></td><td>Full application context</td><td>Slower</td><td>A few end-to-end flows wiring everything together</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>Why Testcontainers beats H2:</strong> H2 is an in-memory toy DB that misses PostgreSQL syntax, JSONB columns, lock behavior, and real Flyway migration bugs. <strong>Testcontainers</strong> spins up a real throwaway Postgres/Kafka Docker container right inside your tests!</div>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> OpenAPI / Swagger Documentation</h2>
+        <p>Instead of writing API docs by hand that go stale in a week, add <code>springdoc-openapi-starter-webmvc-ui</code>. It reads your controllers, DTO records, and Jakarta Validation annotations automatically to serve live OpenAPI JSON at <code>/v3/api-docs</code> and interactive Swagger UI at <code>/swagger-ui.html</code>. Disable it in public production environments via <code>springdoc.swagger-ui.enabled=false</code>.</p>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> Docker &amp; Graceful Shutdown</h2>
+        <p>If you simply run <code>COPY app.jar .</code>, every 1-line code change invalidates Docker's cache and re-uploads 60 MB of unchanged Spring JARs! Spring Boot's <strong>layered JAR extraction</strong> splits unchanging dependencies into their own Docker layers so rebuilds push only a few KB.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Dockerfile (Layered Multi-Stage + Non-Root)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-dockerfile">FROM eclipse-temurin:21-jdk-alpine AS build
+WORKDIR /app
+COPY . .
+RUN ./mvnw -q package -DskipTests
+RUN java -Djarmode=tools -jar target/app.jar extract --layers --destination extracted
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+RUN addgroup -S spring &amp;&amp; adduser -S spring -G spring
+USER spring
+COPY --from=build /app/extracted/dependencies/ ./
+COPY --from=build /app/extracted/spring-boot-loader/ ./
+COPY --from=build /app/extracted/snapshot-dependencies/ ./
+COPY --from=build /app/extracted/application/ ./
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]</pre>
+        </div>
+        <p>Pair with <code>server.shutdown=graceful</code> so Kubernetes <code>SIGTERM</code> finishes in-flight requests instead of dropping active users with <code>502 Bad Gateway</code> errors. Also use <code>-XX:MaxRAMPercentage=75</code> so the JVM sizes its heap properly to the container's memory limit (leaving 25% for Metaspace/stacks/native buffers).</p>
+      </section>
+
+      <!-- 27 -->
+      <section class="card" id="s27">
+        <h2><span class="sec-num">27</span> Performance &amp; HikariCP Pool Tuning</h2>
+        <ul>
+          <li><strong>The counterintuitive HikariCP rule:</strong> Setting <code>maximum-pool-size=200</code> actually makes your database <em>slower</em>! A DB with 4–8 CPU cores spends more time fighting over locks and switching threads than running queries. Start small — roughly <code>(CPU cores × 2) + 1</code> (often <strong>10–25</strong> connections) and measure first!</li>
+          <li><strong>Watch SQL counts:</strong> Catch N+1 loops early in tests/staging (tools like <code>datasource-proxy</code> or Hibernate stats).</li>
+          <li><strong>Faster container startup:</strong> Disable OSIV (<code>open-in-view: false</code>), keep component scanning tight, and explore Java CDS (Class Data Sharing) or Spring AOT / GraalVM Native Image when sub-second cold starts matter (e.g., serverless).</li>
+        </ul>
+      </section>
+
+      <!-- 28 -->
+      <section class="card" id="s28">
+        <h2><span class="sec-num">28</span> Quick Reference Q&amp;As (Plain-English Answers)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Question</th><th>Clear Answer You Can Explain Naturally</th></tr></thead>
+            <tbody>
+              <tr><td><strong>What does <code>@SpringBootApplication</code> do?</strong></td><td>It bundles <code>@SpringBootConfiguration</code> (allows <code>@Bean</code> methods), <code>@ComponentScan</code> (finds your beans in sub-packages), and <code>@EnableAutoConfiguration</code> (reads <code>AutoConfiguration.imports</code> and wires sensible defaults based on your classpath).</td></tr>
+              <tr><td><strong><code>@Component</code> vs <code>@Bean</code>?</strong></td><td>Use <code>@Component</code> (or <code>@Service</code>/<code>@Repository</code>) on <em>your own</em> classes so Spring discovers them automatically. Use <code>@Bean</code> inside a <code>@Configuration</code> class when creating <em>third-party</em> classes you can't annotate (like <code>ObjectMapper</code> or <code>RestClient</code>).</td></tr>
+              <tr><td><strong>Why constructor injection over field <code>@Autowired</code>?</strong></td><td>Dependencies become <code>final</code> (cannot be null/changed), circular dependencies fail fast on startup, and unit tests simply call <code>new Service(mock)</code> without booting Spring.</td></tr>
+              <tr><td><strong>Why does <code>@Transactional</code> fail on self-invocation?</strong></td><td>Spring wraps your bean in an AOP proxy. Calling <code>this.innerMethod()</code> stays inside the real object and skips the outer proxy, so no transaction starts. Move the method to another bean to fix it.</td></tr>
+              <tr><td><strong>Does <code>@Transactional</code> roll back checked exceptions?</strong></td><td>No — by default it only rolls back unchecked exceptions (<code>RuntimeException</code> &amp; <code>Error</code>). Add <code>rollbackFor = Exception.class</code> if checked exceptions should roll back too.</td></tr>
+              <tr><td><strong>What is the JPA N+1 problem and how do you fix it?</strong></td><td>Fetching N parent rows (1 query) and then lazily loading each row's child list inside a loop (N extra queries). Fix by using <code>JOIN FETCH</code>, <code>@EntityGraph</code>, or DTO projection queries — and keep relationships <code>LAZY</code> with <code>open-in-view: false</code>.</td></tr>
+              <tr><td><strong><code>Filter</code> vs <code>HandlerInterceptor</code>?</strong></td><td>Filters live in the Servlet layer <em>before</em> <code>DispatcherServlet</code> (ideal for auth, CORS, MDC trace IDs). Interceptors live inside Spring MVC and can see which controller method is about to run.</td></tr>
+              <tr><td><strong><code>@RestController</code> vs <code>@Controller</code>?</strong></td><td><code>@Controller</code> returns a view name (like Thymeleaf HTML). <code>@RestController</code> adds <code>@ResponseBody</code> so return objects are serialized straight to JSON by Jackson.</td></tr>
+              <tr><td><strong>What happens if you inject a <code>prototype</code> bean into a <code>singleton</code>?</strong></td><td>It gets injected <em>only once</em> when the singleton is created — so you silently keep getting the exact same instance! Fix with <code>ObjectProvider&lt;T&gt;</code>, <code>@Lookup</code>, or <code>ScopedProxyMode.TARGET_CLASS</code>.</td></tr>
+              <tr><td><strong>How does Spring Boot auto-config let you override defaults?</strong></td><td>Most auto-config classes use <code>@ConditionalOnMissingBean</code> — so the moment you declare your own <code>@Bean</code> (e.g. custom <code>DataSource</code> or <code>ObjectMapper</code>), Boot skips creating the default one.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–6</strong>
+            <span>IoC/DI, lifecycle, auto-config, YAML &amp; profiles</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 7–9</strong>
+            <span>REST controllers, DTO records, validation &amp; ProblemDetail</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 10–13</strong>
+            <span>Spring Data JPA, N+1 fixes, @Transactional &amp; Flyway</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 14–17</strong>
+            <span>RestClient, Redis caching, Security 6 JWT &amp; Filters/AOP</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 18–23</strong>
+            <span>Async, Kafka, Resilience4j, Actuator, MDC &amp; Virtual Threads</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 24–28</strong>
+            <span>Slice tests, Testcontainers, layered Docker &amp; Q&amp;A review</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Projects -->
+      <section class="card" id="mini-projects">
+        <h2>Mini Projects to Practice</h2>
+        <ol class="project-list">
+          <li><strong>1. Task Tracker REST API</strong><span>DTO records + validation + Flyway + ProblemDetail</span></li>
+          <li><strong>2. JWT Auth Service</strong><span>SecurityFilterChain + BCrypt + refresh tokens</span></li>
+          <li><strong>3. Order API With N+1 Fix</strong><span>JPA @EntityGraph + Testcontainers integration tests</span></li>
+          <li><strong>4. Cached Product Catalog</strong><span>Redis @Cacheable + Actuator Prometheus metrics</span></li>
+          <li><strong>5. Kafka Order Pipeline</strong><span>Producer + @RetryableTopic + DLT + Docker Compose</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Self-contained Spring Boot 3 Guide</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>
