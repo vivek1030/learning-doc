@@ -28,6 +28,8 @@
   --lime-soft: #d9f99d;
   --orange: #fb923c;
   --orange-soft: #fed7aa;
+  --cyan: #06b6d4;
+  --cyan-soft: #a5f3fc;
   --inline-code-bg: #fef08a;
   --inline-code-text: #111111;
   --border-w: 2.5px;
@@ -65,6 +67,8 @@
   --lime-soft: #365314;
   --orange: #fb923c;
   --orange-soft: #7c2d12;
+  --cyan: #22d3ee;
+  --cyan-soft: #164e63;
   --inline-code-bg: #2e2e36;
   --inline-code-text: #fde047;
 }
@@ -393,6 +397,11 @@ main {
 .course-card[data-accent="orange"] {
   --card-accent: var(--orange);
   --card-soft: var(--orange-soft);
+}
+
+.course-card[data-accent="cyan"] {
+  --card-accent: var(--cyan);
+  --card-soft: var(--cyan-soft);
 }
 
 .course-card::before {

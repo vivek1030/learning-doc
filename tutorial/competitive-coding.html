@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="cyan">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Competitive Coding &amp; DSA in Java — Visual Guide</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+      <h1>Competitive Coding &amp; DSA (Java)</h1>
+      <p class="subtitle">All 9 core algorithm categories with plain-English intuition, inline SVG diagrams, time/space complexities, and clean reusable Java templates — from Binary Search and Sliding Window to DP, Graphs, Segment Trees, Number Theory, and KMP/Manacher's.</p>
+      <div class="meta-badges">
+        <span class="badge">11 Sections</span>
+        <span class="badge">47+ Algorithms</span>
+        <span class="badge">9 SVG Diagrams</span>
+        <span class="badge">Java Templates</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s0">0. Constraints &amp; Complexity Guide</a></li>
+          <li><a href="#s1">1. Searching &amp; Sorting</a></li>
+          <li><a href="#s2">2. Array &amp; String Techniques</a></li>
+          <li><a href="#s3">3. Greedy &amp; Optimization</a></li>
+          <li><a href="#s4">4. Recursion &amp; Backtracking</a></li>
+          <li><a href="#s5">5. Dynamic Programming (DP)</a></li>
+          <li><a href="#s6">6. Graph &amp; Tree Algorithms</a></li>
+          <li><a href="#s7">7. Range Query &amp; Advanced DS</a></li>
+          <li><a href="#s8">8. Math &amp; Number Theory</a></li>
+          <li><a href="#s9">9. String Algorithms</a></li>
+          <li><a href="#s10">10. Pattern Cheat Sheet</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 0 -->
+      <section class="card" id="s0">
+        <h2><span class="sec-num">0</span> Constraints &rarr; Complexity Cheat Guide</h2>
+        <p>Before coding, glance at <strong><code>N</code></strong> in the problem statement! Roughly <strong>10⁸ simple ops ≈ 1 second</strong> — so <code>N</code> immediately tells you which algorithm family can pass.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Constraint on <code>N</code></th><th>Max Acceptable Complexity</th><th>Typical Algorithms</th></tr></thead>
+            <tbody>
+              <tr><td><code>N &le; 12</code></td><td><code>O(N!)</code></td><td>Permutations, brute-force backtracking</td></tr>
+              <tr><td><code>N &le; 20–22</code></td><td><code>O(2^N · N)</code></td><td>Subsets, Bitmask DP, TSP</td></tr>
+              <tr><td><code>N &le; 40</code></td><td><code>O(2^(N/2))</code></td><td>Meet in the Middle</td></tr>
+              <tr><td><code>N &le; 500</code></td><td><code>O(N³)</code></td><td>Floyd-Warshall, Interval / MCM DP</td></tr>
+              <tr><td><code>N &le; 5,000</code></td><td><code>O(N²)</code></td><td>2D DP (LCS, Edit Distance), nested loops</td></tr>
+              <tr><td><code>N &le; 2 × 10⁵</code></td><td><code>O(N log N)</code></td><td>Sorting, Binary Search, Dijkstra, SegTree, BIT, Heap</td></tr>
+              <tr><td><code>N &le; 10⁶</code></td><td><code>O(N)</code></td><td>Two Pointers, Sliding Window, Prefix Sum, Kadane's, KMP</td></tr>
+              <tr><td><code>N &le; 10¹⁸</code></td><td><code>O(log N)</code> or <code>O(1)</code></td><td>Binary Search on answer, Fast Power, Math, Digit DP</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> Searching &amp; Sorting</h2>
+
+        <h3>1.1 Binary Search <span class="cplx">O(log N) time &bull; O(1) space</span></h3>
+        <p><strong>Intuition:</strong> Like looking up a word in a paper dictionary — open to the middle, throw away the half that can't contain the answer, and repeat! Works on <em>any</em> sorted array OR any monotonic boolean answer space (<code>F, F, F, T, T, T</code>).</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 640 130" width="640" height="130" role="img" aria-label="Binary search halving sorted array to find 23">
+            <rect x="20" y="34" width="68" height="44" fill="#e5e7eb" stroke="#111" stroke-width="2.5"/><text x="54" y="61" text-anchor="middle" font-size="16" font-weight="800" fill="#555">2</text>
+            <rect x="88" y="34" width="68" height="44" fill="#e5e7eb" stroke="#111" stroke-width="2.5"/><text x="122" y="61" text-anchor="middle" font-size="16" font-weight="800" fill="#555">7</text>
+            <rect x="156" y="34" width="68" height="44" fill="#e5e7eb" stroke="#111" stroke-width="2.5"/><text x="190" y="61" text-anchor="middle" font-size="16" font-weight="800" fill="#555">11</text>
+            <rect x="224" y="34" width="68" height="44" fill="#fde047" stroke="#111" stroke-width="2.5"/><text x="258" y="61" text-anchor="middle" font-size="16" font-weight="800" fill="#111">16</text>
+            <rect x="292" y="34" width="68" height="44" fill="#a5f3fc" stroke="#111" stroke-width="2.5"/><text x="326" y="61" text-anchor="middle" font-size="16" font-weight="800" fill="#111">19</text>
+            <rect x="360" y="34" width="68" height="44" fill="#a3e635" stroke="#111" stroke-width="3"/><text x="394" y="61" text-anchor="middle" font-size="16" font-weight="900" fill="#111">23</text>
+            <rect x="428" y="34" width="68" height="44" fill="#a5f3fc" stroke="#111" stroke-width="2.5"/><text x="462" y="61" text-anchor="middle" font-size="16" font-weight="800" fill="#111">31</text>
+            <rect x="496" y="34" width="68" height="44" fill="#a5f3fc" stroke="#111" stroke-width="2.5"/><text x="530" y="61" text-anchor="middle" font-size="16" font-weight="800" fill="#111">45</text>
+            <line x1="20" y1="22" x2="292" y2="22" stroke="#ef4444" stroke-width="3"/><text x="156" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#ef4444">DISCARD (16 &lt; 23)</text>
+            <text x="258" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#111">mid=3</text>
+            <text x="326" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#0e7490">new lo</text>
+            <text x="394" y="98" text-anchor="middle" font-size="12" font-weight="900" fill="#166534">TARGET</text>
+            <text x="530" y="98" text-anchor="middle" font-size="12" font-weight="800" fill="#0e7490">hi</text>
+          </svg>
+          <div class="svg-caption">Every comparison cuts the search space in half — 1,000,000 items takes at most 20 steps!</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>BinarySearch.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Exact match (overflow-safe mid)
+int binarySearch(int[] arr, int target) {
+    int lo = 0, hi = arr.length - 1;
+    while (lo &lt;= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] &lt; target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}
+
+// Lower Bound / Binary Search on Answer (first x where ok(x) == true)
+int firstTrue(int lo, int hi, IntPredicate ok) {
+    while (lo &lt; hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (ok.test(mid)) hi = mid;      // keep mid as a candidate!
+        else lo = mid + 1;
+    }
+    return lo;
+}</code></pre>
+        </div>
+
+        <h3>1.2 Ternary Search <span class="cplx">O(log N)</span></h3>
+        <p><strong>Intuition:</strong> Finds the minimum (or maximum) of a <strong>unimodal</strong> function (goes strictly down, then strictly up — U-shaped). Splits <code>[lo, hi]</code> into thirds at <code>m1</code> and <code>m2</code> and discards the worse outer third.</p>
+        <div class="code-block">
+          <div class="code-header"><span>TernarySearch.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">double minPoint(double lo, double hi, DoubleUnaryOperator f) {
+    for (int i = 0; i &lt; 100; i++) { // ~10^-14 precision
+        double m1 = lo + (hi - lo) / 3.0;
+        double m2 = hi - (hi - lo) / 3.0;
+        if (f.applyAsDouble(m1) &lt; f.applyAsDouble(m2)) hi = m2;
+        else lo = m1;
+    }
+    return (lo + hi) / 2.0;
+}</code></pre>
+        </div>
+
+        <h3>1.3 Merge Sort, Quick Sort &amp; Counting Sort</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Sort</th><th>Avg / Worst Time</th><th>Space</th><th>Stable?</th><th>When to Use</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Merge Sort</strong></td><td><code>O(N log N)</code> / <code>O(N log N)</code></td><td><code>O(N)</code></td><td>Yes</td><td>Guaranteed worst-case, linked lists, counting inversions</td></tr>
+              <tr><td><strong>Quick Sort</strong></td><td><code>O(N log N)</code> / <code>O(N²)</code>*</td><td><code>O(log N)</code></td><td>No</td><td>Fastest in-place cache-friendly (*randomize pivot!)</td></tr>
+              <tr><td><strong>Counting Sort</strong></td><td><code>O(N + K)</code></td><td><code>O(K)</code></td><td>Yes</td><td>Small integer range <code>[0..K]</code> (e.g. ages, ASCII chars)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Sorting.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Merge Sort (stable divide-and-conquer)
+void mergeSort(int[] a, int l, int r) {
+    if (l &gt;= r) return;
+    int m = l + (r - l) / 2;
+    mergeSort(a, l, m);
+    mergeSort(a, m + 1, r);
+    int[] tmp = new int[r - l + 1];
+    int i = l, j = m + 1, k = 0;
+    while (i &lt;= m &amp;&amp; j &lt;= r) tmp[k++] = (a[i] &lt;= a[j]) ? a[i++] : a[j++];
+    while (i &lt;= m) tmp[k++] = a[i++];
+    while (j &lt;= r) tmp[k++] = a[j++];
+    System.arraycopy(tmp, 0, a, l, tmp.length);
+}
+
+// Counting Sort (values in 0..maxVal)
+int[] countingSort(int[] a, int maxVal) {
+    int[] cnt = new int[maxVal + 1];
+    for (int x : a) cnt[x]++;
+    int idx = 0;
+    for (int v = 0; v &lt;= maxVal; v++)
+        while (cnt[v]-- &gt; 0) a[idx++] = v;
+    return a;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Array &amp; String Techniques</h2>
+
+        <h3>2.1 Two Pointers &amp; Sliding Window <span class="cplx">O(N) time</span></h3>
+        <p><strong>Intuition:</strong> Replace an <code>O(N²)</code> double loop with two indices moving monotonically across the array. In <strong>Two Pointers</strong>, <code>l</code> and <code>r</code> walk toward each other (e.g. Two Sum on sorted array, palindrome). In <strong>Sliding Window</strong>, <code>r</code> expands right to include a new element while <code>l</code> shrinks left whenever the window becomes invalid.</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 640 120" width="640" height="120" role="img" aria-label="Sliding window moving over array">
+            <rect x="30" y="36" width="64" height="44" fill="#f3f4f6" stroke="#111" stroke-width="2"/><text x="62" y="63" text-anchor="middle" font-size="16" font-weight="700" fill="#555">2</text>
+            <rect x="94" y="36" width="64" height="44" fill="#fde047" stroke="#111" stroke-width="3"/><text x="126" y="63" text-anchor="middle" font-size="16" font-weight="900" fill="#111">5</text>
+            <rect x="158" y="36" width="64" height="44" fill="#fde047" stroke="#111" stroke-width="3"/><text x="190" y="63" text-anchor="middle" font-size="16" font-weight="900" fill="#111">1</text>
+            <rect x="222" y="36" width="64" height="44" fill="#fde047" stroke="#111" stroke-width="3"/><text x="254" y="63" text-anchor="middle" font-size="16" font-weight="900" fill="#111">3</text>
+            <rect x="286" y="36" width="64" height="44" fill="#a5f3fc" stroke="#111" stroke-width="2.5" stroke-dasharray="5,3"/><text x="318" y="63" text-anchor="middle" font-size="16" font-weight="800" fill="#111">4</text>
+            <rect x="350" y="36" width="64" height="44" fill="#f3f4f6" stroke="#111" stroke-width="2"/><text x="382" y="63" text-anchor="middle" font-size="16" font-weight="700" fill="#555">2</text>
+            <rect x="94" y="28" width="192" height="60" fill="none" stroke="#111" stroke-width="3"/>
+            <text x="126" y="106" text-anchor="middle" font-size="12" font-weight="900" fill="#ef4444">l (drop)</text>
+            <text x="254" y="106" text-anchor="middle" font-size="12" font-weight="900" fill="#166534">r (add)</text>
+            <text x="190" y="19" text-anchor="middle" font-size="13" font-weight="900" fill="#111">WINDOW sum = 9</text>
+            <text x="515" y="54" text-anchor="middle" font-size="13" font-weight="800" fill="#111">Each index visits</text>
+            <text x="515" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#0e7490">at most TWICE -&gt; O(N)</text>
+          </svg>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>TwoPointersAndWindow.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Two Pointers: Two Sum on sorted array
+int[] twoSumSorted(int[] a, int target) {
+    int l = 0, r = a.length - 1;
+    while (l &lt; r) {
+        int sum = a[l] + a[r];
+        if (sum == target) return new int[]{l, r};
+        if (sum &lt; target) l++;
+        else r--;
+    }
+    return new int[]{-1, -1};
+}
+
+// Variable Sliding Window: Longest substring without repeating chars
+int lengthOfLongestUnique(String s) {
+    int[] last = new int[128];
+    Arrays.fill(last, -1);
+    int best = 0, l = 0;
+    for (int r = 0; r &lt; s.length(); r++) {
+        char c = s.charAt(r);
+        if (last[c] &gt;= l) l = last[c] + 1; // shrink past duplicate
+        last[c] = r;
+        best = Math.max(best, r - l + 1);
+    }
+    return best;
+}</code></pre>
+        </div>
+
+        <h3>2.2 Prefix Sum &amp; Difference Array <span class="cplx">O(1) query / update</span></h3>
+        <p><strong>Prefix Sum:</strong> Precompute running sums so any subarray sum <code>[l..r]</code> is one subtraction: <code>pref[r + 1] - pref[l]</code>. <strong>Difference Array (reverse trick!):</strong> To add <code>+val</code> to every index in <code>[l..r]</code> in <code>O(1)</code>, do <code>diff[l] += val; diff[r + 1] -= val;</code> and take one prefix sum at the end!</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 600 105" width="600" height="105" role="img" aria-label="Prefix sum array enabling O(1) range sum">
+            <text x="58" y="34" text-anchor="end" font-size="13" font-weight="800" fill="#111">a[]</text>
+            <rect x="70" y="12" width="70" height="32" fill="#f3f4f6" stroke="#111" stroke-width="2"/><text x="105" y="33" text-anchor="middle" font-size="14" font-weight="800" fill="#111">3</text>
+            <rect x="140" y="12" width="70" height="32" fill="#fde047" stroke="#111" stroke-width="2.5"/><text x="175" y="33" text-anchor="middle" font-size="14" font-weight="900" fill="#111">2</text>
+            <rect x="210" y="12" width="70" height="32" fill="#fde047" stroke="#111" stroke-width="2.5"/><text x="245" y="33" text-anchor="middle" font-size="14" font-weight="900" fill="#111">4</text>
+            <rect x="280" y="12" width="70" height="32" fill="#fde047" stroke="#111" stroke-width="2.5"/><text x="315" y="33" text-anchor="middle" font-size="14" font-weight="900" fill="#111">1</text>
+            <rect x="350" y="12" width="70" height="32" fill="#f3f4f6" stroke="#111" stroke-width="2"/><text x="385" y="33" text-anchor="middle" font-size="14" font-weight="800" fill="#111">5</text>
+
+            <text x="58" y="79" text-anchor="end" font-size="13" font-weight="800" fill="#111">pref[]</text>
+            <rect x="70" y="57" width="60" height="32" fill="#fff" stroke="#111" stroke-width="2"/><text x="100" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#111">0</text>
+            <rect x="130" y="57" width="60" height="32" fill="#f472b6" stroke="#111" stroke-width="2.5"/><text x="160" y="78" text-anchor="middle" font-size="13" font-weight="900" fill="#111">3</text>
+            <rect x="190" y="57" width="60" height="32" fill="#fff" stroke="#111" stroke-width="2"/><text x="220" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#111">5</text>
+            <rect x="250" y="57" width="60" height="32" fill="#fff" stroke="#111" stroke-width="2"/><text x="280" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#111">9</text>
+            <rect x="310" y="57" width="60" height="32" fill="#a3e635" stroke="#111" stroke-width="2.5"/><text x="340" y="78" text-anchor="middle" font-size="13" font-weight="900" fill="#111">10</text>
+            <rect x="370" y="57" width="60" height="32" fill="#fff" stroke="#111" stroke-width="2"/><text x="400" y="78" text-anchor="middle" font-size="13" font-weight="800" fill="#111">15</text>
+            <text x="515" y="54" text-anchor="middle" font-size="13" font-weight="900" fill="#111">sum(1..3) = pref[4]-pref[1]</text>
+            <text x="515" y="74" text-anchor="middle" font-size="13" font-weight="900" fill="#166534">= 10 - 3 = 7</text>
+          </svg>
+        </div>
+
+        <h3>2.3 Kadane's, Boyer-Moore Majority Vote &amp; Dutch National Flag <span class="cplx">O(N) &bull; O(1) space</span></h3>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 600 76" width="600" height="76" role="img" aria-label="Dutch National Flag 3-way partition regions">
+            <rect x="20" y="14" width="140" height="40" fill="#93c5fd" stroke="#111" stroke-width="2.5"/><text x="90" y="39" text-anchor="middle" font-size="13" font-weight="900" fill="#111">0s (0..low-1)</text>
+            <rect x="160" y="14" width="140" height="40" fill="#fde047" stroke="#111" stroke-width="2.5"/><text x="230" y="39" text-anchor="middle" font-size="13" font-weight="900" fill="#111">1s (low..mid-1)</text>
+            <rect x="300" y="14" width="140" height="40" fill="#e5e7eb" stroke="#111" stroke-width="2.5" stroke-dasharray="6,3"/><text x="370" y="39" text-anchor="middle" font-size="13" font-weight="900" fill="#111">? (mid..high)</text>
+            <rect x="440" y="14" width="140" height="40" fill="#f472b6" stroke="#111" stroke-width="2.5"/><text x="510" y="39" text-anchor="middle" font-size="13" font-weight="900" fill="#111">2s (high+1..N-1)</text>
+          </svg>
+          <div class="svg-caption">Dutch National Flag invariant: shrink the grey unknown region until mid &gt; high!</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>ArrayClassics.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Kadane's Algorithm: max sum contiguous subarray
+int maxSubarray(int[] a) {
+    int cur = a[0], best = a[0];
+    for (int i = 1; i &lt; a.length; i++) {
+        cur = Math.max(a[i], cur + a[i]); // restart fresh or extend
+        best = Math.max(best, cur);
+    }
+    return best;
+}
+
+// Boyer-Moore Majority Vote (&gt; N/2 times)
+int majorityElement(int[] a) {
+    int cand = 0, count = 0;
+    for (int x : a) {
+        if (count == 0) cand = x;
+        count += (x == cand) ? 1 : -1;
+    }
+    return cand; // verify in a 2nd pass if existence isn't guaranteed!
+}
+
+// Dutch National Flag: sort 0s, 1s, 2s in one pass
+void sortColors(int[] a) {
+    int lo = 0, mid = 0, hi = a.length - 1;
+    while (mid &lt;= hi) {
+        if (a[mid] == 0)      { swap(a, lo++, mid++); }
+        else if (a[mid] == 1) { mid++; }
+        else                  { swap(a, mid, hi--); } // don't advance mid!
+    }
+}</code></pre>
+        </div>
+
+        <h3>2.4 More Must-Know Array Problems <span class="cplx">Classic Patterns</span></h3>
+        <ul>
+          <li><strong>Trapping Rain Water:</strong> Water above bar <code>i</code> = <code>min(leftMax, rightMax) - height[i]</code>. Move whichever side has the smaller max inward!</li>
+          <li><strong>Subarray Sum = K (with negatives!):</strong> Sliding window breaks on negative numbers — store seen prefix sums in a <code>HashMap</code> and count <code>pref - k</code>.</li>
+          <li><strong>Product Except Self (no division):</strong> First pass writes left products into <code>res[]</code>; backward pass multiplies right products in place.</li>
+          <li><strong>3Sum:</strong> Sort array, fix <code>a[i]</code>, run Two Pointers on <code>[i+1..n-1]</code>, and skip duplicate values at every level.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>MoreArrayProblems.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// 1. Trapping Rain Water: O(N) time, O(1) space
+int trap(int[] h) {
+    int l = 0, r = h.length - 1, leftMax = 0, rightMax = 0, water = 0;
+    while (l &lt; r) {
+        if (h[l] &lt; h[r]) {
+            leftMax = Math.max(leftMax, h[l]);
+            water += leftMax - h[l++];
+        } else {
+            rightMax = Math.max(rightMax, h[r]);
+            water += rightMax - h[r--];
+        }
+    }
+    return water;
+}
+
+// 2. Subarray Sum Equals K (handles negative numbers!): O(N) time &amp; space
+int subarraySum(int[] nums, int k) {
+    Map&lt;Integer, Integer&gt; seen = new HashMap&lt;&gt;();
+    seen.put(0, 1);                                  // empty prefix!
+    int sum = 0, count = 0;
+    for (int x : nums) {
+        sum += x;
+        count += seen.getOrDefault(sum - k, 0);
+        seen.merge(sum, 1, Integer::sum);
+    }
+    return count;
+}
+
+// 3. Product of Array Except Self (no division): O(N) time, O(1) extra space
+int[] productExceptSelf(int[] a) {
+    int n = a.length;
+    int[] res = new int[n];
+    int left = 1;
+    for (int i = 0; i &lt; n; i++) { res[i] = left; left *= a[i]; }
+    int right = 1;
+    for (int i = n - 1; i &gt;= 0; i--) { res[i] *= right; right *= a[i]; }
+    return res;
+}
+
+// 4. 3Sum (all unique triplets summing to 0): O(N^2)
+List&lt;List&lt;Integer&gt;&gt; threeSum(int[] a) {
+    Arrays.sort(a);
+    List&lt;List&lt;Integer&gt;&gt; out = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; a.length - 2; i++) {
+        if (i &gt; 0 &amp;&amp; a[i] == a[i - 1]) continue;     // skip duplicate i
+        int l = i + 1, r = a.length - 1;
+        while (l &lt; r) {
+            int sum = a[i] + a[l] + a[r];
+            if (sum == 0) {
+                out.add(List.of(a[i], a[l++], a[r--]));
+                while (l &lt; r &amp;&amp; a[l] == a[l - 1]) l++;
+                while (l &lt; r &amp;&amp; a[r] == a[r + 1]) r--;
+            } else if (sum &lt; 0) l++;
+            else r--;
+        }
+    }
+    return out;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Greedy &amp; Optimization</h2>
+        <p><strong>Intuition:</strong> Make the locally best choice at each step without backtracking — works only when proven optimal (greedy-choice property).</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 600 120" width="600" height="120" role="img" aria-label="Activity selection sorted by end time">
+            <line x1="20" y1="100" x2="580" y2="100" stroke="#111" stroke-width="2.5"/>
+            <rect x="30" y="18" width="120" height="24" fill="#a3e635" stroke="#111" stroke-width="2.5"/><text x="90" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#111">PICK [1,4]</text>
+            <rect x="110" y="48" width="160" height="24" fill="#e5e7eb" stroke="#111" stroke-width="2"/><text x="190" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#555">skip [3,7]</text>
+            <rect x="180" y="18" width="110" height="24" fill="#a3e635" stroke="#111" stroke-width="2.5"/><text x="235" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#111">PICK [5,7]</text>
+            <rect x="310" y="18" width="140" height="24" fill="#a3e635" stroke="#111" stroke-width="2.5"/><text x="380" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#111">PICK [8,11]</text>
+            <rect x="460" y="48" width="110" height="24" fill="#a3e635" stroke="#111" stroke-width="2.5"/><text x="515" y="64" text-anchor="middle" font-size="11" font-weight="900" fill="#111">PICK [12,14]</text>
+          </svg>
+          <div class="svg-caption">Always sort by END time! Finishing earliest leaves the maximum room for future intervals.</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>GreedyTemplates.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// 1. Activity Selection / Interval Scheduling: O(N log N)
+int maxNonOverlapping(int[][] intervals) {
+    Arrays.sort(intervals, Comparator.comparingInt(a -&gt; a[1])); // sort by end time
+    int count = 0, lastEnd = Integer.MIN_VALUE;
+    for (int[] iv : intervals) {
+        if (iv[0] &gt;= lastEnd) { count++; lastEnd = iv[1]; }
+    }
+    return count;
+}
+
+// 2. Fractional Knapsack (highest value/weight ratio first): O(N log N)
+double fractionalKnapsack(int[][] items, int cap) { // item = {value, weight}
+    Arrays.sort(items, (a, b) -&gt; Double.compare((double) b[0] / b[1], (double) a[0] / a[1]));
+    double total = 0;
+    for (int[] it : items) {
+        if (cap == 0) break;
+        int take = Math.min(cap, it[1]);
+        total += take * ((double) it[0] / it[1]);
+        cap -= take;
+    }
+    return total;
+}
+
+// 3. Huffman Coding (optimal prefix-free tree cost): O(N log N)
+int huffmanCost(int[] freqs) {
+    PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;();
+    for (int f : freqs) pq.offer(f);
+    int cost = 0;
+    while (pq.size() &gt; 1) {
+        int merged = pq.poll() + pq.poll(); // merge two smallest nodes
+        cost += merged;
+        pq.offer(merged);
+    }
+    return cost;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Recursion &amp; Backtracking</h2>
+        <p><strong>Backtracking pattern:</strong> <em>Choose &rarr; Explore &rarr; Unchoose!</em> Prune invalid branches early so you don't waste time on dead ends (Subsets, Permutations, N-Queens, Sudoku).</p>
+        <div class="code-block">
+          <div class="code-header"><span>BacktrackingAndMitm.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Subsets generator: O(N * 2^N)
+void subsets(int[] nums, int idx, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; out) {
+    out.add(new ArrayList&lt;&gt;(path));
+    for (int i = idx; i &lt; nums.length; i++) {
+        path.add(nums[i]);                    // choose
+        subsets(nums, i + 1, path, out);      // explore
+        path.remove(path.size() - 1);         // unchoose (backtrack!)
+    }
+}
+
+// Meet in the Middle: split N&lt;=40 into two halves -&gt; O(2^(N/2) log 2^(N/2))
+// Example: count subset sums closest to / equal to target
+List&lt;Long&gt; allSums(int[] a, int l, int r) {
+    List&lt;Long&gt; res = new ArrayList&lt;&gt;(List.of(0L));
+    for (int i = l; i &lt; r; i++) {
+        int sz = res.size();
+        for (int j = 0; j &lt; sz; j++) res.add(res.get(j) + a[i]);
+    }
+    return res; // generate left &amp; right halves, sort right, binary-search (target - leftSum)!
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Dynamic Programming (DP)</h2>
+        <p><strong>Plain-English formula:</strong> DP = Recursion + Caching overlapping subproblems. Always define <strong>(1) State</strong> (what <code>dp[i]</code> means), <strong>(2) Transition</strong> (how to build it from smaller answers), and <strong>(3) Base case</strong>.</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 560 120" width="560" height="120" role="img" aria-label="0/1 Knapsack DP transition picking take or skip">
+            <rect x="30" y="20" width="160" height="44" fill="#a5f3fc" stroke="#111" stroke-width="2.5"/><text x="110" y="47" text-anchor="middle" font-size="13" font-weight="900" fill="#111">dp[w] (skip item)</text>
+            <rect x="210" y="20" width="210" height="44" fill="#fde047" stroke="#111" stroke-width="2.5"/><text x="315" y="47" text-anchor="middle" font-size="13" font-weight="900" fill="#111">dp[w - wt] + val (take)</text>
+            <rect x="145" y="78" width="220" height="32" fill="#a3e635" stroke="#111" stroke-width="2.5"/><text x="255" y="99" text-anchor="middle" font-size="13" font-weight="900" fill="#111">dp[w] = max(skip, take)</text>
+            <line x1="110" y1="64" x2="210" y2="78" stroke="#111" stroke-width="2.5"/>
+            <line x1="315" y1="64" x2="280" y2="78" stroke="#111" stroke-width="2.5"/>
+            <text x="495" y="45" text-anchor="middle" font-size="12" font-weight="800" fill="#ef4444">0/1: loop w</text>
+            <text x="495" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="#ef4444">RIGHT -&gt; LEFT!</text>
+          </svg>
+          <div class="svg-caption">Going backwards prevents reusing the same item twice in 1D 0/1 Knapsack; going forwards allows unlimited reuse (Unbounded)!</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>CoreDP.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// 1. 0/1 Knapsack (O(N * W) time, O(W) space)
+int knapsack01(int[] wt, int[] val, int W) {
+    int[] dp = new int[W + 1];
+    for (int i = 0; i &lt; wt.length; i++)
+        for (int w = W; w &gt;= wt[i]; w--)          // backward = use item AT MOST once!
+            dp[w] = Math.max(dp[w], dp[w - wt[i]] + val[i]);
+    return dp[W];
+}
+
+// 2. Coin Change / Unbounded Knapsack (min coins for amount)
+int coinChange(int[] coins, int amount) {
+    int[] dp = new int[amount + 1];
+    Arrays.fill(dp, amount + 1);
+    dp[0] = 0;
+    for (int c : coins)
+        for (int a = c; a &lt;= amount; a++)         // forward = unlimited reuse!
+            dp[a] = Math.min(dp[a], dp[a - c] + 1);
+    return dp[amount] &gt; amount ? -1 : dp[amount];
+}
+
+// 3. Longest Common Subsequence (LCS): O(N * M)
+int lcs(String s1, String s2) {
+    int n = s1.length(), m = s2.length();
+    int[][] dp = new int[n + 1][m + 1];
+    for (int i = 1; i &lt;= n; i++)
+        for (int j = 1; j &lt;= m; j++)
+            dp[i][j] = (s1.charAt(i - 1) == s2.charAt(j - 1))
+                ? dp[i - 1][j - 1] + 1
+                : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    return dp[n][m];
+}
+
+// 4. Longest Increasing Subsequence (LIS — Patience Sorting): O(N log N)!
+int lis(int[] nums) {
+    List&lt;Integer&gt; tails = new ArrayList&lt;&gt;();
+    for (int x : nums) {
+        int i = Collections.binarySearch(tails, x);
+        if (i &lt; 0) i = -(i + 1);                // insertion point (lower bound)
+        if (i == tails.size()) tails.add(x);
+        else tails.set(i, x);                     // keep smallest possible tail
+    }
+    return tails.size();
+}</code></pre>
+        </div>
+        <h3>Advanced DP Families (Know the State Definition!)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>DP Family</th><th>State Definition</th><th>Classic Example</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Interval / MCM DP</strong></td><td><code>dp[l][r]</code> = best answer for range <code>[l..r]</code>, split at <code>k</code></td><td>Matrix Chain Multiplication, Burst Balloons</td></tr>
+              <tr><td><strong>Bitmask DP</strong> <span class="cplx">N&le;20</span></td><td><code>dp[mask][last]</code> = visited subset bitmask</td><td>Traveling Salesperson (TSP)</td></tr>
+              <tr><td><strong>Digit DP</strong></td><td><code>dfs(pos, tight, state)</code> on digits of <code>R</code></td><td>Count numbers in <code>[L, R]</code> matching digit rule</td></tr>
+              <tr><td><strong>Tree DP</strong></td><td><code>dfs(u)</code> computes answer bottom-up from children</td><td>House Robber III, Tree Diameter, Vertex Cover</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5.2 More Must-Know DP Problems <span class="cplx">Classic Patterns</span></h3>
+        <ul>
+          <li><strong>House Robber:</strong> Cannot rob two adjacent houses &rarr; <code>dp[i] = max(dp[i-1], dp[i-2] + a[i])</code> (only 2 vars needed!).</li>
+          <li><strong>Edit Distance:</strong> Minimum insert, delete, or replace ops to transform <code>s1 &rarr; s2</code>.</li>
+          <li><strong>Unique Paths With Obstacles:</strong> Grid DP — paths into <code>(r, c)</code> = top + left (or <code>0</code> if blocked).</li>
+          <li><strong>Partition Equal Subset Sum:</strong> Check if total sum is even, then reduce straight to 0/1 Knapsack for <code>target = total / 2</code>!</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>MoreDPProblems.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// 1. House Robber: O(N) time, O(1) space
+int rob(int[] nums) {
+    int prev2 = 0, prev1 = 0;                        // dp[i-2], dp[i-1]
+    for (int x : nums) {
+        int cur = Math.max(prev1, prev2 + x);        // skip vs rob current
+        prev2 = prev1;
+        prev1 = cur;
+    }
+    return prev1;
+}
+
+// 2. Edit Distance (Levenshtein): O(N * M) time &amp; space
+int editDistance(String a, String b) {
+    int n = a.length(), m = b.length();
+    int[][] dp = new int[n + 1][m + 1];
+    for (int i = 0; i &lt;= n; i++) dp[i][0] = i;
+    for (int j = 0; j &lt;= m; j++) dp[0][j] = j;
+    for (int i = 1; i &lt;= n; i++) {
+        for (int j = 1; j &lt;= m; j++) {
+            if (a.charAt(i - 1) == b.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1];
+            else dp[i][j] = 1 + Math.min(dp[i - 1][j - 1],       // replace
+                                Math.min(dp[i - 1][j],           // delete
+                                         dp[i][j - 1]));         // insert
+        }
+    }
+    return dp[n][m];
+}
+
+// 3. Unique Paths in Grid With Obstacles (1 = obstacle): O(M * N), O(N) space
+int uniquePathsWithObstacles(int[][] grid) {
+    int m = grid.length, n = grid[0].length;
+    int[] dp = new int[n];
+    dp[0] = grid[0][0] == 1 ? 0 : 1;
+    for (int r = 0; r &lt; m; r++) {
+        for (int c = 0; c &lt; n; c++) {
+            if (grid[r][c] == 1) dp[c] = 0;
+            else if (c &gt; 0) dp[c] += dp[c - 1];      // top (already in dp[c]) + left
+        }
+    }
+    return dp[n - 1];
+}
+
+// 4. Partition Equal Subset Sum (0/1 Knapsack boolean): O(N * sum/2)
+boolean canPartition(int[] nums) {
+    int sum = 0;
+    for (int x : nums) sum += x;
+    if ((sum &amp; 1) == 1) return false;
+    int target = sum / 2;
+    boolean[] dp = new boolean[target + 1];
+    dp[0] = true;
+    for (int x : nums)
+        for (int s = target; s &gt;= x; s--)            // backward = use once!
+            dp[s] = dp[s] || dp[s - x];
+    return dp[target];
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Graph &amp; Tree Algorithms</h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 600 130" width="600" height="130" role="img" aria-label="BFS explores level by level while DFS explores deep first">
+            <text x="145" y="19" text-anchor="middle" font-size="13" font-weight="900" fill="#111">BFS (Queue — Shortest Unweighted)</text>
+            <circle cx="145" cy="45" r="16" fill="#fde047" stroke="#111" stroke-width="2.5"/><text x="145" y="50" text-anchor="middle" font-size="12" font-weight="900" fill="#111">1</text>
+            <line x1="133" y1="57" x2="90" y2="85" stroke="#111" stroke-width="2"/>
+            <line x1="157" y1="57" x2="200" y2="85" stroke="#111" stroke-width="2"/>
+            <circle cx="80" cy="96" r="16" fill="#a5f3fc" stroke="#111" stroke-width="2.5"/><text x="80" y="101" text-anchor="middle" font-size="12" font-weight="900" fill="#111">2</text>
+            <circle cx="210" cy="96" r="16" fill="#a5f3fc" stroke="#111" stroke-width="2.5"/><text x="210" y="101" text-anchor="middle" font-size="12" font-weight="900" fill="#111">3</text>
+            <text x="25" y="50" font-size="10" font-weight="800" fill="#666">L0</text>
+            <text x="25" y="100" font-size="10" font-weight="800" fill="#0e7490">L1</text>
+
+            <line x1="300" y1="12" x2="300" y2="120" stroke="#111" stroke-width="2" stroke-dasharray="5,4"/>
+
+            <text x="455" y="19" text-anchor="middle" font-size="13" font-weight="900" fill="#111">DSU (Union-Find + Path Compression)</text>
+            <circle cx="455" cy="48" r="16" fill="#a3e635" stroke="#111" stroke-width="2.5"/><text x="455" y="53" text-anchor="middle" font-size="12" font-weight="900" fill="#111">root</text>
+            <circle cx="385" cy="100" r="15" fill="#fff" stroke="#111" stroke-width="2.5"/><text x="385" y="105" text-anchor="middle" font-size="12" font-weight="900" fill="#111">a</text>
+            <circle cx="455" cy="100" r="15" fill="#fff" stroke="#111" stroke-width="2.5"/><text x="455" y="105" text-anchor="middle" font-size="12" font-weight="900" fill="#111">b</text>
+            <circle cx="525" cy="100" r="15" fill="#fff" stroke="#111" stroke-width="2.5"/><text x="525" y="105" text-anchor="middle" font-size="12" font-weight="900" fill="#111">c</text>
+            <line x1="395" y1="88" x2="442" y2="59" stroke="#111" stroke-width="2"/>
+            <line x1="455" y1="85" x2="455" y2="64" stroke="#111" stroke-width="2"/>
+            <line x1="515" y1="88" x2="468" y2="59" stroke="#111" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Algorithm</th><th>Time</th><th>Use When</th></tr></thead>
+            <tbody>
+              <tr><td><strong>BFS</strong></td><td><code>O(V + E)</code></td><td>Shortest path in unweighted graph, level order</td></tr>
+              <tr><td><strong>DFS</strong></td><td><code>O(V + E)</code></td><td>Connected components, cycle detection, tree traversal</td></tr>
+              <tr><td><strong>0-1 BFS (Deque)</strong></td><td><code>O(V + E)</code></td><td>Edge weights are <strong>only 0 or 1</strong> (push 0 front, 1 back)</td></tr>
+              <tr><td><strong>Dijkstra (Min-Heap)</strong></td><td><code>O((V + E) log V)</code></td><td>Single-source shortest path, <strong>non-negative</strong> weights</td></tr>
+              <tr><td><strong>Bellman-Ford</strong></td><td><code>O(V · E)</code></td><td>Negative edge weights; detects negative cycles</td></tr>
+              <tr><td><strong>Floyd-Warshall</strong></td><td><code>O(V³)</code></td><td>All-pairs shortest path (small graphs, <code>V &le; 500</code>)</td></tr>
+              <tr><td><strong>Topo Sort (Kahn's)</strong></td><td><code>O(V + E)</code></td><td>Task ordering / cycle check in DAG</td></tr>
+              <tr><td><strong>Kruskal's / Prim's</strong></td><td><code>O(E log E)</code></td><td>Minimum Spanning Tree (MST)</td></tr>
+              <tr><td><strong>DSU (Union-Find)</strong></td><td><code>O(&alpha;(N)) ≈ O(1)</code></td><td>Dynamic connected components, Kruskal's MST</td></tr>
+              <tr><td><strong>Tarjan's / Kosaraju's</strong></td><td><code>O(V + E)</code></td><td>Strongly Connected Components (SCC), bridges, articulation pts</td></tr>
+              <tr><td><strong>LCA (Binary Lifting)</strong></td><td><code>O(log N)</code>/query</td><td>Lowest Common Ancestor via <code>up[u][k]</code> (2ᵏ-th parent)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-block">
+          <div class="code-header"><span>GraphTemplates.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// 1. Dijkstra (non-negative weights)
+long[] dijkstra(int n, List&lt;int[]&gt;[] adj, int src) { // edge = {to, weight}
+    long[] dist = new long[n];
+    Arrays.fill(dist, Long.MAX_VALUE / 4);
+    dist[src] = 0;
+    PriorityQueue&lt;long[]&gt; pq = new PriorityQueue&lt;&gt;(Comparator.comparingLong(a -&gt; a[0]));
+    pq.offer(new long[]{0, src});
+    while (!pq.isEmpty()) {
+        long[] cur = pq.poll();
+        long d = cur[0]; int u = (int) cur[1];
+        if (d &gt; dist[u]) continue;                 // skip stale entry!
+        for (int[] e : adj[u]) {
+            if (d + e[1] &lt; dist[e[0]]) {
+                dist[e[0]] = d + e[1];
+                pq.offer(new long[]{dist[e[0]], e[0]});
+            }
+        }
+    }
+    return dist;
+}
+
+// 2. Topological Sort (Kahn's BFS) — returns empty list if cycle exists!
+List&lt;Integer&gt; topoSort(int n, List&lt;Integer&gt;[] adj) {
+    int[] indeg = new int[n];
+    for (int u = 0; u &lt; n; u++) for (int v : adj[u]) indeg[v]++;
+    Deque&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();
+    for (int i = 0; i &lt; n; i++) if (indeg[i] == 0) q.offer(i);
+    List&lt;Integer&gt; order = new ArrayList&lt;&gt;();
+    while (!q.isEmpty()) {
+        int u = q.poll();
+        order.add(u);
+        for (int v : adj[u]) if (--indeg[v] == 0) q.offer(v);
+    }
+    return order.size() == n ? order : List.of();
+}
+
+// 3. Disjoint Set Union (Path Compression + Union by Rank)
+class DSU {
+    int[] parent, rank;
+    DSU(int n) {
+        parent = new int[n]; rank = new int[n];
+        for (int i = 0; i &lt; n; i++) parent[i] = i;
+    }
+    int find(int x) { return parent[x] == x ? x : (parent[x] = find(parent[x])); }
+    boolean union(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;                  // already connected (cycle!)
+        if (rank[a] &lt; rank[b]) { int t = a; a = b; b = t; }
+        parent[b] = a;
+        if (rank[a] == rank[b]) rank[a]++;
+        return true;
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Range Query &amp; Advanced Data Structures</h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 600 135" width="600" height="135" role="img" aria-label="Segment Tree and Trie diagram">
+            <text x="150" y="18" text-anchor="middle" font-size="13" font-weight="900" fill="#111">Segment Tree [0..3]</text>
+            <rect x="105" y="28" width="90" height="28" fill="#a3e635" stroke="#111" stroke-width="2.5"/><text x="150" y="47" text-anchor="middle" font-size="11" font-weight="900" fill="#111">[0..3]=10</text>
+            <line x1="125" y1="56" x2="80" y2="74" stroke="#111" stroke-width="2"/>
+            <line x1="175" y1="56" x2="220" y2="74" stroke="#111" stroke-width="2"/>
+            <rect x="35" y="74" width="90" height="26" fill="#fde047" stroke="#111" stroke-width="2"/><text x="80" y="91" text-anchor="middle" font-size="11" font-weight="800" fill="#111">[0..1]=5</text>
+            <rect x="175" y="74" width="90" height="26" fill="#fde047" stroke="#111" stroke-width="2"/><text x="220" y="91" text-anchor="middle" font-size="11" font-weight="800" fill="#111">[2..3]=5</text>
+            <text x="150" y="122" text-anchor="middle" font-size="10" font-weight="800" fill="#0e7490">Query/Update in O(log N)</text>
+
+            <line x1="305" y1="12" x2="305" y2="125" stroke="#111" stroke-width="2" stroke-dasharray="5,4"/>
+
+            <text x="455" y="18" text-anchor="middle" font-size="13" font-weight="900" fill="#111">Trie ("cat", "car")</text>
+            <circle cx="455" cy="40" r="14" fill="#fff" stroke="#111" stroke-width="2.5"/><text x="455" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#111">root</text>
+            <line x1="455" y1="54" x2="455" y2="70" stroke="#111" stroke-width="2"/>
+            <circle cx="455" cy="80" r="12" fill="#a5f3fc" stroke="#111" stroke-width="2"/><text x="455" y="84" text-anchor="middle" font-size="11" font-weight="900" fill="#111">c</text>
+            <line x1="446" y1="90" x2="418" y2="108" stroke="#111" stroke-width="2"/>
+            <line x1="464" y1="90" x2="492" y2="108" stroke="#111" stroke-width="2"/>
+            <circle cx="410" cy="116" r="12" fill="#f472b6" stroke="#111" stroke-width="2"/><text x="410" y="120" text-anchor="middle" font-size="11" font-weight="900" fill="#111">t*</text>
+            <circle cx="500" cy="116" r="12" fill="#f472b6" stroke="#111" stroke-width="2"/><text x="500" y="120" text-anchor="middle" font-size="11" font-weight="900" fill="#111">r*</text>
+          </svg>
+        </div>
+        <ul>
+          <li><strong>Fenwick Tree (BIT)</strong> <span class="cplx">O(log N)</span>: Super-short array using <code>i &amp; -i</code> (lowest set bit) for prefix sums &amp; point updates.</li>
+          <li><strong>Segment Tree (with Lazy Propagation)</strong> <span class="cplx">O(log N)</span>: Handles range min/max/sum/GCD <em>and</em> range updates by deferring push-downs until needed.</li>
+          <li><strong>Sparse Table</strong> <span class="cplx">O(1) query</span>: Precomputes powers-of-two ranges <code>st[i][k]</code> for <strong>static</strong> (no updates) idempotent queries (min/max/GCD).</li>
+          <li><strong>Mo's Algorithm</strong> <span class="cplx">O((N+Q)&radic;N)</span>: Sorts offline queries by <code>(l / BLOCK, r)</code> so sliding pointers handle complex range counts.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>FenwickAndTrie.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Fenwick Tree (1-indexed BIT)
+class BIT {
+    long[] tree; int n;
+    BIT(int n) { this.n = n; tree = new long[n + 1]; }
+    void add(int i, long delta) { for (; i &lt;= n; i += i &amp; -i) tree[i] += delta; }
+    long sum(int i) { long s = 0; for (; i &gt; 0; i -= i &amp; -i) s += tree[i]; return s; }
+    long rangeSum(int l, int r) { return sum(r) - sum(l - 1); }
+}
+
+// Trie (Prefix Tree) — O(L) insert &amp; prefix lookup
+class Trie {
+    static class Node { Node[] next = new Node[26]; boolean end; }
+    Node root = new Node();
+    void insert(String word) {
+        Node cur = root;
+        for (char c : word.toCharArray()) {
+            int i = c - 'a';
+            if (cur.next[i] == null) cur.next[i] = new Node();
+            cur = cur.next[i];
+        }
+        cur.end = true;
+    }
+    boolean startsWith(String prefix) {
+        Node cur = root;
+        for (char c : prefix.toCharArray()) {
+            cur = cur.next[c - 'a'];
+            if (cur == null) return false;
+        }
+        return true;
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Math &amp; Number Theory</h2>
+        <div class="code-block">
+          <div class="code-header"><span>NumberTheory.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">static final long MOD = 1_000_000_007L;
+
+// 1. Euclidean GCD &amp; LCM: O(log min(a, b))
+long gcd(long a, long b) { return b == 0 ? a : gcd(b, a % b); }
+long lcm(long a, long b) { return a / gcd(a, b) * b; } // divide first to avoid overflow!
+
+// 2. Sieve of Eratosthenes: all primes up to N in O(N log log N)
+boolean[] sieve(int n) {
+    boolean[] isPrime = new boolean[n + 1];
+    Arrays.fill(isPrime, true);
+    isPrime[0] = isPrime[1] = false;
+    for (int i = 2; i * i &lt;= n; i++)
+        if (isPrime[i])
+            for (int j = i * i; j &lt;= n; j += i) isPrime[j] = false;
+    return isPrime;
+}
+
+// 3. Binary Exponentiation: a^b mod m in O(log b)
+long modPow(long a, long b, long m) {
+    long res = 1; a %= m;
+    while (b &gt; 0) {
+        if ((b &amp; 1) == 1) res = (res * a) % m;
+        a = (a * a) % m;
+        b &gt;&gt;= 1;
+    }
+    return res;
+}
+
+// 4. Modular Inverse (prime MOD via Fermat's Little Theorem) &amp; nCr mod p
+long modInv(long a) { return modPow(a, MOD - 2, MOD); }
+// Precompute fact[i] = fact[i-1]*i % MOD; invFact[N] = modInv(fact[N]);
+// Walk down: invFact[i-1] = invFact[i]*i % MOD
+// Then: nCr(n, r) = fact[n] * invFact[r] % MOD * invFact[n - r] % MOD;</code></pre>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> String Algorithms</h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 600 95" width="600" height="95" role="img" aria-label="KMP LPS array for pattern ABABC">
+            <text x="58" y="34" text-anchor="end" font-size="13" font-weight="800" fill="#111">pat</text>
+            <rect x="70" y="12" width="56" height="32" fill="#a5f3fc" stroke="#111" stroke-width="2"/><text x="98" y="33" text-anchor="middle" font-size="15" font-weight="900" fill="#111">A</text>
+            <rect x="126" y="12" width="56" height="32" fill="#a5f3fc" stroke="#111" stroke-width="2"/><text x="154" y="33" text-anchor="middle" font-size="15" font-weight="900" fill="#111">B</text>
+            <rect x="182" y="12" width="56" height="32" fill="#fde047" stroke="#111" stroke-width="2"/><text x="210" y="33" text-anchor="middle" font-size="15" font-weight="900" fill="#111">A</text>
+            <rect x="238" y="12" width="56" height="32" fill="#fde047" stroke="#111" stroke-width="2"/><text x="266" y="33" text-anchor="middle" font-size="15" font-weight="900" fill="#111">B</text>
+            <rect x="294" y="12" width="56" height="32" fill="#f472b6" stroke="#111" stroke-width="2"/><text x="322" y="33" text-anchor="middle" font-size="15" font-weight="900" fill="#111">C</text>
+
+            <text x="58" y="74" text-anchor="end" font-size="13" font-weight="800" fill="#111">lps[]</text>
+            <rect x="70" y="52" width="56" height="32" fill="#fff" stroke="#111" stroke-width="2"/><text x="98" y="73" text-anchor="middle" font-size="14" font-weight="900" fill="#111">0</text>
+            <rect x="126" y="52" width="56" height="32" fill="#fff" stroke="#111" stroke-width="2"/><text x="154" y="73" text-anchor="middle" font-size="14" font-weight="900" fill="#111">0</text>
+            <rect x="182" y="52" width="56" height="32" fill="#a3e635" stroke="#111" stroke-width="2"/><text x="210" y="73" text-anchor="middle" font-size="14" font-weight="900" fill="#111">1</text>
+            <rect x="238" y="52" width="56" height="32" fill="#a3e635" stroke="#111" stroke-width="2"/><text x="266" y="73" text-anchor="middle" font-size="14" font-weight="900" fill="#111">2</text>
+            <rect x="294" y="52" width="56" height="32" fill="#fff" stroke="#111" stroke-width="2"/><text x="322" y="73" text-anchor="middle" font-size="14" font-weight="900" fill="#111">0</text>
+
+            <text x="475" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#111">On mismatch at 'C', jump</text>
+            <text x="475" y="60" text-anchor="middle" font-size="12" font-weight="900" fill="#0e7490">j = lps[3] = 2 (never back up i!)</text>
+          </svg>
+        </div>
+        <ul>
+          <li><strong>KMP</strong> <span class="cplx">O(N + M)</span>: Precomputes <code>lps[]</code> (longest proper prefix == suffix) so text pointer <code>i</code> never moves backward.</li>
+          <li><strong>Z-Algorithm</strong> <span class="cplx">O(N)</span>: Computes <code>z[i]</code> = length of longest substring starting at <code>i</code> matching the string's prefix. Match pattern by running on <code>pat + "$" + text</code>.</li>
+          <li><strong>Rabin-Karp (Rolling Hash)</strong> <span class="cplx">O(N + M) avg</span>: Polynomial hash compares substrings in <code>O(1)</code> (use double mod to prevent collisions).</li>
+          <li><strong>Manacher's Algorithm</strong> <span class="cplx">O(N)</span>: Uses mirror symmetry inside the rightmost known palindrome to find the longest palindromic substring in linear time.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>KMP.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">int kmpSearch(String text, String pat) {
+    int m = pat.length();
+    int[] lps = new int[m];
+    for (int i = 1, len = 0; i &lt; m; ) {
+        if (pat.charAt(i) == pat.charAt(len)) lps[i++] = ++len;
+        else if (len &gt; 0) len = lps[len - 1];
+        else lps[i++] = 0;
+    }
+    for (int i = 0, j = 0; i &lt; text.length(); ) {
+        if (text.charAt(i) == pat.charAt(j)) {
+            i++; j++;
+            if (j == m) return i - m;              // found!
+        } else if (j &gt; 0) j = lps[j - 1];
+        else i++;
+    }
+    return -1;
+}</code></pre>
+        </div>
+
+        <h3>9.2 More Must-Know String Problems <span class="cplx">Classic Patterns</span></h3>
+        <ul>
+          <li><strong>Valid Parentheses:</strong> Push expected closing bracket onto a stack (cleaner code, zero extra if-chains!).</li>
+          <li><strong>Longest Palindromic Substring (Expand Around Center):</strong> Expand outward from every odd center <code>(i, i)</code> and even center <code>(i, i+1)</code> — simpler than Manacher's when <code>O(N²)</code> passes!</li>
+          <li><strong>Minimum Window Substring:</strong> Expand <code>r</code> until all required chars of <code>t</code> are covered, then shrink <code>l</code> tightly while staying valid.</li>
+          <li><strong>Group Anagrams (<code>O(N · K)</code>):</strong> Build a 26-count signature key (<code>#1#0#2...</code>) instead of sorting each string in <code>O(K log K)</code>.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>MoreStringProblems.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// 1. Valid Parentheses: O(N) time &amp; space
+boolean isValidParens(String s) {
+    Deque&lt;Character&gt; stack = new ArrayDeque&lt;&gt;();
+    for (char c : s.toCharArray()) {
+        if (c == '(') stack.push(')');
+        else if (c == '{') stack.push('}');
+        else if (c == '[') stack.push(']');
+        else if (stack.isEmpty() || stack.pop() != c) return false;
+    }
+    return stack.isEmpty();
+}
+
+// 2. Longest Palindromic Substring (Expand Around Center): O(N^2), O(1) space
+String longestPalindrome(String s) {
+    int start = 0, bestLen = 0;
+    for (int i = 0; i &lt; s.length(); i++) {
+        int odd = expand(s, i, i);
+        int even = expand(s, i, i + 1);
+        int len = Math.max(odd, even);
+        if (len &gt; bestLen) { bestLen = len; start = i - (len - 1) / 2; }
+    }
+    return s.substring(start, start + bestLen);
+}
+int expand(String s, int l, int r) {
+    while (l &gt;= 0 &amp;&amp; r &lt; s.length() &amp;&amp; s.charAt(l) == s.charAt(r)) { l--; r++; }
+    return r - l - 1;
+}
+
+// 3. Minimum Window Substring: O(|s| + |t|)
+String minWindow(String s, String t) {
+    int[] need = new int[128];
+    for (char c : t.toCharArray()) need[c]++;
+    int missing = t.length(), l = 0, bestStart = 0, bestLen = Integer.MAX_VALUE;
+    for (int r = 0; r &lt; s.length(); r++) {
+        if (need[s.charAt(r)]-- &gt; 0) missing--;
+        while (missing == 0) {
+            if (r - l + 1 &lt; bestLen) { bestLen = r - l + 1; bestStart = l; }
+            if (++need[s.charAt(l++)] &gt; 0) missing++;
+        }
+    }
+    return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestStart, bestStart + bestLen);
+}
+
+// 4. Group Anagrams: O(N * K) using frequency signature
+List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] words) {
+    Map&lt;String, List&lt;String&gt;&gt; map = new HashMap&lt;&gt;();
+    for (String w : words) {
+        int[] cnt = new int[26];
+        for (char c : w.toCharArray()) cnt[c - 'a']++;
+        StringBuilder key = new StringBuilder();
+        for (int n : cnt) key.append('#').append(n);
+        map.computeIfAbsent(key.toString(), k -&gt; new ArrayList&lt;&gt;()).add(w);
+    }
+    return new ArrayList&lt;&gt;(map.values());
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Quick Pattern-Recognition Cheat Sheet</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>When the Problem Mentions...</th><th>Reach For...</th></tr></thead>
+            <tbody>
+              <tr><td>"Sorted array" / "Minimize the maximum X"</td><td><strong>Binary Search</strong> (array or answer space)</td></tr>
+              <tr><td>"Contiguous subarray / substring"</td><td><strong>Sliding Window</strong> (positive) or <strong>Prefix Sum + HashMap</strong> (negatives)</td></tr>
+              <tr><td>"Max sum subarray"</td><td><strong>Kadane's Algorithm</strong></td></tr>
+              <tr><td>"Non-overlapping intervals / min rooms"</td><td><strong>Greedy</strong> (sort by end time / sweep line)</td></tr>
+              <tr><td>"All combinations / permutations / valid board"</td><td><strong>Backtracking</strong> (+ pruning)</td></tr>
+              <tr><td>"Shortest path unweighted / 0-1 / weighted"</td><td><strong>BFS</strong> / <strong>0-1 BFS</strong> / <strong>Dijkstra</strong></td></tr>
+              <tr><td>"Course prerequisites / dependency order"</td><td><strong>Topological Sort (Kahn's)</strong></td></tr>
+              <tr><td>"Connect components / detect cycle in undirected"</td><td><strong>DSU (Union-Find)</strong></td></tr>
+              <tr><td>"Range sum/min with point/range updates"</td><td><strong>Fenwick (BIT)</strong> or <strong>Segment Tree</strong></td></tr>
+              <tr><td>"Prefix autocomplete / max XOR pair"</td><td><strong>Trie</strong></td></tr>
+              <tr><td>"Count / ways / optimal choice over subproblems"</td><td><strong>Dynamic Programming</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Self-contained Competitive Coding &amp; DSA Guide</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>

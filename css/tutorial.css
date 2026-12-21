@@ -168,6 +168,23 @@
   --progress-color: #fb923c;
 }
 
+[data-accent="cyan"] {
+  --accent: #06b6d4;
+  --accent-soft: #a5f3fc;
+  --header-bg: #67e8f9;
+  --rule-bg: #ecfeff;
+  --progress-color: #f472b6;
+}
+
+[data-accent="cyan"][data-theme="dark"] {
+  --shadow-color: #22d3ee;
+  --accent: #22d3ee;
+  --accent-soft: #164e63;
+  --header-bg: #18181b;
+  --rule-bg: #083344;
+  --progress-color: #22d3ee;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -567,6 +584,46 @@ pre.diagram {
   font-size: 0.8rem;
   line-height: 1.4;
   color: #e2e8f0;
+}
+
+.svg-wrap {
+  margin: 0.9rem 0;
+  padding: 0.9rem;
+  background: var(--surface);
+  border: var(--border-w) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.svg-wrap svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.svg-caption {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.cplx {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 0.08rem 0.45rem;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--heading);
+  border: 1.5px solid var(--ink);
+  margin-left: 0.35rem;
+  vertical-align: middle;
 }
 
 .callout {
