@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="amber">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Java Stream Coding — Questions &amp; Solutions</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+      <h1>Java Stream Coding</h1>
+      <p class="subtitle">Complete guide to Java 8+ Stream API internals, <code>map()</code> vs <code>flatMap()</code>, employee/salary/department queries, character frequency, duplicates, and bonus real-world coding problems — all with clean runnable solutions and expected outputs.</p>
+      <div class="meta-badges">
+        <span class="badge">20 Core Questions</span>
+        <span class="badge">Bonus Problems</span>
+        <span class="badge">Java 8–21</span>
+        <span class="badge">Copy-Ready Code</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. Sample Data Models</a></li>
+          <li><a href="#s2">2. How Stream API Works Internally</a></li>
+          <li><a href="#s3">3. map() vs flatMap() &amp; Flattening</a></li>
+          <li><a href="#s4">4. Sorting &amp; Top-N Salaries</a></li>
+          <li><a href="#s5">5. Highest &amp; Second-Highest Salary</a></li>
+          <li><a href="#s6">6. Department Grouping &amp; Counting</a></li>
+          <li><a href="#s7">7. Employees Joining After a Year</a></li>
+          <li><a href="#s8">8. List to Map, Remove &amp; Find Duplicates</a></li>
+          <li><a href="#s9">9. Highest &amp; Second-Highest Number</a></li>
+          <li><a href="#s10">10. Non-Repeating Chars &amp; Frequency</a></li>
+          <li><a href="#s11">11. Bonus: Strings &amp; Arrays</a></li>
+          <li><a href="#s12">12. Bonus: Maps &amp; Nested Orders</a></li>
+          <li><a href="#s13">13. Advanced Collectors &amp; Tricks</a></li>
+          <li><a href="#s14">14. Common Mistakes &amp; Fixes</a></li>
+          <li><a href="#s15">15. Self-Test Practice Checklist</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> Sample Data Models</h2>
+        <p>All employee and order solutions below reuse these shared models. (Works on Java 8+ with a normal class or Java 16+ with <code>record</code>; if you are strictly on Java 8, replace <code>.toList()</code> with <code>.collect(Collectors.toList())</code>.)</p>
+        <div class="code-block">
+          <div class="code-header"><span>Models.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.*;
+import java.util.function.*;
+import java.util.stream.*;
+
+record Employee(int id, String name, String dept, double salary, int joiningYear) {}
+record Item(String sku, double price, int qty) {}
+record Order(String id, String customer, String status, List&lt;Item&gt; items) {}
+
+List&lt;Employee&gt; employees = List.of(
+    new Employee(1, "Aarav",  "Eng",   120_000, 2021),
+    new Employee(2, "Diya",   "Eng",   145_000, 2019),
+    new Employee(3, "Rohan",  "Sales",  85_000, 2022),
+    new Employee(4, "Meera",  "Sales",  95_000, 2018),
+    new Employee(5, "Kabir",  "HR",     72_000, 2023),
+    new Employee(6, "Ananya", "Eng",   145_000, 2020)
+);
+
+List&lt;Order&gt; orders = List.of(
+    new Order("O1", "Aarav", "PAID", List.of(
+        new Item("BOOK", 500, 2), new Item("PEN", 50, 4))),
+    new Order("O2", "Diya",  "PAID", List.of(
+        new Item("LAMP", 1200, 1), new Item("BOOK", 500, 1))),
+    new Order("O3", "Rohan", "CANCELLED", List.of(
+        new Item("DESK", 9000, 1)))
+);</code></pre>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> How Does Java 8 Stream API Work Internally?</h2>
+        <p>A Java Stream is <strong>not a data structure</strong> — it does not store elements. It is a lazy, single-use pipeline of operations backed by a <code>Spliterator</code> and a linked list of <code>PipelineStage</code> objects.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Internal Pipeline Execution</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">Source (List / Array / I/O)
+   │  creates Spliterator + ReferencePipeline.Head
+   ▼
+Intermediate Ops (filter, map, flatMap, sorted)   &lt;-- LAZY! Just build linked stages
+   │  no elements processed yet!
+   ▼
+Terminal Op (toList, collect, findFirst, count)   &lt;-- TRIGGERS single-pass pull/push
+   │
+   ▼
+Sink Chain (each element flows vertically: filter -&gt; map -&gt; collect)
+Short-circuit ops (findFirst, anyMatch, limit) stop as soon as answer is ready!</pre>
+        </div>
+        <ul>
+          <li><strong>Vertical execution (loop fusion):</strong> Instead of creating a temporary list after <code>filter()</code> and another after <code>map()</code>, each element passes straight through every stateless stage in <strong>one single pass</strong>.</li>
+          <li><strong>Stateless vs Stateful stages:</strong> <code>filter</code> and <code>map</code> process one element at a time (stateless). <code>sorted</code>, <code>distinct</code>, and <code>limit</code> (stateful) must buffer elements before passing them downstream.</li>
+          <li><strong>Short-circuiting:</strong> Calling <code>findFirst()</code> stops immediately once the first matching element flows out — even on an infinite stream!</li>
+          <li><strong>Parallel streams:</strong> Split work recursively via <code>Spliterator.trySplit()</code> onto the common <code>ForkJoinPool</code>.</li>
+        </ul>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> <code>map()</code> vs <code>flatMap()</code> &amp; Flattening a Nested List</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Aspect</th><th><code>map()</code></th><th><code>flatMap()</code></th></tr></thead>
+            <tbody>
+              <tr><td><strong>Mapping</strong></td><td>One-to-One (<code>T &rarr; R</code>)</td><td>One-to-Many (<code>T &rarr; Stream&lt;R&gt;</code>) + flatten</td></tr>
+              <tr><td><strong>Output shape</strong></td><td><code>Stream&lt;List&lt;String&gt;&gt;</code> (stays nested)</td><td><code>Stream&lt;String&gt;</code> (flattened single stream)</td></tr>
+              <tr><td><strong>Real-world use</strong></td><td>Extract <code>order.getId()</code> from orders</td><td>Extract <strong>all line items</strong> across all orders</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Real-World Example: <code>map()</code> vs <code>flatMap()</code> on Orders</h3>
+        <div class="code-block">
+          <div class="code-header"><span>MapVsFlatMap.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// map(): 1-to-1 -> gives a List of Lists of Items (still nested!)
+List&lt;List&lt;Item&gt;&gt; nestedItems = orders.stream()
+    .map(Order::items)
+    .toList();
+
+// flatMap(): 1-to-many + flatten -> gives one flat List of all Items!
+List&lt;Item&gt; allItems = orders.stream()
+    .flatMap(o -&gt; o.items().stream())
+    .toList();
+
+// Extract unique SKUs across all orders
+List&lt;String&gt; uniqueSkus = orders.stream()
+    .flatMap(o -&gt; o.items().stream())
+    .map(Item::sku)
+    .distinct()
+    .toList();
+// [BOOK, PEN, LAMP, DESK]</code></pre>
+        </div>
+
+        <h3>Flatten a Nested <code>List&lt;List&lt;Integer&gt;&gt;</code> Using <code>flatMap()</code></h3>
+        <div class="code-block">
+          <div class="code-header"><span>FlattenNestedList.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">List&lt;List&lt;Integer&gt;&gt; nested = List.of(
+    List.of(1, 2, 3),
+    List.of(3, 4),
+    List.of(5, 6)
+);
+
+List&lt;Integer&gt; flattened = nested.stream()
+    .flatMap(Collection::stream)
+    .toList();
+// [1, 2, 3, 3, 4, 5, 6]
+
+// Flattened and deduplicated
+List&lt;Integer&gt; flattenedUnique = nested.stream()
+    .flatMap(Collection::stream)
+    .distinct()
+    .toList();
+// [1, 2, 3, 4, 5, 6]</code></pre>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Sorting Employees &amp; Top-N Highest Salaries</h2>
+
+        <h3>4.1 Sort Employee List Using Comparator &amp; Streams (Multiple Fields)</h3>
+        <div class="code-block">
+          <div class="code-header"><span>SortEmployees.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Sort by name ascending
+List&lt;Employee&gt; byName = employees.stream()
+    .sorted(Comparator.comparing(Employee::name))
+    .toList();
+
+// Multi-field sort: Dept asc, then Salary desc, then Name asc
+List&lt;Employee&gt; multiSort = employees.stream()
+    .sorted(Comparator.comparing(Employee::dept)
+        .thenComparing(Comparator.comparingDouble(Employee::salary).reversed())
+        .thenComparing(Employee::name))
+    .toList();</code></pre>
+        </div>
+
+        <h3>4.2 Sort Employees by Salary</h3>
+        <div class="code-block">
+          <div class="code-header"><span>SortBySalary.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Ascending
+List&lt;Employee&gt; salAsc = employees.stream()
+    .sorted(Comparator.comparingDouble(Employee::salary))
+    .toList();
+
+// Descending
+List&lt;Employee&gt; salDesc = employees.stream()
+    .sorted(Comparator.comparingDouble(Employee::salary).reversed())
+    .toList();
+// Diya (145k), Ananya (145k), Aarav (120k), Meera (95k), Rohan (85k), Kabir (72k)</code></pre>
+        </div>
+
+        <h3>4.3 Find Top N Highest Salaries Using Streams</h3>
+        <div class="code-block">
+          <div class="code-header"><span>TopNSalaries.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">int n = 3;
+
+// Top N distinct salary amounts
+List&lt;Double&gt; topNSalaries = employees.stream()
+    .map(Employee::salary)
+    .distinct()
+    .sorted(Comparator.reverseOrder())
+    .limit(n)
+    .toList();
+// [145000.0, 120000.0, 95000.0]
+
+// Top N employee records by salary
+List&lt;Employee&gt; topNEmployees = employees.stream()
+    .sorted(Comparator.comparingDouble(Employee::salary).reversed())
+    .limit(n)
+    .toList();
+// [Diya (145k), Ananya (145k), Aarav (120k)]</code></pre>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Highest &amp; Second-Highest Salary (Employee)</h2>
+
+        <h3>5.1 Find Employee With Highest Salary</h3>
+        <div class="code-block">
+          <div class="code-header"><span>HighestSalaryEmployee.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">Optional&lt;Employee&gt; highest = employees.stream()
+    .max(Comparator.comparingDouble(Employee::salary));
+// Optional[Employee[id=2, name=Diya, dept=Eng, salary=145000.0, joiningYear=2019]]
+
+// If ties exist and you want ALL employees earning the max salary:
+double maxSal = employees.stream().mapToDouble(Employee::salary).max().orElse(0);
+List&lt;Employee&gt; allHighest = employees.stream()
+    .filter(e -&gt; Double.compare(e.salary(), maxSal) == 0)
+    .toList();
+// [Diya, Ananya]</code></pre>
+        </div>
+
+        <h3>5.2 Find Employee With Second-Highest Salary (Handles Ties!)</h3>
+        <div class="code-block">
+          <div class="code-header"><span>SecondHighestSalaryEmployee.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Naive .sorted(...).skip(1).findFirst() returns Ananya (145k!) because of the tie!
+// Correct way: get distinct salaries FIRST, then match employees.
+Optional&lt;Double&gt; secondSal = employees.stream()
+    .map(Employee::salary)
+    .distinct()
+    .sorted(Comparator.reverseOrder())
+    .skip(1)
+    .findFirst(); // Optional[120000.0]
+
+Optional&lt;Employee&gt; secondHighestEmp = secondSal.flatMap(target -&gt;
+    employees.stream()
+        .filter(e -&gt; Double.compare(e.salary(), target) == 0)
+        .findFirst()
+);
+// Optional[Employee[id=1, name=Aarav, dept=Eng, salary=120000.0, joiningYear=2021]]</code></pre>
+        </div>
+        <div class="callout warn"><strong>Classic tie trap:</strong> If Diya and Ananya both earn <code>145,000</code>, doing <code>employees.stream().sorted(...).skip(1).findFirst()</code> returns <code>145,000</code> instead of <code>120,000</code>! Always apply <code>distinct()</code> on the salary value first.</div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Department Grouping, Counting &amp; Highest-Paid per Dept</h2>
+
+        <h3>6.1 Group Employees by Department</h3>
+        <div class="code-block">
+          <div class="code-header"><span>GroupByDept.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">Map&lt;String, List&lt;Employee&gt;&gt; byDept = employees.stream()
+    .collect(Collectors.groupingBy(Employee::dept));
+// {Sales=[Rohan, Meera], Eng=[Aarav, Diya, Ananya], HR=[Kabir]}
+
+// Group only employee names per department
+Map&lt;String, List&lt;String&gt;&gt; namesByDept = employees.stream()
+    .collect(Collectors.groupingBy(
+        Employee::dept,
+        Collectors.mapping(Employee::name, Collectors.toList())
+    ));
+// {Sales=[Rohan, Meera], Eng=[Aarav, Diya, Ananya], HR=[Kabir]}</code></pre>
+        </div>
+
+        <h3>6.2 Count Employees by Department</h3>
+        <div class="code-block">
+          <div class="code-header"><span>CountByDept.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">Map&lt;String, Long&gt; countByDept = employees.stream()
+    .collect(Collectors.groupingBy(Employee::dept, Collectors.counting()));
+// {Sales=2, Eng=3, HR=1}
+
+// Bonus: Average salary per department
+Map&lt;String, Double&gt; avgByDept = employees.stream()
+    .collect(Collectors.groupingBy(
+        Employee::dept,
+        Collectors.averagingDouble(Employee::salary)
+    ));
+// {Sales=90000.0, Eng=136666.67, HR=72000.0}</code></pre>
+        </div>
+
+        <h3>6.3 Highest-Paid Employee From Each Department</h3>
+        <div class="code-block">
+          <div class="code-header"><span>HighestPaidPerDept.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Returns Map&lt;String, Optional&lt;Employee&gt;&gt;
+Map&lt;String, Optional&lt;Employee&gt;&gt; maxOptByDept = employees.stream()
+    .collect(Collectors.groupingBy(
+        Employee::dept,
+        Collectors.maxBy(Comparator.comparingDouble(Employee::salary))
+    ));
+
+// Clean version: unwrap Optional using collectingAndThen -> Map&lt;String, Employee&gt;
+Map&lt;String, Employee&gt; maxByDept = employees.stream()
+    .collect(Collectors.groupingBy(
+        Employee::dept,
+        Collectors.collectingAndThen(
+            Collectors.maxBy(Comparator.comparingDouble(Employee::salary)),
+            Optional::orElseThrow
+        )
+    ));
+// {Sales=Meera (95k), Eng=Diya (145k), HR=Kabir (72k)}</code></pre>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Find Employees Joining After a Given Year</h2>
+        <div class="code-block">
+          <div class="code-header"><span>JoinedAfterYear.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">int year = 2020;
+
+List&lt;Employee&gt; joinedAfter = employees.stream()
+    .filter(e -&gt; e.joiningYear() &gt; year)
+    .toList();
+// [Aarav (2021), Rohan (2022), Kabir (2023)]
+
+// Only their names sorted by joining year
+List&lt;String&gt; namesAfter = employees.stream()
+    .filter(e -&gt; e.joiningYear() &gt; year)
+    .sorted(Comparator.comparingInt(Employee::joiningYear))
+    .map(Employee::name)
+    .toList();
+// [Aarav, Rohan, Kabir]
+
+// Using LocalDate (if joiningDate is a LocalDate field):
+// .filter(e -&gt; e.joiningDate().getYear() &gt; 2020)
+// .filter(e -&gt; e.joiningDate().isAfter(LocalDate.of(2020, 12, 31)))</code></pre>
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> List to Map, Remove Duplicates &amp; Find Duplicates</h2>
+
+        <h3>8.1 Convert List to Map Using Streams</h3>
+        <div class="code-block">
+          <div class="code-header"><span>ListToMap.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Unique key (id -> Employee)
+Map&lt;Integer, Employee&gt; idToEmp = employees.stream()
+    .collect(Collectors.toMap(Employee::id, Function.identity()));
+
+// Duplicate key possible (dept -> highest-paid name): MUST pass merge function!
+Map&lt;String, String&gt; deptToFirst = employees.stream()
+    .collect(Collectors.toMap(
+        Employee::dept,
+        Employee::name,
+        (existing, replacement) -&gt; existing, // keeps first on collision
+        LinkedHashMap::new                   // optional: preserve order
+    ));
+// {Eng=Aarav, Sales=Rohan, HR=Kabir}</code></pre>
+        </div>
+
+        <h3>8.2 Remove Duplicates Using Streams</h3>
+        <div class="code-block">
+          <div class="code-header"><span>RemoveDuplicates.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">List&lt;Integer&gt; nums = List.of(1, 2, 3, 2, 4, 1, 5);
+
+// Preserves first-seen order
+List&lt;Integer&gt; unique = nums.stream()
+    .distinct()
+    .toList();
+// [1, 2, 3, 4, 5]
+
+// Using Set (order not guaranteed for HashSet; use LinkedHashSet to preserve order)
+Set&lt;Integer&gt; uniqueSet = nums.stream()
+    .collect(Collectors.toCollection(LinkedHashSet::new));</code></pre>
+        </div>
+
+        <h3>8.3 Find Duplicate Elements Using Streams</h3>
+        <div class="code-block">
+          <div class="code-header"><span>FindDuplicates.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">List&lt;Integer&gt; nums = List.of(1, 2, 3, 2, 4, 5, 3, 3);
+
+// Method 1: groupingBy + counting (thread-safe, works with parallelStream)
+List&lt;Integer&gt; duplicates1 = nums.stream()
+    .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+    .entrySet().stream()
+    .filter(e -&gt; e.getValue() &gt; 1)
+    .map(Map.Entry::getKey)
+    .toList();
+// [2, 3]
+
+// Method 2: Set.add() returns false if already present (sequential streams only!)
+Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
+Set&lt;Integer&gt; duplicates2 = nums.stream()
+    .filter(n -&gt; !seen.add(n))
+    .collect(Collectors.toSet());
+// [2, 3]</code></pre>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Highest &amp; Second-Highest Number in a List</h2>
+        <div class="code-block">
+          <div class="code-header"><span>HighestNumbers.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">List&lt;Integer&gt; nums = List.of(10, 45, 20, 45, 30, 5);
+
+// 1. Highest number
+Optional&lt;Integer&gt; highest = nums.stream()
+    .max(Integer::compareTo);
+// Optional[45]
+
+// Primitive version (avoids boxing overhead)
+int maxInt = nums.stream().mapToInt(Integer::intValue).max().orElseThrow();
+// 45
+
+// 2. Second-highest DISTINCT number
+Optional&lt;Integer&gt; secondHighest = nums.stream()
+    .distinct()
+    .sorted(Comparator.reverseOrder())
+    .skip(1)
+    .findFirst();
+// Optional[30]
+
+// Bonus: Sum, avg, min, max, count in ONE pass
+IntSummaryStatistics stats = nums.stream()
+    .mapToInt(Integer::intValue)
+    .summaryStatistics();
+// count=6, sum=155, min=5, max=45, avg=25.833</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Non-Repeating Characters &amp; Character Frequency</h2>
+
+        <h3>10.1 First Non-Repeating Character</h3>
+        <div class="code-block">
+          <div class="code-header"><span>FirstNonRepeatingChar.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">String s = "swiss";
+
+Optional&lt;Character&gt; firstNonRepeating = s.chars()
+    .mapToObj(c -&gt; (char) c)
+    .collect(Collectors.groupingBy(
+        Function.identity(),
+        LinkedHashMap::new,      // CRITICAL: preserves character order!
+        Collectors.counting()
+    ))
+    .entrySet().stream()
+    .filter(e -&gt; e.getValue() == 1L)
+    .map(Map.Entry::getKey)
+    .findFirst();
+// Optional[w]</code></pre>
+        </div>
+
+        <h3>10.2 Second Non-Repeating Character</h3>
+        <div class="code-block">
+          <div class="code-header"><span>SecondNonRepeatingChar.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">String s = "aabbcddeffg";
+
+Optional&lt;Character&gt; secondNonRepeating = s.chars()
+    .mapToObj(c -&gt; (char) c)
+    .collect(Collectors.groupingBy(
+        Function.identity(),
+        LinkedHashMap::new,
+        Collectors.counting()
+    ))
+    .entrySet().stream()
+    .filter(e -&gt; e.getValue() == 1L)
+    .map(Map.Entry::getKey)
+    .skip(1)                     // skip first unique ('c')
+    .findFirst();
+// Optional[e]</code></pre>
+        </div>
+
+        <h3>10.3 Count Character Frequency (Order Preserved &amp; Sorted)</h3>
+        <div class="code-block">
+          <div class="code-header"><span>CharFrequency.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">String input = "banana";
+
+// Frequency map
+Map&lt;Character, Long&gt; freq = input.chars()
+    .mapToObj(c -&gt; (char) c)
+    .collect(Collectors.groupingBy(
+        Function.identity(),
+        LinkedHashMap::new,
+        Collectors.counting()
+    ));
+// {b=1, a=3, n=2}
+
+// Sorted by frequency descending
+Map&lt;Character, Long&gt; freqSorted = freq.entrySet().stream()
+    .sorted(Map.Entry.&lt;Character, Long&gt;comparingByValue().reversed())
+    .collect(Collectors.toMap(
+        Map.Entry::getKey,
+        Map.Entry::getValue,
+        (a, b) -&gt; a,
+        LinkedHashMap::new
+    ));
+// {a=3, n=2, b=1}</code></pre>
+        </div>
+        <div class="callout"><strong>Why <code>LinkedHashMap::new</code>?</strong> Default <code>Collectors.groupingBy()</code> uses a <code>HashMap</code>, which scrambles insertion order and breaks first/second non-repeating character queries.</div>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Bonus: More String &amp; Array Problems</h2>
+        <div class="code-block">
+          <div class="code-header"><span>BonusStringsAndArrays.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// 1. Partition even vs odd numbers
+Map&lt;Boolean, List&lt;Integer&gt;&gt; evenOdd = List.of(1, 2, 3, 4, 5, 6).stream()
+    .collect(Collectors.partitioningBy(n -&gt; n % 2 == 0));
+// {false=[1, 3, 5], true=[2, 4, 6]}
+
+// 2. Group anagrams together
+Collection&lt;List&lt;String&gt;&gt; anagrams = List.of("eat", "tea", "tan", "ate", "nat", "bat")
+    .stream()
+    .collect(Collectors.groupingBy(w -&gt; {
+        char[] ch = w.toCharArray();
+        Arrays.sort(ch);
+        return new String(ch);
+    }))
+    .values();
+// [[eat, tea, ate], [bat], [tan, nat]]
+
+// 3. Reverse each word in a sentence
+String revEach = Arrays.stream("java streams rock".split("\\s+"))
+    .map(w -&gt; new StringBuilder(w).reverse().toString())
+    .collect(Collectors.joining(" "));
+// "avaj smaerts kcor"
+
+// 4. First repeating character
+Set&lt;Character&gt; seen = new HashSet&lt;&gt;();
+Optional&lt;Character&gt; firstRepeat = "abcaed".chars()
+    .mapToObj(c -&gt; (char) c)
+    .filter(ch -&gt; !seen.add(ch))
+    .findFirst();
+// Optional[a]
+
+// 5. Prime numbers from 1..20
+IntPredicate isPrime = n -&gt; n &gt; 1 &amp;&amp;
+    IntStream.rangeClosed(2, (int) Math.sqrt(n)).noneMatch(d -&gt; n % d == 0);
+List&lt;Integer&gt; primes = IntStream.rangeClosed(1, 20).filter(isPrime).boxed().toList();
+// [2, 3, 5, 7, 11, 13, 17, 19]
+
+// 6. Longest word in a list
+Optional&lt;String&gt; longest = List.of("go", "java", "microservices", "sql").stream()
+    .max(Comparator.comparingInt(String::length));
+// Optional[microservices]</code></pre>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Bonus: Maps &amp; Nested E-Commerce Orders</h2>
+        <div class="code-block">
+          <div class="code-header"><span>MapsAndOrders.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// 1. Merge two maps summing values for duplicate keys
+Map&lt;String, Integer&gt; m1 = Map.of("apple", 2, "banana", 3);
+Map&lt;String, Integer&gt; m2 = Map.of("banana", 4, "cherry", 5);
+Map&lt;String, Integer&gt; merged = Stream.of(m1, m2)
+    .flatMap(m -&gt; m.entrySet().stream())
+    .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, Integer::sum));
+// {apple=2, banana=7, cherry=5}
+
+// 2. Total revenue from PAID orders
+double revenue = orders.stream()
+    .filter(o -&gt; "PAID".equals(o.status()))
+    .flatMap(o -&gt; o.items().stream())
+    .mapToDouble(i -&gt; i.price() * i.qty())
+    .sum();
+// 2900.0
+
+// 3. Most ordered SKU by quantity
+Optional&lt;Map.Entry&lt;String, Integer&gt;&gt; topSku = orders.stream()
+    .filter(o -&gt; "PAID".equals(o.status()))
+    .flatMap(o -&gt; o.items().stream())
+    .collect(Collectors.groupingBy(Item::sku, Collectors.summingInt(Item::qty)))
+    .entrySet().stream()
+    .max(Map.Entry.comparingByValue());
+// Optional[PEN=4]
+
+// 4. Total spend per customer
+Map&lt;String, Double&gt; spendByCustomer = orders.stream()
+    .filter(o -&gt; "PAID".equals(o.status()))
+    .collect(Collectors.groupingBy(
+        Order::customer,
+        Collectors.summingDouble(o -&gt; o.items().stream()
+            .mapToDouble(i -&gt; i.price() * i.qty()).sum())
+    ));
+// {Aarav=1200.0, Diya=1700.0}</code></pre>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Advanced Collectors &amp; Tricks</h2>
+        <div class="code-block">
+          <div class="code-header"><span>AdvancedCollectors.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// 1. Collectors.teeing (Java 12+): compute min &amp; max in ONE single pass
+record MinMax(Optional&lt;Integer&gt; min, Optional&lt;Integer&gt; max) {}
+MinMax mm = List.of(12, 4, 29, 7, 19).stream()
+    .collect(Collectors.teeing(
+        Collectors.minBy(Integer::compareTo),
+        Collectors.maxBy(Integer::compareTo),
+        MinMax::new
+    ));
+// MinMax[min=Optional[4], max=Optional[29]]
+
+// 2. Comma-joined employee names per department
+Map&lt;String, String&gt; joined = employees.stream()
+    .collect(Collectors.groupingBy(
+        Employee::dept,
+        Collectors.mapping(Employee::name, Collectors.joining(", "))
+    ));
+// {Sales=Rohan, Meera, Eng=Aarav, Diya, Ananya, HR=Kabir}
+
+// 3. Optional::stream (Java 9+) to cleanly drop empty Optionals
+List&lt;String&gt; present = List.of(Optional.of("A"), Optional.&lt;String&gt;empty(), Optional.of("B"))
+    .stream()
+    .flatMap(Optional::stream)
+    .toList();
+// [A, B]</code></pre>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Common Stream Mistakes &amp; Fixes</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mistake</th><th>What Happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Reusing a consumed stream</td><td><code>IllegalStateException</code></td><td>Create a fresh stream (or use <code>Supplier&lt;Stream&lt;T&gt;&gt;</code>)</td></tr>
+              <tr><td><code>Stream.of(intArray)</code></td><td>Produces <code>Stream&lt;int[]&gt;</code> of size 1</td><td>Use <code>Arrays.stream(intArray)</code></td></tr>
+              <tr><td><code>toMap</code> on duplicate keys</td><td><code>IllegalStateException: Duplicate key</code></td><td>Pass merge lambda <code>(a, b) -&gt; a</code> or use <code>groupingBy</code></td></tr>
+              <tr><td><code>skip(1)</code> without <code>distinct()</code></td><td>Wrong 2nd-highest answer on ties</td><td>Deduplicate values with <code>distinct()</code> first</td></tr>
+              <tr><td>Default <code>HashMap</code> for char order</td><td>Wrong first/second non-repeating char</td><td>Pass <code>LinkedHashMap::new</code> to <code>groupingBy</code></td></tr>
+              <tr><td>Mutating external list in <code>forEach</code></td><td>Race conditions in parallel streams</td><td>Use stateless <code>.collect()</code> / <code>.toList()</code></td></tr>
+              <tr><td>Missing terminal operation</td><td>Nothing runs (streams are lazy!)</td><td>End with <code>toList()</code>, <code>collect()</code>, <code>count()</code>, etc.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> Self-Test Practice Checklist</h2>
+        <p>Try writing these 6 solutions from scratch without scrolling back up:</p>
+        <ol class="project-list">
+          <li><strong>1. Top 2 Paid per Dept</strong><span><code>groupingBy</code> + sort + <code>limit(2)</code></span></li>
+          <li><strong>2. 2nd Non-Repeating Word</strong><span><code>LinkedHashMap</code> + <code>skip(1)</code></span></li>
+          <li><strong>3. Longest Palindrome in List</strong><span><code>filter</code> + <code>max(comparingInt)</code></span></li>
+          <li><strong>4. Common Elements of 2 Lists</strong><span><code>HashSet</code> + <code>filter</code></span></li>
+          <li><strong>5. Dept With Highest Avg Salary</strong><span><code>averagingDouble</code> + <code>max</code></span></li>
+          <li><strong>6. Bucket Numbers by 10s</strong><span><code>groupingBy(n -&gt; n / 10 * 10)</code></span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Self-contained Java Stream Coding Guide</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>

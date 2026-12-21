@@ -19,8 +19,11 @@
   --teal: #2dd4bf;
   --teal-soft: #99f6e4;
   --pink: #f472b6;
+  --pink-soft: #fbcfe8;
   --violet: #a855f7;
   --violet-soft: #e9d5ff;
+  --amber: #f59e0b;
+  --amber-soft: #fde68a;
   --lime: #a3e635;
   --orange: #fb923c;
   --inline-code-bg: #fef08a;
@@ -51,8 +54,11 @@
   --teal: #2dd4bf;
   --teal-soft: #0f766e;
   --pink: #f472b6;
+  --pink-soft: #831843;
   --violet: #c084fc;
   --violet-soft: #581c87;
+  --amber: #fbbf24;
+  --amber-soft: #78350f;
   --lime: #a3e635;
   --orange: #fb923c;
   --inline-code-bg: #2e2e36;
@@ -363,6 +369,16 @@ main {
 .course-card[data-accent="violet"] {
   --card-accent: var(--violet);
   --card-soft: var(--violet-soft);
+}
+
+.course-card[data-accent="amber"] {
+  --card-accent: var(--amber);
+  --card-soft: var(--amber-soft);
+}
+
+.course-card[data-accent="pink"] {
+  --card-accent: var(--pink);
+  --card-soft: var(--pink-soft);
 }
 
 .course-card::before {

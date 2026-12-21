@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="pink">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Java Interview Preparation — Internals, Concurrency &amp; Core Q&amp;As</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+      <h1>Java Interview Preparation</h1>
+      <p class="subtitle">Deep dive into Java internals and classic interview questions — Collections, <code>HashMap</code> collisions &amp; treeification, <code>ConcurrentHashMap</code> concurrency, deadlocks, double-checked locking Singleton, Strings, JMM, JVM, and modern Java 21.</p>
+      <div class="meta-badges">
+        <span class="badge">18 Sections</span>
+        <span class="badge">Internals Diagrams</span>
+        <span class="badge">Thread Safety</span>
+        <span class="badge">Runnable Code</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. Collections Internal Working</a></li>
+          <li><a href="#s2">2. HashMap Internal Working</a></li>
+          <li><a href="#s3">3. HashMap Collision Handling</a></li>
+          <li><a href="#s4">4. ConcurrentHashMap vs HashMap</a></li>
+          <li><a href="#s5">5. ConcurrentHashMap Internals</a></li>
+          <li><a href="#s6">6. Multi-Threaded CHM Processing</a></li>
+          <li><a href="#s7">7. equals() &amp; hashCode() Contract</a></li>
+          <li><a href="#s8">8. ArrayList vs LinkedList</a></li>
+          <li><a href="#s9">9. HashSet, LinkedHashMap &amp; TreeMap</a></li>
+          <li><a href="#s10">10. Fail-Fast vs Fail-Safe Iterators</a></li>
+          <li><a href="#s11">11. String, StringBuffer &amp; StringBuilder</a></li>
+          <li><a href="#s12">12. Deadlock Example &amp; Prevention</a></li>
+          <li><a href="#s13">13. Thread-Safe Singleton (DCL)</a></li>
+          <li><a href="#s14">14. volatile, synchronized &amp; Atomic</a></li>
+          <li><a href="#s15">15. == vs equals, Pass-by-Value &amp; Immutability</a></li>
+          <li><a href="#s16">16. Comparable, Comparator &amp; Exceptions</a></li>
+          <li><a href="#s17">17. ExecutorService, CompletableFuture &amp; VTs</a></li>
+          <li><a href="#s18">18. JVM Memory, ClassLoader &amp; GC</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> Collections Internal Working</h2>
+        <p>Every Java collection wraps a specific classic data structure. Knowing the backing structure immediately explains its Big-O performance, memory cost, and ordering behavior.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Collection</th><th>Backing Data Structure</th><th>Ordering</th><th>Nulls Allowed?</th><th>Key Time Complexity</th></tr></thead>
+            <tbody>
+              <tr><td><code>ArrayList</code></td><td>Resizable <code>Object[]</code> (grows ~1.5×)</td><td>Insertion</td><td>Yes</td><td>Get <code>O(1)</code>, Append <code>O(1)</code> amort., Mid insert <code>O(n)</code></td></tr>
+              <tr><td><code>LinkedList</code></td><td>Doubly-linked <code>Node&lt;E&gt;</code></td><td>Insertion</td><td>Yes</td><td>Get <code>O(n)</code>, Head/Tail <code>O(1)</code></td></tr>
+              <tr><td><code>ArrayDeque</code></td><td>Circular resizable array</td><td>FIFO / LIFO</td><td>No</td><td>Push/Pop/Offer/Poll <code>O(1)</code> amort.</td></tr>
+              <tr><td><code>PriorityQueue</code></td><td>Binary min-heap (<code>Object[]</code>)</td><td>Heap order</td><td>No</td><td>Peek <code>O(1)</code>, Offer/Poll <code>O(log n)</code></td></tr>
+              <tr><td><code>HashSet</code></td><td>Backed by <code>HashMap&lt;E, Object&gt;</code></td><td>None</td><td>1 null</td><td>Add/Contains/Remove <code>O(1)</code> avg</td></tr>
+              <tr><td><code>LinkedHashSet</code></td><td>Backed by <code>LinkedHashMap</code></td><td>Insertion</td><td>1 null</td><td>Add/Contains/Remove <code>O(1)</code> avg</td></tr>
+              <tr><td><code>TreeSet</code></td><td>Backed by <code>TreeMap</code> (Red-Black Tree)</td><td>Sorted</td><td>No*</td><td>Add/Contains/Remove <code>O(log n)</code></td></tr>
+              <tr><td><code>HashMap</code></td><td><code>Node&lt;K,V&gt;[]</code> + list / RB-Tree</td><td>None</td><td>1 key, many vals</td><td>Get/Put <code>O(1)</code> avg, <code>O(log n)</code> tree</td></tr>
+              <tr><td><code>LinkedHashMap</code></td><td><code>HashMap</code> + doubly-linked list</td><td>Insert / Access</td><td>1 key, many vals</td><td>Get/Put <code>O(1)</code> avg</td></tr>
+              <tr><td><code>TreeMap</code></td><td>Red-Black Tree (self-balancing BST)</td><td>Sorted by key</td><td>No null key*</td><td>Get/Put/Remove <code>O(log n)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>*Note on <code>TreeMap</code>/<code>TreeSet</code>:</strong> With natural ordering, <code>null</code> keys throw <code>NullPointerException</code> because <code>compareTo()</code> is called on the key. A custom null-safe <code>Comparator</code> can permit it.</div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> <code>HashMap</code> Internal Working</h2>
+        <p><code>HashMap</code> stores key-value pairs inside a power-of-two array of buckets (<code>transient Node&lt;K,V&gt;[] table</code>). Default initial capacity is <strong>16</strong> and default load factor is <strong>0.75</strong> (resizes at <code>16 × 0.75 = 12</code> entries).</p>
+        <div class="code-block">
+          <div class="code-header"><span>HashMap put(key, value) &amp; get(key) Flow</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">1. hash = key == null ? 0 : (h = key.hashCode()) ^ (h &gt;&gt;&gt; 16)   // mix upper bits down!
+2. index = (table.length - 1) &amp; hash                            // fast bitwise mod (2^k)
+
+table[] (size 16 -&gt; doubles to 32 -&gt; 64 ...)
+  [0]  ──► null (always stores null key if present!)
+  [3]  ──► [K1:V1] ──► [K9:V9] ──► null   (collision chain!)
+  [7]  ──► [TreeNode Red-Black Tree]      (when bucket &gt;= 8 AND table &gt;= 64)
+  ...
+
+On put():
+  • Empty bucket? Insert new Node.
+  • Bucket occupied? Walk list/tree:
+      - If existing node has same hash AND (k == k2 || k.equals(k2)) -&gt; overwrite value!
+      - Else append node (or insert into TreeBin).
+  • If size &gt; threshold (capacity × 0.75) -&gt; resize() to 2× capacity &amp; redistribute!
+
+On get():
+  • Compute index -&gt; check first node -&gt; else scan chain/tree using hash + equals().</pre>
+        </div>
+        <ul>
+          <li><strong>Why XOR upper bits (<code>h ^ (h &gt;&gt;&gt; 16)</code>)?</strong> Because <code>(n - 1) &amp; hash</code> only looks at the lowest bits when table size is small — mixing high bits into low bits drastically reduces collisions.</li>
+          <li><strong>Why power-of-2 capacity?</strong> Replaces expensive modulo <code>%</code> with bitwise <code>&amp;</code>, and on resize each node either stays at <code>index</code> or jumps to <code>index + oldCap</code> (one single bit check!).</li>
+        </ul>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> How Does <code>HashMap</code> Handle Collisions Internally?</h2>
+        <p>A <strong>hash collision</strong> occurs when two distinct keys map to the same bucket index (either identical <code>hashCode()</code> or same lower bits after masking).</p>
+        <ul>
+          <li><strong>Separate Chaining (Default):</strong> Colliding entries live in a singly-linked list inside that bucket. Lookup verifies exact equality using <code>equals()</code>.</li>
+          <li><strong>Java 8+ Treeification (Worst-Case Protection):</strong> Prior to Java 8, malicious/poor hash codes caused <code>O(n)</code> chains (HashDoS). Since Java 8:
+            <ul>
+              <li><code>TREEIFY_THRESHOLD = 8</code>: when a single bucket reaches 8 nodes, it converts into a <strong>Red-Black Tree</strong> (<code>O(log n)</code> worst-case lookup).</li>
+              <li><code>MIN_TREEIFY_CAPACITY = 64</code>: if table length is still &lt; 64, <code>HashMap</code> <strong>resizes</strong> instead of treeifying (cheaper &amp; usually clears the collision).</li>
+              <li><code>UNTREEIFY_THRESHOLD = 6</code>: after removals/resizing shrink a tree bucket to 6 nodes, it converts back to a linked list (gap of 2 prevents thrashing).</li>
+            </ul>
+          </li>
+          <li><strong>Java 8 Insertion Fix:</strong> Java 7 inserted colliding nodes at the <em>head</em> of the list, which could create an infinite loop during concurrent resize. Java 8 appends at the <em>tail</em> (though <code>HashMap</code> is still NOT thread-safe!).</li>
+        </ul>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> <code>ConcurrentHashMap</code> vs <code>HashMap</code> (Scenario-Based)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dimension</th><th><code>HashMap</code></th><th><code>Collections.synchronizedMap</code></th><th><code>ConcurrentHashMap</code></th></tr></thead>
+            <tbody>
+              <tr><td><strong>Thread-safe?</strong></td><td>No (data loss / corruption)</td><td>Yes (single global mutex)</td><td>Yes (fine-grained CAS + bin lock)</td></tr>
+              <tr><td><strong>Null keys/values?</strong></td><td>1 null key, many null values</td><td>Depends on wrapped map</td><td><strong>No!</strong> (Throws NPE — avoids ambiguity)</td></tr>
+              <tr><td><strong>Read performance</strong></td><td>Fastest (single thread)</td><td>Blocks behind mutex</td><td><strong>Lock-free reads!</strong> (<code>volatile</code> nodes)</td></tr>
+              <tr><td><strong>Iterator behavior</strong></td><td>Fail-fast (<code>CME</code>)</td><td>Must manually <code>synchronize</code></td><td>Weakly consistent (never throws <code>CME</code>)</td></tr>
+              <tr><td><strong>Atomic compound ops</strong></td><td>No</td><td>Manual lock block</td><td>Built-in <code>compute</code>, <code>merge</code>, <code>putIfAbsent</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mini-card">
+          <h4>Scenario Guide — Which One Do You Pick?</h4>
+          <ul>
+            <li><strong>Local method variable / single-threaded builder:</strong> Use <code>HashMap</code> (zero synchronization overhead).</li>
+            <li><strong>Read-heavy shared in-memory cache or frequency counter across threads:</strong> Use <code>ConcurrentHashMap</code>.</li>
+            <li><strong>Why no <code>null</code> in <code>ConcurrentHashMap</code>?</strong> Because in a concurrent map, if <code>get(k)</code> returns <code>null</code>, you couldn't tell if the key was absent or mapped to <code>null</code> — calling <code>containsKey(k)</code> first would race with another thread!</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Internal Working of <code>ConcurrentHashMap</code></h2>
+        <p>Knowing the <strong>Java 7 &rarr; Java 8</strong> evolution is a classic interview highlight:</p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Java 7 (Segment Locking)</h4>
+            <ul>
+              <li>Partitioned into 16 <code>Segment</code>s (each extending <code>ReentrantLock</code>).</li>
+              <li>Up to 16 writers concurrently (one per segment).</li>
+              <li>Extra indirection &amp; fixed concurrency level.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Java 8+ (CAS + Per-Bin <code>synchronized</code>)</h4>
+            <ul>
+              <li>Removed <code>Segment</code>s — uses a flat <code>volatile Node&lt;K,V&gt;[] table</code> (just like <code>HashMap</code>).</li>
+              <li><strong>Reads:</strong> Completely lock-free via <code>volatile</code> reads.</li>
+              <li><strong>Empty bucket insert:</strong> Lock-free <strong>CAS</strong> (Compare-And-Swap)!</li>
+              <li><strong>Collision insert:</strong> Locks <em>only that bucket's head node</em> with <code>synchronized</code> (JVM intrinsic lock).</li>
+              <li><strong>Long chains:</strong> Treeified into <code>TreeBin</code> (Red-Black tree) just like <code>HashMap</code>.</li>
+              <li><strong>Concurrent resize:</strong> Uses <code>ForwardingNode</code>s so multiple threads help migrate buckets in parallel!</li>
+              <li><strong><code>size()</code>:</strong> Uses striped <code>CounterCell[]</code> (like <code>LongAdder</code>) to avoid single-counter contention.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Processing a Large <code>ConcurrentHashMap</code> Safely With Multiple Threads</h2>
+        <p>Using <code>ConcurrentHashMap</code> does <strong>not</strong> automatically make compound check-then-act logic thread-safe! Use atomic methods and built-in parallel bulk operations.</p>
+        <div class="code-block">
+          <div class="code-header"><span>ConcurrentMapSafeProcessing.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">ConcurrentHashMap&lt;String, Long&gt; counts = new ConcurrentHashMap&lt;&gt;();
+
+// WRONG: Race condition! Two threads both read 5, both write 6 (lost update!)
+Long old = counts.get("apple");
+counts.put("apple", (old == null ? 0 : old) + 1);
+
+// RIGHT: Atomic single-key update (no lost updates!)
+counts.merge("apple", 1L, Long::sum);
+counts.compute("apple", (k, v) -&gt; (v == null) ? 1L : v + 1L);
+
+// Built-in parallel bulk operations (parallelismThreshold = min size to parallelize)
+long threshold = 10_000L; // use Long.MAX_VALUE for single-threaded
+
+// 1. Parallel transform/side-effect (stateless lambda!)
+counts.forEach(threshold, (k, v) -&gt; {
+    if (v &gt; 100) processHotKey(k, v);
+});
+
+// 2. Parallel reduce (sum all values safely across ForkJoinPool!)
+long total = counts.reduceValuesToLong(threshold, Long::longValue, 0L, Long::sum);
+
+// 3. Parallel search (stops early once a thread returns non-null!)
+String firstHigh = counts.search(threshold, (k, v) -&gt; v &gt; 1000 ? k : null);</code></pre>
+        </div>
+        <ul>
+          <li><strong>Rule 1:</strong> Never call <code>put/compute</code> inside a lambda that locks a <em>different</em> key recursively — can cause deadlock on bucket locks.</li>
+          <li><strong>Rule 2:</strong> Never do slow blocking I/O (DB/HTTP calls) inside <code>compute()</code>/<code>merge()</code> — it holds the bucket monitor lock and stalls other threads hitting that bin!</li>
+          <li><strong>Rule 3:</strong> For custom I/O-bound fan-out over map entries, iterate snapshots into a dedicated bounded <code>ExecutorService</code> rather than starving the common <code>ForkJoinPool</code>.</li>
+        </ul>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> <code>equals()</code> &amp; <code>hashCode()</code> Contract</h2>
+        <ul>
+          <li>If <code>a.equals(b)</code> is <code>true</code>, then <code>a.hashCode() == b.hashCode()</code> <strong>MUST</strong> be <code>true</code>.</li>
+          <li>The reverse is NOT required (two unequal objects may share a hash code — that's just a collision).</li>
+          <li><strong>Mutable key trap:</strong> If you insert a key into a <code>HashMap</code> and then mutate a field used in <code>hashCode()</code>, future <code>get(key)</code> searches the <em>wrong bucket</em> and returns <code>null</code> — effectively leaking the entry forever!</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>ProperImmutableKey.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Java 16+ record auto-generates immutable fields + correct equals() &amp; hashCode()!
+record UserKey(String tenantId, long userId) {}
+
+// Pre-Java 16 equivalent: final fields, override both using Objects.hash / Objects.equals
+final class OrderKey {
+    private final String id;
+    OrderKey(String id) { this.id = id; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof OrderKey other)) return false;
+        return Objects.equals(id, other.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> <code>ArrayList</code> vs <code>LinkedList</code></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Aspect</th><th><code>ArrayList</code></th><th><code>LinkedList</code></th></tr></thead>
+            <tbody>
+              <tr><td><strong>Internal Structure</strong></td><td>Contiguous dynamic array</td><td>Doubly-linked nodes (<code>prev</code>, <code>item</code>, <code>next</code>)</td></tr>
+              <tr><td><strong>Random access <code>get(i)</code></strong></td><td><strong><code>O(1)</code></strong></td><td><code>O(n)</code> traversal</td></tr>
+              <tr><td><strong>Add/remove at end</strong></td><td><code>O(1)</code> amortized</td><td><code>O(1)</code></td></tr>
+              <tr><td><strong>Add/remove at head</strong></td><td><code>O(n)</code> (shifts array)</td><td><code>O(1)</code></td></tr>
+              <tr><td><strong>Memory overhead</strong></td><td>Low (just array refs)</td><td>High (~24–32 extra bytes per node!)</td></tr>
+              <tr><td><strong>CPU cache locality</strong></td><td><strong>Excellent</strong> (contiguous memory)</td><td>Poor (pointer chasing across heap)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>Real-world verdict:</strong> Use <code>ArrayList</code> almost everywhere (even mid-list edits are often faster than <code>LinkedList</code> in practice due to CPU cache locality!). Need a fast queue/deque? Use <code>ArrayDeque</code>, not <code>LinkedList</code>.</div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> <code>HashSet</code>, <code>LinkedHashMap</code> (LRU Cache) &amp; <code>TreeMap</code></h2>
+        <ul>
+          <li><strong><code>HashSet</code>:</strong> Literally wraps a <code>HashMap&lt;E, Object&gt;</code> storing every element as a key mapped to one shared dummy constant <code>PRESENT = new Object()</code>. That's why it gets uniqueness and <code>O(1)</code> lookup for free!</li>
+          <li><strong><code>TreeMap</code>:</strong> Uses a self-balancing Red-Black Tree — guarantees <code>O(log n)</code> operations and sorted navigation (<code>floorKey</code>, <code>ceilingKey</code>, <code>subMap</code>).</li>
+          <li><strong><code>LinkedHashMap</code>:</strong> Extends <code>HashMap</code> by threading a doubly-linked list through entries. Set <code>accessOrder = true</code> and override <code>removeEldestEntry</code> to build an <strong>LRU Cache in 8 lines</strong>!</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>LruCache.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">class LruCache&lt;K, V&gt; extends LinkedHashMap&lt;K, V&gt; {
+    private final int capacity;
+
+    LruCache(int capacity) {
+        super(capacity, 0.75f, true); // true = accessOrder (LRU!)
+        this.capacity = capacity;
+    }
+
+    @Override
+    protected boolean removeEldestEntry(Map.Entry&lt;K, V&gt; eldest) {
+        return size() &gt; capacity;
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Fail-Fast vs Fail-Safe Iterators</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Property</th><th>Fail-Fast (<code>ArrayList</code>, <code>HashMap</code>)</th><th>Fail-Safe / Weakly Consistent</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Examples</strong></td><td><code>ArrayList</code>, <code>HashMap</code>, <code>HashSet</code></td><td><code>CopyOnWriteArrayList</code>, <code>ConcurrentHashMap</code></td></tr>
+              <tr><td><strong>Mechanism</strong></td><td>Checks <code>modCount != expectedModCount</code></td><td>Snapshot copy (COW) or volatile bucket traversal (CHM)</td></tr>
+              <tr><td><strong>On concurrent edit</strong></td><td>Throws <code>ConcurrentModificationException</code></td><td>Never throws <code>CME</code></td></tr>
+              <tr><td><strong>Safe removal</strong></td><td><code>iterator.remove()</code> or <code>list.removeIf(...)</code></td><td><code>CopyOnWriteArrayList</code> iterators are read-only snapshots</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> <code>String</code> vs <code>StringBuffer</code> vs <code>StringBuilder</code></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Feature</th><th><code>String</code></th><th><code>StringBuffer</code></th><th><code>StringBuilder</code></th></tr></thead>
+            <tbody>
+              <tr><td><strong>Mutability</strong></td><td>Immutable</td><td>Mutable</td><td>Mutable</td></tr>
+              <tr><td><strong>Thread-safe?</strong></td><td>Yes (immutable!)</td><td>Yes (<code>synchronized</code> methods)</td><td>No</td></tr>
+              <tr><td><strong>Performance</strong></td><td>Creates new object on every concat</td><td>Slower (lock overhead)</td><td><strong>Fastest</strong> (default choice!)</td></tr>
+              <tr><td><strong>Storage</strong></td><td>String Constant Pool (literals) / Heap</td><td>Heap</td><td>Heap</td></tr>
+              <tr><td><strong>Since</strong></td><td>Java 1.0</td><td>Java 1.0 (legacy)</td><td>Java 1.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>Why is <code>String</code> immutable?</strong> Thread safety, safe String Pool sharing, security (DB URLs / class names / file paths can't be mutated after checks), and <strong>cached <code>hashCode()</code></strong> for ultra-fast <code>HashMap</code> lookups.</li>
+          <li><strong>Java 9+ Compact Strings:</strong> Stores Latin-1 strings as <code>byte[]</code> (1 byte/char) instead of <code>char[]</code> (2 bytes/char), cutting String heap usage almost in half!</li>
+          <li><strong>String Pool tip:</strong> <code>"hi" == "hi"</code> is <code>true</code> (same pooled ref); <code>new String("hi") == "hi"</code> is <code>false</code> (new heap object). Call <code>.intern()</code> to reference the pooled copy.</li>
+        </ul>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Deadlock Example in Java &amp; How to Prevent It</h2>
+        <p>A <strong>deadlock</strong> occurs when two or more threads wait forever on locks held by each other (requires all 4 Coffman conditions: mutual exclusion, hold-and-wait, no preemption, circular wait).</p>
+        <div class="code-block">
+          <div class="code-header"><span>DeadlockDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">final Object lockA = new Object();
+final Object lockB = new Object();
+
+Thread t1 = new Thread(() -&gt; {
+    synchronized (lockA) {
+        sleep(50);
+        synchronized (lockB) { System.out.println("T1 done"); } // waits for lockB
+    }
+});
+
+Thread t2 = new Thread(() -&gt; {
+    synchronized (lockB) {
+        sleep(50);
+        synchronized (lockA) { System.out.println("T2 done"); } // waits for lockA
+    }
+});
+
+t1.start();
+t2.start(); // DEADLOCK! Both hang forever.</code></pre>
+        </div>
+        <h3>3 Practical Ways to Prevent Deadlocks</h3>
+        <ol>
+          <li><strong>Consistent Lock Ordering (Best!):</strong> Make <em>both</em> threads acquire <code>lockA</code> first, then <code>lockB</code> — breaks circular wait completely!</li>
+          <li><strong>Timed Locking (<code>ReentrantLock.tryLock</code>):</strong> Try acquiring the second lock with a timeout; if unavailable, release the first lock, back off briefly, and retry.</li>
+          <li><strong>Minimize Lock Scope / Avoid Nested Locks:</strong> Use concurrent collections (<code>ConcurrentHashMap</code>) and atomic classes instead of nested <code>synchronized</code> blocks.</li>
+        </ol>
+        <div class="callout"><strong>Debugging in production:</strong> Run <code>jstack &lt;pid&gt;</code> or <code>jcmd &lt;pid&gt; Thread.print</code> — the JVM explicitly prints <code>"Found one Java-level deadlock"</code> with the exact threads and lock addresses.</div>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Thread-Safe Singleton Using Double-Checked Locking (DCL)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>SingletonDCL.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public final class Singleton {
+    // volatile is MANDATORY to prevent instruction reordering!
+    private static volatile Singleton instance;
+
+    private Singleton() {
+        if (instance != null) {
+            throw new IllegalStateException("Use getInstance()"); // reflection guard
+        }
+    }
+
+    public static Singleton getInstance() {
+        Singleton local = instance;          // read volatile once (fast path)
+        if (local == null) {                 // 1st check (no lock!)
+            synchronized (Singleton.class) {
+                local = instance;
+                if (local == null) {         // 2nd check (inside lock)
+                    instance = local = new Singleton();
+                }
+            }
+        }
+        return local;
+    }
+}</code></pre>
+        </div>
+        <h3>Why <code>volatile</code> Is Mandatory (Classic Interview Follow-Up!)</h3>
+        <p><code>instance = new Singleton()</code> is NOT atomic — it compiles to 3 steps: <strong>(1)</strong> allocate memory, <strong>(2)</strong> run constructor, <strong>(3)</strong> assign reference to <code>instance</code>. Without <code>volatile</code>, the JVM/CPU can reorder steps <strong>(2) and (3)</strong>, letting Thread B see a non-null <em>half-constructed</em> object on the first check!</p>
+        <h3>Even Cleaner Alternatives (Know Both!)</h3>
+        <div class="code-block">
+          <div class="code-header"><span>HolderAndEnumSingleton.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Option A: Bill Pugh Static Holder (lazy + thread-safe via JVM class init!)
+public final class HolderSingleton {
+    private HolderSingleton() {}
+    private static class Holder {
+        private static final HolderSingleton INSTANCE = new HolderSingleton();
+    }
+    public static HolderSingleton getInstance() { return Holder.INSTANCE; }
+}
+
+// Option B: Enum Singleton (Effective Java gold standard: safe vs reflection &amp; serialization!)
+public enum AppConfig {
+    INSTANCE;
+    public void load() { /* ... */ }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> <code>volatile</code> vs <code>synchronized</code> vs <code>Atomic*</code></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mechanism</th><th>Visibility</th><th>Ordering (no reorder)</th><th>Atomicity (<code>count++</code>)</th><th>Blocking?</th></tr></thead>
+            <tbody>
+              <tr><td><code>volatile</code></td><td>Yes</td><td>Yes</td><td><strong>No!</strong> (only single read/write)</td><td>Lock-free</td></tr>
+              <tr><td><code>AtomicInteger</code></td><td>Yes</td><td>Yes</td><td>Yes (lock-free CAS loop)</td><td>Lock-free</td></tr>
+              <tr><td><code>synchronized</code> / <code>Lock</code></td><td>Yes</td><td>Yes</td><td>Yes (mutual exclusion)</td><td>May block</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><strong>Common trap:</strong> <code>volatile int count = 0; count++;</code> is <strong>still broken</strong> under multiple threads because <code>count++</code> is 3 steps (read &rarr; add 1 &rarr; write). Use <code>AtomicInteger.incrementAndGet()</code> or <code>LongAdder</code> for high contention!</div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> <code>==</code> vs <code>.equals()</code>, Pass-by-Value &amp; Immutable Class</h2>
+        <ul>
+          <li><strong><code>==</code> vs <code>.equals()</code>:</strong> <code>==</code> compares primitive values or <em>object references</em> (memory address). <code>.equals()</code> compares <em>logical content</em> (when overridden; default <code>Object.equals</code> uses <code>==</code>). Also note Integer cache: <code>Integer.valueOf(127) == Integer.valueOf(127)</code> is <code>true</code>, but <code>128 == 128</code> is <code>false</code>!</li>
+          <li><strong>Java is ALWAYS pass-by-value:</strong> For objects, Java passes a <em>copy of the reference</em>. Mutating the object's fields is visible to the caller, but reassigning the parameter (<code>obj = new Foo()</code>) is NOT.</li>
+          <li><strong>How to build a truly Immutable Class:</strong> (1) <code>final</code> class (no subclassing), (2) all fields <code>private final</code>, (3) no setters, (4) <strong>defensive copy</strong> mutable inputs in constructor AND getters (e.g., <code>List.copyOf(items)</code> or <code>new Date(d.getTime())</code>). Or just use a Java <code>record</code> (still copy mutable components!).</li>
+        </ul>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> <code>Comparable</code> vs <code>Comparator</code> &amp; Exception Essentials</h2>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4><code>Comparable</code> vs <code>Comparator</code></h4>
+            <ul>
+              <li><code>Comparable&lt;T&gt;</code>: inside the class, defines single <em>natural order</em> via <code>compareTo(o)</code>.</li>
+              <li><code>Comparator&lt;T&gt;</code>: external/lambda strategy, supports multiple orders via <code>compare(a, b)</code> (<code>Comparator.comparing(...)</code>).</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4><code>final</code> / <code>finally</code> / <code>finalize</code></h4>
+            <ul>
+              <li><code>final</code>: constant var, non-overridable method, non-extendable class.</li>
+              <li><code>finally</code>: cleanup block (prefer <code>try-with-resources</code>!).</li>
+              <li><code>finalize()</code>: deprecated/removed-direction GC hook — never use!</li>
+            </ul>
+          </div>
+        </div>
+        <p><strong>Checked vs Unchecked Exceptions:</strong> Checked (<code>IOException</code>, <code>SQLException</code>) extend <code>Exception</code> (not <code>RuntimeException</code>) and must be caught/declared. Unchecked (<code>NullPointerException</code>, <code>IllegalArgumentException</code>) extend <code>RuntimeException</code>. <code>Error</code> (<code>OutOfMemoryError</code>, <code>StackOverflowError</code>) signals serious JVM issues.</p>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> <code>ExecutorService</code>, <code>CompletableFuture</code> &amp; Virtual Threads</h2>
+        <ul>
+          <li><strong>Why avoid <code>Executors.newFixedThreadPool</code> blindly in prod?</strong> It uses an <em>unbounded</em> <code>LinkedBlockingQueue</code> — traffic spikes cause <code>OutOfMemoryError</code>! Prefer an explicit <code>ThreadPoolExecutor</code> with a bounded queue + rejection policy.</li>
+          <li><strong>Pool sizing heuristic:</strong> CPU-bound ≈ <code>numCores</code> (or <code>+1</code>); I/O-bound = higher (or use <strong>Virtual Threads</strong>!).</li>
+          <li><strong><code>CompletableFuture</code>:</strong> Chain async calls without blocking: <code>supplyAsync(...).thenApply(...).exceptionally(...)</code>. Pass a custom executor for I/O work so you don't block the common <code>ForkJoinPool</code>.</li>
+          <li><strong>Java 21 Virtual Threads (Project Loom):</strong> Lightweight JVM-managed threads (<code>Executors.newVirtualThreadPerTaskExecutor()</code>) let you write simple blocking I/O code that scales to <em>millions</em> of concurrent requests without thread-pool starvation. (Watch out for pinning inside <code>synchronized</code> blocks calling blocking I/O on Java 21 — use <code>ReentrantLock</code>!)</li>
+        </ul>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> JVM Memory, ClassLoader &amp; GC Quick Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Area</th><th>Shared?</th><th>Stores</th><th>Common Error</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Heap</strong> (Young: Eden/S0/S1 + Old)</td><td>Yes</td><td>All objects &amp; arrays</td><td><code>OutOfMemoryError: Java heap space</code></td></tr>
+              <tr><td><strong>Metaspace</strong> (Native memory)</td><td>Yes</td><td>Loaded class metadata (replaced PermGen in Java 8)</td><td><code>OutOfMemoryError: Metaspace</code></td></tr>
+              <tr><td><strong>Thread Stack</strong></td><td>Per thread</td><td>Stack frames, local vars, object refs</td><td><code>StackOverflowError</code></td></tr>
+              <tr><td><strong>PC Register &amp; Native Stack</strong></td><td>Per thread</td><td>Current bytecode instruction, JNI calls</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>ClassLoader Parent Delegation:</strong> <code>Application</code> &rarr; <code>Platform</code> &rarr; <code>Bootstrap</code>. A child asks its parent to load a class <em>first</em> — prevents user code from spoofing core classes like <code>java.lang.String</code>.</li>
+          <li><strong>Garbage Collectors:</strong> <strong>G1 GC</strong> (default since Java 9 — balanced throughput &amp; pause time, region-based) vs <strong>ZGC</strong> (sub-millisecond pauses for ultra-low-latency multi-GB/TB heaps, generational mode in Java 21).</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Self-contained Java Interview Preparation Guide</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>
