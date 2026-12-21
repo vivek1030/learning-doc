@@ -80,11 +80,20 @@
     },
     sql: {
       kw: new Set([
-        "CREATE","TABLE","PRIMARY","KEY","VARCHAR","NOT","NULL","TIMESTAMPTZ",
-        "DEFAULT","BEGIN","INSERT","INTO","VALUES","COMMIT","UUID","JSONB",
-        "SELECT","WHERE","IS","FROM","UPDATE","DELETE","SET","AND","OR"
+        "CREATE","TABLE","INDEX","CONCURRENTLY","PRIMARY","FOREIGN","REFERENCES","KEY",
+        "UNIQUE","CHECK","VARCHAR","TEXT","INT","INTEGER","BIGINT","BIGSERIAL","SERIAL",
+        "NUMERIC","DECIMAL","DATE","BOOLEAN","TIMESTAMPTZ","UUID","JSONB","NOT","NULL",
+        "DEFAULT","BEGIN","COMMIT","ROLLBACK","TRANSACTION","SELECT","DISTINCT","FROM",
+        "WHERE","GROUP","HAVING","ORDER","BY","ASC","DESC","LIMIT","OFFSET","AS","ON",
+        "JOIN","INNER","LEFT","RIGHT","FULL","OUTER","CROSS","INSERT","INTO","VALUES",
+        "UPDATE","SET","DELETE","TRUNCATE","DROP","ALTER","ADD","COLUMN","RETURNING",
+        "WITH","UNION","ALL","AND","OR","IN","EXISTS","BETWEEN","LIKE","ILIKE","IS",
+        "CASE","WHEN","THEN","ELSE","END","OVER","PARTITION","ROWS","RANGE","FOR",
+        "EXPLAIN","ANALYZE","VACUUM","USING","COUNT","SUM","AVG","MAX","MIN","COALESCE",
+        "NULLIF","ROW_NUMBER","RANK","DENSE_RANK","LAG","LEAD","FILTER","CASCADE",
+        "RESTRICT","CONSTRAINT"
       ]),
-      re: /(--[^\n]*|'(?:''|[^'])*'|\b\d+\b|\b[A-Za-z_]\w*\b)/g
+      re: /(--[^\n]*|'(?:''|[^'])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/g
     },
     proto: {
       kw: new Set([

@@ -151,6 +151,23 @@
   --progress-color: #a3e635;
 }
 
+[data-accent="orange"] {
+  --accent: #f97316;
+  --accent-soft: #fed7aa;
+  --header-bg: #fb923c;
+  --rule-bg: #ffedd5;
+  --progress-color: #fde047;
+}
+
+[data-accent="orange"][data-theme="dark"] {
+  --shadow-color: #fb923c;
+  --accent: #fb923c;
+  --accent-soft: #7c2d12;
+  --header-bg: #18181b;
+  --rule-bg: #431407;
+  --progress-color: #fb923c;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }

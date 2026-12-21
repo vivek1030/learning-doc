@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="orange">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: SQL &amp; Databases — Complete Guide</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: SQL &amp; Databases</h1>
+      <p class="subtitle">Plain-English SQL guide with analogies, step-by-step sample data traces, real <code>EXPLAIN ANALYZE</code> examples, and 30+ solved queries — execution order, joins, salaries, duplicates, relational problems, window functions, keyset pagination, 100M-row slowdowns, DB outages, race conditions, and ACID/MVCC.</p>
+      <div class="meta-badges">
+        <span class="badge">22 Sections</span>
+        <span class="badge">Sample Data Traces</span>
+        <span class="badge">30+ Solved Queries</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. Sample Relational Schema</a></li>
+          <li><a href="#s2">2. SQL Logical Execution Order</a></li>
+          <li><a href="#s3">3. Keys, Relationships &amp; Normalization</a></li>
+          <li><a href="#s4">4. WHERE vs HAVING</a></li>
+          <li><a href="#s5">5. INNER JOIN vs LEFT JOIN</a></li>
+          <li><a href="#s6">6. Second &amp; Nth Highest Salary</a></li>
+          <li><a href="#s7">7. Same Salary, Dept Max &amp; Count</a></li>
+          <li><a href="#s8">8. Find &amp; Remove Duplicates</a></li>
+          <li><a href="#s9">9. Pagination &amp; Millions of Rows</a></li>
+          <li><a href="#s10">10. Relational: Self-Joins &amp; Anti-Joins</a></li>
+          <li><a href="#s11">11. Relational: Many-to-Many &amp; Orders</a></li>
+          <li><a href="#s12">12. Window Functions</a></li>
+          <li><a href="#s13">13. Indexing &amp; EXPLAIN ANALYZE</a></li>
+          <li><a href="#s14">14. SQL Optimization Checklist</a></li>
+          <li><a href="#s15">15. 100M Rows Sudden Slowdown</a></li>
+          <li><a href="#s16">16. Handling a 30-Sec DB Outage</a></li>
+          <li><a href="#s17">17. Race Conditions &amp; Locking</a></li>
+          <li><a href="#s18">18. ACID, Isolation Levels &amp; MVCC</a></li>
+          <li><a href="#s19">19. EXISTS vs IN &amp; NULL Trap</a></li>
+          <li><a href="#s20">20. DELETE vs TRUNCATE vs DROP</a></li>
+          <li><a href="#s21">21. Zero-Downtime Migrations</a></li>
+          <li><a href="#s22">22. Quick Reference Q&amp;As</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#practice-queries">Practice Exercises</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> Sample Relational Schema (Visualize the Tables)</h2>
+        <p>Think of a relational database as linked spreadsheets where <strong>every row has a unique ID</strong> (Primary Key) and references other tables by ID (Foreign Key) instead of copying text everywhere. All queries in this guide use these tables (PostgreSQL / ANSI SQL — nearly identical in MySQL 8+).</p>
+        <div class="code-block">
+          <div class="code-header"><span>schema.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- HR Schema
+CREATE TABLE departments (
+  id   INT PRIMARY KEY,
+  name VARCHAR(60) NOT NULL UNIQUE
+);
+
+CREATE TABLE employees (
+  id         INT PRIMARY KEY,
+  name       VARCHAR(80)    NOT NULL,
+  dept_id    INT            REFERENCES departments(id),
+  manager_id INT            REFERENCES employees(id),  -- points to ANOTHER employee!
+  salary     NUMERIC(12, 2) NOT NULL,
+  email      VARCHAR(120)   NOT NULL,
+  hired_on   DATE           NOT NULL
+);
+
+-- E-Commerce Schema (1:N and M:N relationships)
+CREATE TABLE customers (
+  id    BIGSERIAL PRIMARY KEY,
+  name  VARCHAR(80)  NOT NULL,
+  email VARCHAR(120) UNIQUE NOT NULL
+);
+
+CREATE TABLE products (
+  id    BIGSERIAL PRIMARY KEY,
+  name  VARCHAR(100)   NOT NULL,
+  price NUMERIC(10, 2) NOT NULL
+);
+
+CREATE TABLE orders (
+  id          BIGSERIAL PRIMARY KEY,
+  customer_id BIGINT         NOT NULL REFERENCES customers(id),
+  status      VARCHAR(20)    NOT NULL,
+  total       NUMERIC(12, 2) NOT NULL,
+  created_at  TIMESTAMPTZ    NOT NULL DEFAULT now()
+);
+
+-- Junction table linking orders &lt;-&gt; products (Many-to-Many!)
+CREATE TABLE order_items (
+  order_id   BIGINT         NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  product_id BIGINT         NOT NULL REFERENCES products(id),
+  qty        INT            NOT NULL CHECK (qty &gt; 0),
+  unit_price NUMERIC(10, 2) NOT NULL,
+  PRIMARY KEY (order_id, product_id)
+);</code></pre>
+        </div>
+        <h3>Tiny Sample Data (Trace Every Query Against This!)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>id</th><th>name</th><th>dept_id</th><th>manager_id</th><th>salary</th><th>email</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Aarav</td><td>1 (Eng)</td><td>NULL</td><td>145000</td><td>aarav@co.com</td></tr>
+              <tr><td>2</td><td>Diya</td><td>1 (Eng)</td><td>1</td><td>145000</td><td>diya@co.com</td></tr>
+              <tr><td>3</td><td>Rohan</td><td>1 (Eng)</td><td>1</td><td>120000</td><td>rohan@co.com</td></tr>
+              <tr><td>4</td><td>Meera</td><td>2 (Sales)</td><td>NULL</td><td>95000</td><td>meera@co.com</td></tr>
+              <tr><td>5</td><td>Kabir</td><td>2 (Sales)</td><td>4</td><td>110000</td><td>kabir@co.com</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><em>Also imagine Department <code>3 (HR)</code> exists in <code>departments</code> with zero employees — that's how we test <code>LEFT JOIN</code> and empty-department edge cases!</em></p>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> SQL Logical Execution Order (Why Rules Make Sense!)</h2>
+        <p>We <em>write</em> SQL starting with <code>SELECT</code>, like reading a sentence. But the database engine <em>runs</em> it like a factory assembly line — starting with <code>FROM</code> to gather raw materials, throwing away bad pieces with <code>WHERE</code>, boxing them with <code>GROUP BY</code>, and only picking columns with <code>SELECT</code> near the end!</p>
+        <div class="code-block">
+          <div class="code-header"><span>Assembly Line Order (Memorize This!)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">1. FROM &amp; JOIN     -- pull tables onto the table &amp; match rows
+2. WHERE           -- throw away individual rows that don't match
+3. GROUP BY        -- group remaining rows into buckets (e.g. one bucket per dept)
+4. HAVING          -- throw away whole buckets (e.g. buckets with &lt; 3 people)
+5. SELECT          -- calculate final columns, run window functions &amp; create aliases!
+6. DISTINCT        -- remove duplicate output rows
+7. ORDER BY        -- sort the final result (SELECT aliases work here!)
+8. LIMIT / OFFSET  -- take just the slice you asked for</pre>
+        </div>
+        <div class="callout"><strong>Why this unlocks 3 common puzzles immediately:</strong>
+          (1) Why does <code>WHERE total_pay &gt; 100</code> fail when <code>total_pay</code> is a <code>SELECT</code> alias? Because Step 2 runs <em>before</em> Step 5!
+          (2) Why does <code>ORDER BY total_pay</code> work? Because Step 7 runs <em>after</em> Step 5!
+          (3) Why can't you write <code>WHERE COUNT(*) &gt; 2</code>? Because buckets don't even exist until Step 3 (<code>GROUP BY</code>) — so bucket filters live in Step 4 (<code>HAVING</code>)!
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Keys, Relationships &amp; Normalization</h2>
+        <ul>
+          <li><strong>One-to-One (1:1):</strong> One user has one profile &rarr; put a <code>UNIQUE</code> foreign key on the child table.</li>
+          <li><strong>One-to-Many (1:N):</strong> One customer places many orders &rarr; the foreign key (<code>customer_id</code>) <em>always</em> goes on the "many" side (<code>orders</code>).</li>
+          <li><strong>Many-to-Many (M:N):</strong> One order contains many products, and one product appears in many orders &rarr; always create a <strong>junction table</strong> (<code>order_items</code>) holding both FKs.</li>
+          <li><strong>Foreign Key <code>ON DELETE</code> rules:</strong> <code>RESTRICT</code> (safest default: refuses to delete a customer who still has orders), <code>CASCADE</code> (deletes child rows too — good for <code>order_items</code> of a draft order), <code>SET NULL</code> (keeps child row, sets FK to <code>NULL</code> — e.g., when a manager leaves).</li>
+        </ul>
+        <h3>Normalization (Plain-English Goal: Change Data in ONE Place!)</h3>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>The 3 Normal Forms</h4>
+            <ul>
+              <li><strong>1NF:</strong> One single value per cell (never <code>"Laptop,Mouse"</code> in one column).</li>
+              <li><strong>2NF:</strong> If a table has a composite PK <code>(order_id, product_id)</code>, don't put <code>order_date</code> there — it only depends on <code>order_id</code>!</li>
+              <li><strong>3NF:</strong> Don't store <code>dept_name</code> inside <code>employees</code> if it only depends on <code>dept_id</code> — rename a department in 1 row, not 10,000!</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Smart Denormalization (Intentional Duplication)</h4>
+            <ul>
+              <li>Storing <code>unit_price</code> in <code>order_items</code> copies <code>products.price</code> <em>on purpose</em>!</li>
+              <li>Why? If a laptop's price jumps from $900 to $1,200 next month, last year's receipt must still show <strong>$900</strong>.</li>
+              <li>Also used in read-heavy dashboards to avoid slow 5-table joins.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Difference Between <code>WHERE</code> and <code>HAVING</code></h2>
+        <p><strong>Apple-packing analogy:</strong> You have a pile of loose apples. <strong><code>WHERE</code></strong> throws out bruised individual apples <em>before</em> packing boxes. <strong><code>GROUP BY</code></strong> packs remaining apples into boxes by color. <strong><code>HAVING</code></strong> throws out any entire box that has fewer than 5 apples.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Feature</th><th><code>WHERE</code></th><th><code>HAVING</code></th></tr></thead>
+            <tbody>
+              <tr><td><strong>Works on</strong></td><td>Individual raw rows</td><td>Grouped buckets</td></tr>
+              <tr><td><strong>Runs when</strong></td><td>Before <code>GROUP BY</code> (faster!)</td><td>After <code>GROUP BY</code></td></tr>
+              <tr><td><strong>Aggregates (<code>COUNT/SUM/AVG</code>)?</strong></td><td>Not allowed</td><td><strong>Yes!</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>where_vs_having.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- Step 1 (WHERE): drop anyone earning &lt; 100k (drops Meera 95k)
+-- Step 2 (GROUP BY): group remaining rows by dept_id
+--   Eng   -&gt; [Aarav 145k, Diya 145k, Rohan 120k]  (count = 3)
+--   Sales -&gt; [Kabir 110k]                          (count = 1)
+-- Step 3 (HAVING): keep only groups with COUNT(*) &gt;= 2 -&gt; returns ONLY Eng!
+SELECT dept_id, COUNT(*) AS emp_count, AVG(salary) AS avg_sal
+FROM employees
+WHERE salary &gt;= 100000
+GROUP BY dept_id
+HAVING COUNT(*) &gt;= 2;</pre>
+        </div>
+        <p><strong>Rule of thumb:</strong> Never put a normal row filter like <code>status = 'PAID'</code> inside <code>HAVING</code> — putting it in <code>WHERE</code> discards useless rows early so the DB groups far less data.</p>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> <code>INNER JOIN</code> vs <code>LEFT JOIN</code> (With Exact Output Trace)</h2>
+        <p>Imagine matching a <strong>left list (departments)</strong> with a <strong>right list (employees)</strong> where Department <code>3 (HR)</code> has <strong>zero</strong> employees:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Join Type</th><th>What You Get</th><th>What Happens to Dept 3 (HR)?</th></tr></thead>
+            <tbody>
+              <tr><td><code>INNER JOIN</code></td><td>Only pairs that match in <strong>both</strong> tables</td><td><strong>Disappears completely!</strong></td></tr>
+              <tr><td><code>LEFT JOIN</code></td><td><strong>Every</strong> left row + matching right rows</td><td><strong>Stays!</strong> Employee columns become <code>NULL</code></td></tr>
+              <tr><td><code>RIGHT JOIN</code></td><td>Every right row + matching left rows</td><td>Just swap table order and use <code>LEFT JOIN</code></td></tr>
+              <tr><td><code>FULL OUTER JOIN</code></td><td>Every row from both tables (unmatched = <code>NULL</code>)</td><td>Stays with <code>NULL</code> employee</td></tr>
+              <tr><td><code>CROSS JOIN</code></td><td>Every row paired with every row (<code>A × B</code>)</td><td>Careful: 1k × 1k = 1 million rows!</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>inner_vs_left.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- INNER JOIN: HR (dept 3) disappears!
+SELECT d.name AS dept, e.name AS emp
+FROM departments d
+INNER JOIN employees e ON e.dept_id = d.id;
+-- Output: (Eng, Aarav), (Eng, Diya), (Eng, Rohan), (Sales, Meera), (Sales, Kabir)
+
+-- LEFT JOIN: HR stays with emp = NULL!
+SELECT d.name AS dept, e.name AS emp
+FROM departments d
+LEFT JOIN employees e ON e.dept_id = d.id;
+-- Output: ..., (Sales, Kabir), (HR, NULL)</pre>
+        </div>
+        <div class="callout warn"><strong>The #1 Sneaky <code>LEFT JOIN</code> Bug:</strong> If you write <code>LEFT JOIN orders o ON o.customer_id = c.id WHERE o.status = 'PAID'</code>, any customer with 0 orders has <code>o.status = NULL</code>. Because <code>NULL = 'PAID'</code> is NOT true, <code>WHERE</code> deletes those rows — silently turning your <code>LEFT JOIN</code> into an <code>INNER JOIN</code>! Put right-table conditions inside <strong><code>ON</code></strong> instead: <code>ON o.customer_id = c.id AND o.status = 'PAID'</code>.</div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Second-Highest &amp; Nth-Highest Salary (Explained Step-by-Step)</h2>
+        <p><strong>Look at our sample data salaries:</strong> <code>[145k, 145k, 120k, 110k, 95k]</code>. Notice two traps:</p>
+        <ul>
+          <li><strong>Trap 1 (Ties):</strong> A naive <code>ORDER BY salary DESC LIMIT 1 OFFSET 1</code> returns <strong><code>145k</code></strong> again instead of <strong><code>120k</code></strong>!</li>
+          <li><strong>Trap 2 (Missing row):</strong> If every employee earns the same amount, there is <em>no</em> 2nd highest salary — returning <code>NULL</code> cleanly is better than crashing or misbehaving.</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>second_and_nth_salary.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- Approach 1: Second highest using MAX subquery
+-- Inner query finds 145k; outer query finds the MAX among salaries strictly &lt; 145k -&gt; 120k!
+SELECT MAX(salary) AS second_highest_salary
+FROM employees
+WHERE salary &lt; (SELECT MAX(salary) FROM employees);
+
+-- Approach 2: DISTINCT + LIMIT/OFFSET wrapped in outer SELECT (returns NULL if none)
+SELECT (
+  SELECT DISTINCT salary
+  FROM employees
+  ORDER BY salary DESC
+  LIMIT 1 OFFSET 1
+) AS second_highest_salary;
+
+-- Approach 3: Nth highest salary (works for ANY N &amp; returns full employee rows with ties!)
+WITH ranked AS (
+  SELECT id, name, salary,
+         DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk
+  FROM employees
+)
+SELECT id, name, salary
+FROM ranked
+WHERE rnk = 2;   -- returns Rohan (120k)! Change 2 -&gt; 3 for Kabir (110k)</pre>
+        </div>
+        <h3>Compare the 3 Ranking Functions on <code>[145k, 145k, 120k, 110k]</code></h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Salary</th><th><code>ROW_NUMBER()</code></th><th><code>RANK()</code></th><th><code>DENSE_RANK()</code></th></tr></thead>
+            <tbody>
+              <tr><td>145,000 (Aarav)</td><td>1</td><td>1</td><td>1</td></tr>
+              <tr><td>145,000 (Diya)</td><td>2 (arbitrary!)</td><td>1</td><td>1</td></tr>
+              <tr><td>120,000 (Rohan)</td><td>3</td><td>3 (skips 2!)</td><td><strong>2 (no gaps!)</strong></td></tr>
+              <tr><td>110,000 (Kabir)</td><td>4</td><td>4</td><td><strong>3</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Now it's crystal clear why <strong><code>DENSE_RANK()</code></strong> is always the cleanest choice for Nth-highest salary!</p>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Same Salary, Department Max Salary &amp; Department Count</h2>
+        <div class="code-block">
+          <div class="code-header"><span>salary_and_dept_queries.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- 1. Employees sharing the SAME salary
+-- Step 1: Inner query finds salary amounts appearing &gt; 1 time (145k)
+-- Step 2: Outer query returns every employee earning those amounts (Aarav &amp; Diya!)
+SELECT id, name, salary
+FROM employees
+WHERE salary IN (
+  SELECT salary
+  FROM employees
+  GROUP BY salary
+  HAVING COUNT(*) &gt; 1
+)
+ORDER BY salary DESC, name;
+
+-- 2. Department-wise MAX salary (WITH employee names AND ties!)
+-- PARTITION BY restarts the ranking separately for EACH department
+WITH ranked AS (
+  SELECT d.name AS dept_name, e.name AS emp_name, e.salary,
+         DENSE_RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rnk
+  FROM employees e
+  JOIN departments d ON d.id = e.dept_id
+)
+SELECT dept_name, emp_name, salary
+FROM ranked
+WHERE rnk = 1;
+-- Output: (Eng, Aarav, 145k), (Eng, Diya, 145k), (Sales, Kabir, 110k)
+
+-- Numeric max only (one row per department):
+SELECT d.name AS dept_name, MAX(e.salary) AS max_salary
+FROM departments d
+LEFT JOIN employees e ON e.dept_id = d.id
+GROUP BY d.id, d.name;
+
+-- 3. Count employees department-wise (keeps empty HR dept with 0!)
+SELECT d.name AS dept_name, COUNT(e.id) AS emp_count
+FROM departments d
+LEFT JOIN employees e ON e.dept_id = d.id
+GROUP BY d.id, d.name
+ORDER BY emp_count DESC;
+-- Output: (Eng, 3), (Sales, 2), (HR, 0)</pre>
+        </div>
+        <div class="callout"><strong>Why <code>COUNT(e.id)</code> instead of <code>COUNT(*)</code>?</strong> For the unmatched HR row <code>(HR, NULL)</code>, <code>COUNT(*)</code> counts "1 row exists" and wrongly outputs <code>1</code>! <code>COUNT(e.id)</code> skips <code>NULL</code> values and accurately outputs <strong><code>0</code></strong>.</div>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Find &amp; Remove Duplicate Records (Trace Every Row!)</h2>
+        <p>Suppose table <code>employees</code> accidentally has two rows with <code>email = 'diya@co.com'</code>: row <code>id = 2</code> and duplicate row <code>id = 9</code>. How does <code>ROW_NUMBER()</code> clean it up safely?</p>
+        <div class="code-block">
+          <div class="code-header"><span>How ROW_NUMBER() Marks Duplicates</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">PARTITION BY email ORDER BY id ASC:
+  id=2, email=diya@co.com  --&gt; rn = 1  (KEEP!)
+  id=9, email=diya@co.com  --&gt; rn = 2  (DELETE because rn &gt; 1!)</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>duplicates.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- 1. Find duplicate email values + how many copies exist
+SELECT email, COUNT(*) AS dup_count
+FROM employees
+GROUP BY email
+HAVING COUNT(*) &gt; 1;
+
+-- 2. Inspect ALL duplicate rows before touching anything!
+WITH counted AS (
+  SELECT *, COUNT(*) OVER (PARTITION BY email) AS cnt
+  FROM employees
+)
+SELECT * FROM counted WHERE cnt &gt; 1 ORDER BY email, id;
+
+-- 3. Delete duplicate rows safely (keeps lowest/earliest id per email)
+WITH dupes AS (
+  SELECT id,
+         ROW_NUMBER() OVER (PARTITION BY email ORDER BY id ASC) AS rn
+  FROM employees
+)
+DELETE FROM employees
+WHERE id IN (SELECT id FROM dupes WHERE rn &gt; 1);
+
+-- 4. Lock the door behind you so duplicates can NEVER happen again!
+ALTER TABLE employees ADD CONSTRAINT uq_employees_email UNIQUE (email);</pre>
+        </div>
+        <p><strong>Safety habit:</strong> Always test deletes inside <code>BEGIN; DELETE ...; SELECT ...; ROLLBACK;</code> (or check the matching <code>SELECT</code> count first) before running <code>COMMIT</code> on production data! <em>(MySQL shorthand: <code>DELETE e1 FROM employees e1 JOIN employees e2 ON e1.email = e2.email AND e1.id &gt; e2.id;</code>)</em></p>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Pagination: <code>LIMIT / OFFSET</code> vs Millions of Records</h2>
+        <p><strong>Book analogy:</strong> Asking for <code>LIMIT 20 OFFSET 5000000</code> is like telling a librarian: <em>"Count and flip past 5,000,000 pages one by one, throw them all in the trash, and hand me pages 5,000,001 to 5,000,020."</em> Page 1 takes 1 ms; Page 250,000 takes <strong>8 seconds</strong>! Plus, if someone inserts a new order while you read Page 1, Page 2 shifts and shows a <strong>duplicate row</strong>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Basic OFFSET Pagination (Fine Only for Small Pages)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- Page 3 (20 rows/page): OFFSET = (3 - 1) * 20 = 40
+SELECT id, customer_id, total, created_at
+FROM orders
+ORDER BY created_at DESC, id DESC
+LIMIT 20 OFFSET 40;</pre>
+        </div>
+        <h3>The Bookmark Solution: Keyset (Cursor) Pagination</h3>
+        <p>Instead of saying "skip 5 million rows," hand the DB a <strong>bookmark</strong> of the last row you saw — e.g., <code>(created_at, id)</code> — and the B-Tree index jumps straight to it in <strong>~1 ms</strong> whether you're on Page 1 or Page 5,000,000!</p>
+        <div class="code-block">
+          <div class="code-header"><span>keyset_pagination.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- Index MUST match the ORDER BY columns AND direction!
+CREATE INDEX idx_orders_created_id ON orders (created_at DESC, id DESC);
+
+-- Page 1 (no cursor yet):
+SELECT id, customer_id, total, created_at
+FROM orders
+ORDER BY created_at DESC, id DESC
+LIMIT 20;
+
+-- Page 2 (client passes back last row's created_at &amp; id as cursor!):
+SELECT id, customer_id, total, created_at
+FROM orders
+WHERE (created_at, id) &lt; ('2026-12-20 10:15:00+00', 984210)
+ORDER BY created_at DESC, id DESC
+LIMIT 20;</pre>
+        </div>
+        <p><strong>Why include <code>id</code> in the cursor?</strong> Two orders can arrive at the exact same microsecond! Adding <code>id</code> breaks ties deterministically so no row is ever skipped or duplicated. <em>Trade-off:</em> Keyset pagination powers "Next / Infinite Scroll" cleanly, though it cannot jump directly to "Page 437."</p>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Relational Queries: Self-Joins &amp; Anti-Joins</h2>
+        <p>A <strong>self-join</strong> joins a table to <em>itself</em> using two aliases (like reading the <code>employees</code> sheet twice — once as employee <code>e</code>, once as manager <code>m</code>). An <strong>anti-join</strong> finds rows in Table A that have <em>no match</em> in Table B.</p>
+        <div class="code-block">
+          <div class="code-header"><span>self_and_anti_joins.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- 1. Employees earning MORE than their own manager (Self-Join!)
+-- Sample trace: Kabir (110k, mgr=4) matches Meera (95k) -&gt; 110k &gt; 95k -&gt; returned!
+SELECT e.name AS employee, e.salary AS emp_sal,
+       m.name AS manager,  m.salary AS mgr_sal
+FROM employees e
+JOIN employees m ON e.manager_id = m.id
+WHERE e.salary &gt; m.salary;
+
+-- 2. Customers who have NEVER placed an order (Anti-Join via LEFT JOIN)
+SELECT c.id, c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;
+
+-- Same query using NOT EXISTS (cleaner intent &amp; completely immune to NULL bugs!)
+SELECT c.id, c.name
+FROM customers c
+WHERE NOT EXISTS (
+  SELECT 1 FROM orders o WHERE o.customer_id = c.id
+);
+
+-- 3. List every employee with their manager's name (keep CEO whose manager_id is NULL)
+SELECT e.name AS employee, COALESCE(m.name, 'No Manager') AS manager
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.id;
+
+-- 4. Find orphan orders (rows pointing to a deleted/missing customer)
+SELECT o.id
+FROM orders o
+LEFT JOIN customers c ON c.id = o.customer_id
+WHERE c.id IS NULL;</pre>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Relational Queries: Many-to-Many &amp; E-Commerce Orders</h2>
+        <p><strong>How to read "bought BOTH Laptop AND Mouse":</strong> First filter rows down to only those two products (<code>WHERE p.name IN ('Laptop', 'Mouse')</code>). Then group by customer. Counting <code>DISTINCT p.name</code> ensures someone who bought <em>2 Laptops</em> gets count <code>1</code> (filtered out!), while someone who bought <em>Laptop + Mouse</em> gets count <code>2</code>!</p>
+        <div class="code-block">
+          <div class="code-header"><span>relational_ecommerce.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- 1. Customers who bought BOTH 'Laptop' AND 'Mouse'
+SELECT o.customer_id
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.id
+JOIN products p     ON p.id = oi.product_id
+WHERE p.name IN ('Laptop', 'Mouse')
+GROUP BY o.customer_id
+HAVING COUNT(DISTINCT p.name) = 2;
+
+-- 2. Products that have NEVER been sold
+SELECT p.id, p.name
+FROM products p
+WHERE NOT EXISTS (
+  SELECT 1 FROM order_items oi WHERE oi.product_id = p.id
+);
+
+-- 3. Top 5 customers by total PAID spend
+SELECT c.id, c.name, SUM(o.total) AS total_spend
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+WHERE o.status = 'PAID'
+GROUP BY c.id, c.name
+ORDER BY total_spend DESC
+LIMIT 5;
+
+-- 4. Data-integrity audit: find orders whose header total != sum of line items
+SELECT o.id, o.total, SUM(oi.qty * oi.unit_price) AS computed_total
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.id
+GROUP BY o.id, o.total
+HAVING o.total &lt;&gt; SUM(oi.qty * oi.unit_price);
+
+-- 5. Customers who ordered in BOTH 2025 AND 2026
+SELECT customer_id
+FROM orders
+WHERE created_at &gt;= '2025-01-01' AND created_at &lt; '2027-01-01'
+GROUP BY customer_id
+HAVING COUNT(DISTINCT EXTRACT(YEAR FROM created_at)) = 2;</pre>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Window Functions (Compute Across Neighbors Without Collapsing Rows!)</h2>
+        <p><strong>Plain-English comparison:</strong> <code>GROUP BY</code> squishes 10 employees in Engineering down into <strong>1 summary row</strong> (you lose individual names!). A <strong>window function</strong> keeps all 10 rows intact while letting each row "peek through a window" at its department's ranking, the previous month's revenue, or a running total.</p>
+        <div class="code-block">
+          <div class="code-header"><span>window_functions.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- 1. Top 2 highest-paid employees per department
+WITH r AS (
+  SELECT name, dept_id, salary,
+         DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk
+  FROM employees
+)
+SELECT * FROM r WHERE rnk &lt;= 2;
+
+-- 2. Monthly revenue + running total + Month-over-Month % growth
+-- LAG(revenue) peeks at the PREVIOUS month's row!
+-- NULLIF(..., 0) prevents "division by zero" error if previous month was $0.
+WITH monthly AS (
+  SELECT DATE_TRUNC('month', created_at) AS month,
+         SUM(total) AS revenue
+  FROM orders
+  WHERE status = 'PAID'
+  GROUP BY 1
+)
+SELECT month,
+       revenue,
+       SUM(revenue) OVER (ORDER BY month) AS running_total,
+       LAG(revenue) OVER (ORDER BY month) AS prev_month_rev,
+       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))
+             / NULLIF(LAG(revenue) OVER (ORDER BY month), 0), 2) AS mom_pct
+FROM monthly
+ORDER BY month;</pre>
+        </div>
+        <p><strong>Remember:</strong> Window functions run in Step 5 (<code>SELECT</code>) — so you <em>cannot</em> write <code>WHERE DENSE_RANK() ... = 1</code> directly! Always wrap it inside a CTE (<code>WITH r AS (...)</code>) first, then filter <code>WHERE rnk = 1</code> outside.</p>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Indexing, Composite Indexes &amp; Reading <code>EXPLAIN ANALYZE</code></h2>
+        <p><strong>Textbook analogy:</strong> Finding "MVCC" without an index means reading pages 1 to 1,000 one by one (<strong>Seq Scan</strong>). A <strong>B-Tree index</strong> is the alphabetical index at the back of the book — jump straight to page 742 in ~3–4 hops (<code>O(log n)</code>)!</p>
+        <h3>Composite Index: The Phonebook (Leftmost Prefix) Rule</h3>
+        <p>Think of a composite index on <code>(last_name, first_name)</code> like a phonebook sorted by <strong>Last Name first, then First Name</strong>. It's instant to look up <em>"Smith"</em> or <em>"Smith, John"</em> — but completely useless to look up <em>"everybody named John"</em> because Johns are scattered across every page!</p>
+        <p>For <code>CREATE INDEX idx ON orders (customer_id, status, created_at);</code>:</p>
+        <ul>
+          <li><strong>Uses index fast:</strong> <code>customer_id</code> &bull; <code>customer_id + status</code> &bull; <code>customer_id + status + created_at</code></li>
+          <li><strong>Cannot use index well:</strong> <code>status</code> alone or <code>created_at</code> alone (leading column missing!)</li>
+          <li><strong>Golden column order:</strong> Equality (<code>=</code>) columns first, range (<code>&gt;, &lt;, BETWEEN</code>) columns last!</li>
+          <li><strong>Covering Index:</strong> <code>INCLUDE (total)</code> stores extra columns directly inside the index leaf so Postgres answers via <em>Index-Only Scan</em> without ever opening the main table!</li>
+        </ul>
+        <div class="code-block">
+          <div class="code-header"><span>Real EXPLAIN ANALYZE Output — Spot Bad vs Good!</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">-- BAD (no index — scanned 10M rows in 4.2 seconds!):
+Seq Scan on orders  (cost=0..248000 rows=120 width=48) (actual time=0.2..4210.5 rows=20 loops=1)
+  Filter: ((customer_id = 42) AND (status = 'PAID'))
+  Rows Removed by Filter: 9999980
+
+-- GOOD (composite index — jumped straight to 20 rows in 0.4 ms!):
+Index Scan using idx_orders_cust_status_date on orders  (actual time=0.05..0.38 rows=20 loops=1)
+  Index Cond: ((customer_id = 42) AND (status = 'PAID'))</pre>
+        </div>
+        <p><strong>4 red flags when reading any plan:</strong> <code>Seq Scan</code> on millions of rows &bull; huge mismatch between estimated <code>rows=10</code> vs <code>actual rows=500000</code> (stale stats!) &bull; <code>external merge Disk</code> (sort ran out of RAM) &bull; high <code>shared read</code> in <code>BUFFERS</code> (cold disk I/O instead of RAM cache).</p>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> SQL Optimization Checklist (Millions of Records)</h2>
+        <ol>
+          <li><strong>Run <code>EXPLAIN ANALYZE</code> first</strong> — measure instead of guessing.</li>
+          <li><strong>Keep predicates "sargable" (index-friendly):</strong> Wrapping an indexed column in a function like <code>WHERE YEAR(created_at) = 2026</code> breaks the B-Tree lookup! Rewrite as a clean range: <code>WHERE created_at &gt;= '2026-01-01' AND created_at &lt; '2027-01-01'</code>.</li>
+          <li><strong>Index foreign keys!</strong> Postgres does <em>not</em> auto-index FK columns — missing FK indexes make joins and parent deletes painfully slow.</li>
+          <li><strong>Drop <code>SELECT *</code>:</strong> Fetch only needed columns (saves RAM/network and enables Index-Only Scans).</li>
+          <li><strong>Filter early &amp; prefer <code>EXISTS</code></strong> over huge joins when you only need a yes/no existence check.</li>
+          <li><strong>Replace large <code>OFFSET</code> with keyset pagination</strong> (Section 9).</li>
+          <li><strong>Use partial indexes</strong> for tiny skewed subsets: <code>CREATE INDEX idx_pending ON orders (created_at) WHERE status = 'PENDING';</code> (100× smaller than indexing 100M historical <code>COMPLETED</code> rows!).</li>
+          <li><strong>Partition huge time-series tables</strong> (monthly partitions) so old data archives effortlessly.</li>
+          <li><strong>Batch big updates/deletes</strong> (1,000–5,000 rows per commit instead of locking 10M rows at once).</li>
+          <li><strong>Keep heavy analytics off OLTP:</strong> Route reporting to a read replica, ClickHouse, or OpenSearch.</li>
+        </ol>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> 100M Rows &amp; A Query Suddenly Becomes Slow — Investigation Playbook</h2>
+        <p><strong>Key mindset:</strong> A query that was 5 ms yesterday and 12 seconds today did <em>not</em> magically double in row count overnight. Something specific changed — find it systematically from fastest check to deepest:</p>
+        <ol>
+          <li><strong>Is it actually slow, or just WAITING on a lock?</strong> Check <code>pg_stat_activity</code> for <code>wait_event_type = 'Lock'</code>. One forgotten transaction or DDL migration can block 500 normal queries in line!</li>
+          <li><strong>Run <code>EXPLAIN (ANALYZE, BUFFERS)</code>:</strong> Did the planner suddenly flip from <em>Index Scan</em> to <em>Seq Scan</em>? Look for a massive gap between estimated and actual rows.</li>
+          <li><strong>Check stale stats &amp; bloat:</strong> After a huge bulk insert/delete, Postgres's planner histogram goes stale &rarr; run <code>ANALYZE table_name;</code>. Mass updates leave dead rows behind (check autovacuum lag &amp; table/index bloat).</li>
+          <li><strong>Check parameter / data skew:</strong> Did someone query a whale customer with 30M rows instead of a normal customer with 50 rows? (Or did a recent deploy drop an index / change a query filter?)</li>
+          <li><strong>Check hardware &amp; neighbors:</strong> Sudden CPU spike, RAM buffer-cache thrash (tons of disk reads), exhausted HikariCP connections, or a heavy analytics/backup job competing for disk I/O.</li>
+          <li><strong>Mitigate first, permanently fix second:</strong> Kill the blocking query, run <code>ANALYZE</code>, restore missing index with <code>CREATE INDEX CONCURRENTLY</code>, or cache/throttle before refactoring code.</li>
+        </ol>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> What Happens When Your Database Is Unavailable for 30 Seconds?</h2>
+        <p>In real cloud setups, a primary DB failover or maintenance patch takes <strong>10–30 seconds</strong>. Without safety rails, a 30-second blip triggers a domino effect that keeps your app crashed for <em>15 minutes</em> after the DB already came back!</p>
+        <div class="code-block">
+          <div class="code-header"><span>Without Protection vs With Protection</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">WITHOUT protection:
+  DB blips 30s --&gt; app threads hang 60s each --&gt; pool fills --&gt; clients retry 3×
+  --&gt; DB recovers at t=30s --&gt; immediately hit by 10× retry storm --&gt; crashes again!
+
+WITH protection (layer by layer):
+  1. Short timeouts (connect 500ms, query 2–5s) -&gt; threads free up quickly
+  2. Circuit breaker trips OPEN -&gt; fails fast with 503 + Retry-After (no queue pileup!)
+  3. Non-critical reads degrade to Redis cache (catalog/home still work!)
+  4. Critical writes return 503 cleanly (or accept idempotency key / async queue)
+  5. Jittered backoff retries spread reconnects gently when DB returns
+  6. Connection pool evicts dead sockets &amp; recovers automatically</pre>
+        </div>
+        <p><strong>Crucial distinction:</strong> Never pretend a <em>payment or order write</em> succeeded when the DB is down! Reject clearly (or accept into a durable queue like Kafka if your business flow supports async confirmation) and require <strong>idempotency keys</strong> so client retries never double-charge.</p>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Two Requests Update the Same Record — Race Conditions &amp; Locking</h2>
+        <p><strong>The Lost Update problem (in plain English):</strong> Your wallet has <strong>$100</strong>. You tap "Withdraw $30" on your phone and laptop at the exact same millisecond. Both requests read <code>$100</code>, subtract <code>$30</code> in memory, and write <code>$70</code> back. You got <strong>$60</strong> cash, yet your bank balance still says <strong>$70</strong> instead of <strong>$40</strong>!</p>
+        <div class="code-block">
+          <div class="code-header"><span>3 Proven Fixes — Pick the Simplest One That Fits!</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- Fix 1: Atomic Conditional UPDATE (FASTEST &amp; cleanest for single-row balance/stock!)
+UPDATE wallets
+SET balance = balance - 30
+WHERE id = 42 AND balance &gt;= 30
+RETURNING balance;
+-- DB locks row internally for microseconds!
+-- Request A updates 100 -&gt; 70 (1 row updated). Request B sees 70, updates 70 -&gt; 40!
+-- If balance were 20, 0 rows updated -&gt; cleanly reject "Insufficient funds".
+
+-- Fix 2: Optimistic Locking (BEST when conflicts are rare — e.g. editing a profile/doc)
+-- No lock held while user thinks! Checks version number on save:
+UPDATE products
+SET price = 29.99, version = version + 1
+WHERE id = 7 AND version = 5;
+-- 0 rows updated? Someone else saved first! Reload + retry OR return 409 Conflict.
+
+-- Fix 3: Pessimistic Locking (BEST for high-contention multi-step writes — tickets/transfers!)
+BEGIN;
+  SELECT balance FROM wallets WHERE id = 42 FOR UPDATE;  -- locks row until COMMIT!
+  -- safely check balance, insert ledger row, etc.
+  UPDATE wallets SET balance = balance - 30 WHERE id = 42;
+COMMIT;</pre>
+        </div>
+        <p><strong>Deadlock tip with <code>FOR UPDATE</code>:</strong> When transferring money between Account 10 and Account 2, always lock the <em>smaller ID first</em> (<code>2</code> then <code>10</code>) in every request — guarantees two opposing transfers can never deadlock!</p>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Transactions, ACID, Isolation Levels &amp; MVCC</h2>
+        <ul>
+          <li><strong>Atomicity ("All or Nothing"):</strong> Debit Alice + credit Bob succeed together, or neither happens.</li>
+          <li><strong>Consistency ("Rules Stay Valid"):</strong> Constraints, FKs, and checks never break across commit.</li>
+          <li><strong>Isolation ("No Stepping on Toes"):</strong> Controls what two overlapping transactions can see of each other:</li>
+          <li><strong>Durability ("Crash-Proof"):</strong> Once <code>COMMIT</code> replies OK, the Write-Ahead Log (WAL) keeps it safe even if power dies 1 ms later.</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Isolation Level</th><th>Dirty Read</th><th>Non-Repeatable Read</th><th>Phantom Read</th><th>Default In</th></tr></thead>
+            <tbody>
+              <tr><td><code>READ UNCOMMITTED</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Treated as Read Committed in Postgres</td></tr>
+              <tr><td><code>READ COMMITTED</code></td><td>No</td><td>Yes</td><td>Yes</td><td><strong>PostgreSQL default</strong></td></tr>
+              <tr><td><code>REPEATABLE READ</code></td><td>No</td><td>No</td><td>No (Postgres!) / Yes (ANSI)</td><td><strong>MySQL InnoDB default</strong></td></tr>
+              <tr><td><code>SERIALIZABLE</code></td><td>No</td><td>No</td><td>No</td><td>Strictest (apps must retry serialization conflicts)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Plain-English MVCC (Multi-Version Concurrency Control):</strong> Instead of erasing a row and locking readers out during an update, Postgres writes a <em>new version</em> of the row tagged with a transaction ID. Readers see the old snapshot; writers create the new one — so <strong>readers never block writers and writers never block readers!</strong> (<code>VACUUM</code> sweeps up old dead versions afterward.)</p>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> <code>EXISTS</code> vs <code>IN</code> &amp; The Famous <code>NOT IN</code> + <code>NULL</code> Trap</h2>
+        <p><strong>Think of <code>NULL</code> as a sealed mystery envelope.</strong> If someone asks <em>"Is 5 different from the number inside this mystery envelope?"</em>, the honest answer is <strong><code>UNKNOWN</code></strong> (not <code>TRUE</code>, not <code>FALSE</code>!). One single <code>UNKNOWN</code> inside a <code>NOT IN</code> list ruins the entire query:</p>
+        <div class="code-block">
+          <div class="code-header"><span>null_trap.sql</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="language-sql">-- Our sample employees table has manager_id values: [NULL, 1, 1, NULL, 4]
+-- SQL expands: WHERE id &lt;&gt; NULL AND id &lt;&gt; 1 AND id &lt;&gt; 4
+-- Since (id &lt;&gt; NULL) is UNKNOWN, the whole AND becomes UNKNOWN -&gt; ZERO ROWS RETURNED!!
+SELECT name FROM employees
+WHERE id NOT IN (SELECT manager_id FROM employees);   -- WRONG: returns empty set!
+
+-- SAFE FIX: Always prefer NOT EXISTS (or add WHERE manager_id IS NOT NULL)
+SELECT e.name FROM employees e
+WHERE NOT EXISTS (
+  SELECT 1 FROM employees m WHERE m.manager_id = e.id
+);
+-- Returns: Diya, Rohan, Kabir (employees who manage nobody!)</pre>
+        </div>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> <code>DELETE</code> vs <code>TRUNCATE</code> vs <code>DROP</code> &amp; <code>UNION</code> vs <code>UNION ALL</code></h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Command</th><th>Type</th><th>What Goes Away?</th><th><code>WHERE</code> Allowed?</th><th>Speed &amp; Rollback</th></tr></thead>
+            <tbody>
+              <tr><td><code>DELETE</code></td><td>DML</td><td>Only matching rows</td><td>Yes</td><td>Logs every row (slow on 10M rows); rollbackable</td></tr>
+              <tr><td><code>TRUNCATE</code></td><td>DDL</td><td>All rows (empty table stays)</td><td>No</td><td>Very fast (drops data pages); rollbackable in Postgres (NOT MySQL!)</td></tr>
+              <tr><td><code>DROP</code></td><td>DDL</td><td>Rows + table + indexes + constraints</td><td>No</td><td>Instant; rollbackable in Postgres (NOT MySQL!)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong><code>UNION</code> vs <code>UNION ALL</code>:</strong> Both stack two result sets vertically. <code>UNION</code> checks and removes duplicates (extra sort/hash work = slower). <code>UNION ALL</code> simply glues them together fast — always default to <code>UNION ALL</code> unless you genuinely need duplicates removed!</p>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> Safe Zero-Downtime Schema Migrations</h2>
+        <ul>
+          <li><strong>Building an index on 100M rows:</strong> Plain <code>CREATE INDEX</code> locks out all writes until it finishes (outage!). Use <code>CREATE INDEX CONCURRENTLY</code> in Postgres — builds in the background without blocking live users.</li>
+          <li><strong>Adding a <code>NOT NULL</code> constraint:</strong> Add the column nullable first &rarr; backfill in small batches &rarr; add <code>CHECK (col IS NOT NULL) NOT VALID</code> &rarr; run <code>VALIDATE CONSTRAINT</code> (no long table lock!).</li>
+          <li><strong>Renaming/dropping a column:</strong> Never rename live in one step while old app pods still query the old name! Use Expand &amp; Contract (add new column &rarr; write both &rarr; switch reads &rarr; drop old column in a later deploy).</li>
+        </ul>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> Quick Reference Q&amp;As</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Question</th><th>Clear, Plain-English Answer</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Why is <code>OFFSET 1000000</code> slow?</strong></td><td>The DB still scans, sorts, and throws away 1M rows just to give you 20. Replace with <strong>keyset/cursor pagination</strong> using a matching index <code>(created_at DESC, id DESC)</code> so lookups stay ~1 ms.</td></tr>
+              <tr><td><strong>Best way to find 2nd / Nth highest salary with ties?</strong></td><td>Use <code>DENSE_RANK() OVER (ORDER BY salary DESC)</code> — unlike <code>RANK()</code>, it doesn't skip rank numbers when two employees tie for 1st.</td></tr>
+              <tr><td><strong>Why did my <code>LEFT JOIN</code> drop unmatched rows?</strong></td><td>You probably filtered the right table in <code>WHERE</code> (which discards <code>NULL</code> rows). Move that condition into the <code>ON</code> clause.</td></tr>
+              <tr><td><strong>Why avoid <code>NOT IN (SELECT ...)</code>?</strong></td><td>A single <code>NULL</code> inside the subquery turns the entire filter into <code>UNKNOWN</code> and returns zero rows. Use <code>NOT EXISTS</code> instead.</td></tr>
+              <tr><td><strong>Why did <code>COUNT(*)</code> show <code>1</code> for an empty department?</strong></td><td><code>LEFT JOIN</code> emits 1 row with <code>NULL</code> on the employee side, and <code>COUNT(*)</code> counts the row. Use <code>COUNT(e.id)</code> so <code>NULL</code>s count as <code>0</code>.</td></tr>
+              <tr><td><strong>Why can't I use a <code>SELECT</code> alias in <code>WHERE</code>?</strong></td><td>Logical execution runs <code>WHERE</code> (step 2) before <code>SELECT</code> (step 5), so the alias doesn't exist yet. Aliases work in <code>ORDER BY</code> (step 7).</td></tr>
+              <tr><td><strong>Optimistic vs Pessimistic locking?</strong></td><td>Optimistic (<code>version</code> column) holds no lock and checks on save — great when clashes are rare. Pessimistic (<code>FOR UPDATE</code>) locks the row immediately — great for high-contention tickets/wallets.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–5</strong>
+            <span>Schema, execution order, normalization, WHERE/HAVING &amp; JOINs</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 6–9</strong>
+            <span>Salaries, dept grouping, deduplication &amp; keyset pagination</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 10–12</strong>
+            <span>Self-joins, anti-joins, M:N order queries &amp; window functions</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 13–14</strong>
+            <span>B-Tree &amp; composite indexes, EXPLAIN ANALYZE &amp; optimization</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 15–18</strong>
+            <span>100M-row debugging, DB outages, race conditions &amp; ACID/MVCC</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 19–22</strong>
+            <span>NULL traps, DDL commands, zero-downtime migrations &amp; review</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Practice Exercises -->
+      <section class="card" id="practice-queries">
+        <h2>Practice Queries to Write From Scratch</h2>
+        <ol class="project-list">
+          <li><strong>1. 3rd Highest per Dept</strong><span><code>DENSE_RANK()</code> + <code>PARTITION BY dept_id</code></span></li>
+          <li><strong>2. Consecutive Login Days</strong><span><code>LAG()</code> or <code>date - ROW_NUMBER()</code></span></li>
+          <li><strong>3. Inactive Customers (90d)</strong><span><code>NOT EXISTS</code> with date range</span></li>
+          <li><strong>4. Top-Selling Product/Month</strong><span>Join <code>orders</code> + <code>order_items</code> + window rank</span></li>
+          <li><strong>5. Manager Hierarchy Count</strong><span>Self-join / Recursive CTE</span></li>
+          <li><strong>6. Fix a Slow OFFSET Query</strong><span>Convert to cursor <code>(created_at, id)</code> + index</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Self-contained SQL &amp; Databases Guide</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>
