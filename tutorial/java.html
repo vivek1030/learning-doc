@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: Core Java — Complete Guide</title>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --surface: #ffffff;
+      --surface-alt: #f3f4f6;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --text-muted: #4b5563;
+      --heading: #111827;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --header-bg: #111827;
+      --header-text: #ffffff;
+      --header-muted: #d1d5db;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --code-header-bg: #1e293b;
+      --inline-code-bg: #f3f4f6;
+      --inline-code-text: #b91c1c;
+      --rule-bg: #eff6ff;
+      --rule-border: #3b82f6;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      --sidebar-w: 280px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1f2937;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --heading: #f9fafb;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --header-bg: #030712;
+      --header-text: #f9fafb;
+      --header-muted: #9ca3af;
+      --code-bg: #030712;
+      --code-text: #e2e8f0;
+      --code-header-bg: #111827;
+      --inline-code-bg: #1f2937;
+      --inline-code-text: #fca5a5;
+      --rule-bg: rgba(59, 130, 246, 0.12);
+      --rule-border: #60a5fa;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 1.5rem;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      z-index: 1000;
+      transition: width 0.1s linear;
+    }
+
+    header.site-header {
+      background-color: var(--header-bg);
+      color: var(--header-text);
+      padding: 1.75rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .back-link {
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f9fafb;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    #toc-toggle {
+      display: none;
+    }
+
+    header.site-header h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0.4rem 0 0;
+      color: var(--header-muted);
+      max-width: 68ch;
+      font-size: 1rem;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #bfdbfe;
+      border: 1px solid rgba(147, 197, 253, 0.25);
+    }
+
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 2rem;
+      padding: 1.5rem;
+      align-items: start;
+    }
+
+    aside.sidebar {
+      position: sticky;
+      top: 1rem;
+      max-height: calc(100vh - 2rem);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 0.9rem 1rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 0.55rem;
+    }
+
+    #toc-search {
+      width: 100%;
+      padding: 0.45rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    #toc-search:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    nav.toc-nav {
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+
+    nav.toc-nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    nav.toc-nav a {
+      display: block;
+      padding: 0.34rem 0.6rem;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      line-height: 1.35;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    nav.toc-nav a:hover {
+      background: var(--surface-alt);
+      color: var(--heading);
+    }
+
+    nav.toc-nav a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    nav.toc-nav li.hidden {
+      display: none;
+    }
+
+    main {
+      display: grid;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    section.card h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.3rem;
+      color: var(--heading);
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.55rem;
+    }
+
+    .sec-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.1rem 0.45rem;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    section.card h3 {
+      margin: 1.2rem 0 0.4rem;
+      font-size: 1.02rem;
+      color: var(--heading);
+    }
+
+    p {
+      margin: 0.5rem 0;
+    }
+
+    ul, ol {
+      margin: 0.5rem 0;
+      padding-left: 1.35rem;
+    }
+
+    li {
+      margin-bottom: 0.3rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    :not(pre) > code {
+      background: var(--inline-code-bg);
+      color: var(--inline-code-text);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+
+    .code-block {
+      margin: 0.85rem 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--code-bg);
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.38rem 0.85rem;
+      background: var(--code-header-bg);
+      color: #94a3b8;
+      font-size: 0.78rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 0.18rem 0.55rem;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .copy-btn.copied {
+      background: #059669;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 0.95rem 1rem;
+      overflow-x: auto;
+      color: var(--code-text);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      tab-size: 4;
+    }
+
+    .callout {
+      margin: 0.85rem 0 0;
+      padding: 0.75rem 1rem;
+      background: var(--rule-bg);
+      border-left: 3px solid var(--rule-border);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.93rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0.85rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--heading);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    td.center, th.center {
+      text-align: center;
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .roadmap-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .roadmap-week {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .roadmap-item strong {
+      display: block;
+      margin: 0.15rem 0;
+      color: var(--heading);
+      font-size: 0.95rem;
+    }
+
+    .roadmap-item span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .project-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+      list-style: none;
+      padding: 0;
+      margin: 0.75rem 0 0;
+    }
+
+    .project-list li {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      margin: 0;
+    }
+
+    .project-list strong {
+      display: block;
+      color: var(--heading);
+    }
+
+    .project-list span {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Syntax Highlighting */
+    .tok-kw { color: #c084fc; font-weight: 500; }
+    .tok-type { color: #38bdf8; }
+    .tok-str { color: #86efac; }
+    .tok-num { color: #fbbf24; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+    .tok-ann { color: #f472b6; }
+
+    #back-to-top {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--heading);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      font-size: 1.1rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+    }
+
+    #back-to-top.show {
+      display: flex;
+    }
+
+    footer {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.5rem 2.5rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+      }
+
+      #toc-toggle {
+        display: inline-block;
+      }
+
+      aside.sidebar {
+        position: static;
+        max-height: none;
+        display: none;
+      }
+
+      aside.sidebar.open {
+        display: flex;
+        max-height: 60vh;
+      }
+
+      section.card {
+        padding: 1.1rem 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">Dark Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: Core Java</h1>
+      <p class="subtitle">A complete, end-to-end Core Java tutorial in a single page — every essential topic with concise, runnable examples, comparison tables, and interview quick reference.</p>
+      <div class="meta-badges">
+        <span class="badge">35 Sections</span>
+        <span class="badge">Java 21 Features</span>
+        <span class="badge">Runnable Examples</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. Basics &amp; Syntax</a></li>
+          <li><a href="#s2">2. Variables, Data Types &amp; Wrappers</a></li>
+          <li><a href="#s3">3. Operators</a></li>
+          <li><a href="#s4">4. Control Flow</a></li>
+          <li><a href="#s5">5. Arrays &amp; Varargs</a></li>
+          <li><a href="#s6">6. Strings</a></li>
+          <li><a href="#s7">7. OOP — Classes &amp; Objects</a></li>
+          <li><a href="#s8">8. OOP — 4 Pillars</a></li>
+          <li><a href="#s9">9. Keywords</a></li>
+          <li><a href="#s10">10. Access Modifiers</a></li>
+          <li><a href="#s11">11. Packages &amp; Imports</a></li>
+          <li><a href="#s12">12. Object Class Methods</a></li>
+          <li><a href="#s13">13. Inner Classes</a></li>
+          <li><a href="#s14">14. Enums</a></li>
+          <li><a href="#s15">15. Interfaces &amp; Functional Interfaces</a></li>
+          <li><a href="#s16">16. Abstract Classes vs Interfaces</a></li>
+          <li><a href="#s17">17. Exceptions</a></li>
+          <li><a href="#s18">18. Generics</a></li>
+          <li><a href="#s19">19. Collections Framework</a></li>
+          <li><a href="#s20">20. Comparable &amp; Comparator</a></li>
+          <li><a href="#s21">21. Iterator</a></li>
+          <li><a href="#s22">22. Lambda Expressions</a></li>
+          <li><a href="#s23">23. Streams API</a></li>
+          <li><a href="#s24">24. Optional</a></li>
+          <li><a href="#s25">25. Date &amp; Time API</a></li>
+          <li><a href="#s26">26. Regular Expressions</a></li>
+          <li><a href="#s27">27. File I/O &amp; NIO</a></li>
+          <li><a href="#s28">28. Serialization</a></li>
+          <li><a href="#s29">29. Multithreading Basics</a></li>
+          <li><a href="#s30">30. Concurrency Utilities</a></li>
+          <li><a href="#s31">31. Annotations</a></li>
+          <li><a href="#s32">32. Reflection</a></li>
+          <li><a href="#s33">33. JVM, Memory &amp; GC</a></li>
+          <li><a href="#s34">34. Modern Java Features</a></li>
+          <li><a href="#s35">35. Interview Essentials</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#mini-projects">Mini Projects to Practice</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> Basics &amp; Syntax</h2>
+        <div class="code-block">
+          <div class="code-header"><span>HelloWorld.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java!");
+    }
+}</code></pre>
+        </div>
+        <ul>
+          <li><strong>Class name</strong> must match the filename for a <code>public</code> class.</li>
+          <li><code>main</code> is the JVM entry point.</li>
+          <li>Compile: <code>javac HelloWorld.java</code> &rarr; Run: <code>java HelloWorld</code></li>
+        </ul>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Variables, Data Types &amp; Wrappers</h2>
+        <div class="code-block">
+          <div class="code-header"><span>DataTypes.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public class DataTypes {
+    public static void main(String[] args) {
+        // Primitives
+        byte b = 127;              // 1 byte
+        short s = 32000;           // 2 bytes
+        int i = 100_000;           // 4 bytes
+        long l = 8_000_000_000L;   // 8 bytes
+        float f = 3.14f;           // 4 bytes
+        double d = 3.14159;        // 8 bytes
+        char c = 'A';              // 2 bytes
+        boolean flag = true;       // logical true/false
+
+        // Wrappers
+        Integer boxed = 42;        // autoboxing
+        int unboxed = boxed;       // unboxing
+        Integer parsed = Integer.parseInt("123");
+        Double dbl = Double.valueOf("3.14");
+
+        // Constants
+        final double PI = 3.14159;
+    }
+}</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Wrapper classes:</strong> <code>Byte</code>, <code>Short</code>, <code>Integer</code>, <code>Long</code>, <code>Float</code>, <code>Double</code>, <code>Character</code>, <code>Boolean</code>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Operators</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Operators.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public class Operators {
+    public static void main(String[] args) {
+        int a = 10, b = 3;
+
+        // Arithmetic
+        System.out.println(a + b);  // 13
+        System.out.println(a / b);  // 3
+        System.out.println(a % b);  // 1
+
+        // Relational
+        System.out.println(a &gt; b);  // true
+        System.out.println(a == b); // false
+
+        // Logical
+        System.out.println(a &gt; 5 &amp;&amp; b &lt; 5);  // true
+        System.out.println(a &gt; 5 || b &gt; 5);  // true
+        System.out.println(!(a &gt; 5));        // false
+
+        // Bitwise
+        System.out.println(5 &amp; 3);  // 1
+        System.out.println(5 | 3);  // 7
+        System.out.println(5 ^ 3);  // 6
+        System.out.println(~5);     // -6
+        System.out.println(5 &lt;&lt; 1); // 10
+        System.out.println(5 &gt;&gt; 1); // 2
+
+        // Increment
+        int x = 5;
+        System.out.println(x++);  // 5, x=6
+        System.out.println(++x);  // 7
+
+        // Ternary
+        String r = (a &gt; b) ? "a" : "b";
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Control Flow</h2>
+        <div class="code-block">
+          <div class="code-header"><span>ControlFlow.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public class ControlFlow {
+    public static void main(String[] args) {
+        int score = 85;
+
+        // if-else
+        if (score &gt;= 90) System.out.println("A");
+        else if (score &gt;= 80) System.out.println("B");
+        else System.out.println("C");
+
+        // switch (traditional)
+        int day = 2;
+        switch (day) {
+            case 1: System.out.println("Mon"); break;
+            case 2: System.out.println("Tue"); break;
+            default: System.out.println("Other");
+        }
+
+        // switch expression (Java 14+)
+        String type = switch (day) {
+            case 1, 7 -&gt; "Weekend";
+            case 2, 3, 4, 5, 6 -&gt; "Weekday";
+            default -&gt; "Invalid";
+        };
+
+        // for
+        for (int i = 1; i &lt;= 3; i++) System.out.print(i + " ");
+
+        // while
+        int n = 3;
+        while (n &gt; 0) { System.out.print(n-- + " "); }
+
+        // do-while (runs at least once)
+        int k = 0;
+        do { System.out.print(k++ + " "); } while (k &lt; 3);
+
+        // for-each
+        int[] arr = {1, 2, 3};
+        for (int v : arr) System.out.print(v + " ");
+
+        // break / continue
+        for (int i = 0; i &lt; 5; i++) {
+            if (i == 2) continue;   // skip
+            if (i == 4) break;      // exit
+            System.out.print(i + " ");
+        }
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Arrays &amp; Varargs</h2>
+        <div class="code-block">
+          <div class="code-header"><span>ArrayDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.Arrays;
+
+public class ArrayDemo {
+    // Varargs
+    static int sum(int... nums) {
+        int total = 0;
+        for (int n : nums) total += n;
+        return total;
+    }
+
+    public static void main(String[] args) {
+        // 1D
+        int[] arr = {5, 2, 8, 1};
+        Arrays.sort(arr);
+        System.out.println(Arrays.toString(arr));
+
+        // 2D
+        int[][] matrix = {{1, 2}, {3, 4}};
+        for (int[] row : matrix)
+            for (int v : row)
+                System.out.print(v + " ");
+
+        // Jagged array
+        int[][] jagged = new int[3][];
+        jagged[0] = new int[]{1};
+        jagged[1] = new int[]{2, 3};
+
+        // Varargs
+        System.out.println(sum(1, 2, 3, 4));  // 10
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Strings</h2>
+        <div class="code-block">
+          <div class="code-header"><span>StringDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public class StringDemo {
+    public static void main(String[] args) {
+        String s = "Hello World";
+
+        // Common methods
+        System.out.println(s.length());                        // 11
+        System.out.println(s.charAt(0));                       // H
+        System.out.println(s.substring(0, 5));                 // Hello
+        System.out.println(s.toUpperCase());                   // HELLO WORLD
+        System.out.println(s.toLowerCase());                   // hello world
+        System.out.println(s.contains("World"));               // true
+        System.out.println(s.startsWith("He"));                // true
+        System.out.println(s.endsWith("ld"));                  // true
+        System.out.println(s.indexOf("o"));                    // 4
+        System.out.println(s.replace("World", "Java"));        // Hello Java
+        System.out.println(s.trim());
+        System.out.println(s.split(" ")[0]);                   // Hello
+        System.out.println(s.equals("Hello World"));           // true
+        System.out.println(s.equalsIgnoreCase("HELLO WORLD")); // true
+        System.out.println("  ".isBlank());                    // true
+        System.out.println(String.join("-", "a", "b"));        // a-b
+
+        // String immutability
+        String a = "abc";
+        a.concat("def");        // "abcdef" discarded
+        System.out.println(a);  // abc
+
+        // StringBuilder (fast, mutable)
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i &lt; 5; i++) sb.append(i).append(",");
+        System.out.println(sb);  // 0,1,2,3,4,
+
+        // StringBuffer (thread-safe)
+        StringBuffer sbf = new StringBuffer("Hi");
+        sbf.append(" there");
+
+        // String pool
+        String x = "hi";
+        String y = "hi";
+        System.out.println(x == y);       // true (pool)
+        String z = new String("hi");
+        System.out.println(x == z);       // false (new object)
+        System.out.println(x.equals(z));  // true
+    }
+}</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Rule:</strong> Use <code>StringBuilder</code> in loops, <code>String</code> for constants, and <code>StringBuffer</code> when thread safety is required.
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> OOP — Classes &amp; Objects</h2>
+        <div class="code-block">
+          <div class="code-header"><span>OOPDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">class Student {
+    // Fields (encapsulation)
+    private String name;
+    private int age;
+
+    // Static field
+    private static int totalStudents = 0;
+
+    // Constructor
+    public Student(String name, int age) {
+        this.name = name;
+        this.age = age;
+        totalStudents++;
+    }
+
+    // Copy constructor
+    public Student(Student other) {
+        this(other.name, other.age);
+    }
+
+    // Getters / Setters
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public int getAge() { return age; }
+
+    // Instance method
+    public void display() {
+        System.out.println(name + ", " + age);
+    }
+
+    // Static method
+    public static int getTotalStudents() { return totalStudents; }
+}
+
+public class OOPDemo {
+    public static void main(String[] args) {
+        Student s1 = new Student("Alice", 20);
+        Student s2 = new Student(s1);
+        s1.display();
+        System.out.println("Total: " + Student.getTotalStudents());
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> OOP — 4 Pillars</h2>
+
+        <h3>8.1 Encapsulation</h3>
+        <div class="code-block">
+          <div class="code-header"><span>Account.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">class Account {
+    private double balance;
+    public double getBalance() { return balance; }
+    public void deposit(double amt) {
+        if (amt &gt; 0) balance += amt;
+    }
+}</code></pre>
+        </div>
+
+        <h3>8.2 Inheritance</h3>
+        <div class="code-block">
+          <div class="code-header"><span>Inheritance.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">class Animal {
+    void sound() { System.out.println("Some sound"); }
+}
+
+class Dog extends Animal {
+    @Override
+    void sound() { System.out.println("Woof"); }
+    void fetch() { System.out.println("Fetching"); }
+}</code></pre>
+        </div>
+
+        <h3>8.3 Polymorphism</h3>
+        <div class="code-block">
+          <div class="code-header"><span>Poly.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Compile-time (overloading)
+class MathUtil {
+    int add(int a, int b) { return a + b; }
+    double add(double a, double b) { return a + b; }
+    int add(int a, int b, int c) { return a + b + c; }
+}
+
+// Runtime (overriding)
+public class Poly {
+    public static void main(String[] args) {
+        Animal a = new Dog();  // upcasting
+        a.sound();             // Woof (runtime)
+    }
+}</code></pre>
+        </div>
+
+        <h3>8.4 Abstraction</h3>
+        <div class="code-block">
+          <div class="code-header"><span>Abstraction.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">abstract class Shape {
+    abstract double area();
+    void info() { System.out.println("Area = " + area()); }
+}
+
+class Circle extends Shape {
+    double r;
+    Circle(double r) { this.r = r; }
+    @Override double area() { return Math.PI * r * r; }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Keywords</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Keywords.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public class Keywords {
+    static int staticVar = 10;       // shared across instances
+    final int FINAL_VAR = 100;       // constant
+    String name = "A";
+
+    static { System.out.println("Static block"); }  // runs once on load
+
+    Keywords() {
+        // this() — call another constructor
+        this("default");
+    }
+
+    Keywords(String name) {
+        this.name = name;             // this — refers to current object
+    }
+
+    void show() {
+        System.out.println(this.name);
+    }
+
+    public static void main(String[] args) {
+        Object o = "hello";
+        if (o instanceof String s) {  // pattern matching
+            System.out.println(s.length());
+        }
+    }
+}
+
+class Base { void greet() { System.out.println("Base"); } }
+class Child extends Base {
+    @Override void greet() {
+        super.greet();                // super — parent method
+        System.out.println("Child");
+    }
+}</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Keyword</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>static</code></td><td>Belongs to the class, not an instance</td></tr>
+              <tr><td><code>final</code></td><td>Constant / cannot override / cannot inherit</td></tr>
+              <tr><td><code>this</code></td><td>Refers to the current object</td></tr>
+              <tr><td><code>super</code></td><td>Refers to the parent class</td></tr>
+              <tr><td><code>instanceof</code></td><td>Checks object type at runtime</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Access Modifiers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Modifier</th>
+                <th class="center">Same Class</th>
+                <th class="center">Same Package</th>
+                <th class="center">Subclass</th>
+                <th class="center">Anywhere</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>private</code></td>
+                <td class="center">&#x2705;</td>
+                <td class="center">&#x274C;</td>
+                <td class="center">&#x274C;</td>
+                <td class="center">&#x274C;</td>
+              </tr>
+              <tr>
+                <td><em>default</em></td>
+                <td class="center">&#x2705;</td>
+                <td class="center">&#x2705;</td>
+                <td class="center">&#x274C;</td>
+                <td class="center">&#x274C;</td>
+              </tr>
+              <tr>
+                <td><code>protected</code></td>
+                <td class="center">&#x2705;</td>
+                <td class="center">&#x2705;</td>
+                <td class="center">&#x2705;</td>
+                <td class="center">&#x274C;</td>
+              </tr>
+              <tr>
+                <td><code>public</code></td>
+                <td class="center">&#x2705;</td>
+                <td class="center">&#x2705;</td>
+                <td class="center">&#x2705;</td>
+                <td class="center">&#x2705;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Packages &amp; Imports</h2>
+        <div class="code-block">
+          <div class="code-header"><span>User.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">package com.myapp.models;
+
+import java.util.List;
+import java.util.*;                // wildcard
+import static java.lang.Math.PI;   // static import
+import static java.lang.Math.*;    // static wildcard
+
+public class User { }</code></pre>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Object Class Methods</h2>
+        <div class="code-block">
+          <div class="code-header"><span>ObjectDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">class Person {
+    String name;
+    int age;
+
+    Person(String name, int age) { this.name = name; this.age = age; }
+
+    @Override public String toString() { return name + " (" + age + ")"; }
+
+    @Override public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Person p)) return false;
+        return age == p.age &amp;&amp; name.equals(p.name);
+    }
+
+    @Override public int hashCode() { return 31 * name.hashCode() + age; }
+}
+
+public class ObjectDemo {
+    public static void main(String[] args) {
+        Person p1 = new Person("A", 20);
+        Person p2 = new Person("A", 20);
+        System.out.println(p1.equals(p2));                  // true
+        System.out.println(p1.hashCode() == p2.hashCode()); // true
+        System.out.println(p1);                             // uses toString()
+    }
+}</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Contract:</strong> If <code>a.equals(b)</code> is <code>true</code>, then <code>a.hashCode() == b.hashCode()</code> must also be <code>true</code>.
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Inner Classes</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Outer.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public class Outer {
+    private int x = 10;
+
+    // Member inner
+    class Inner {
+        void show() { System.out.println(x); }
+    }
+
+    // Static nested
+    static class StaticNested {
+        void show() { System.out.println("Static nested"); }
+    }
+
+    void method() {
+        // Local
+        class Local { void show() { System.out.println("Local"); } }
+        new Local().show();
+
+        // Anonymous
+        Runnable r = new Runnable() {
+            public void run() { System.out.println("Anonymous"); }
+        };
+        r.run();
+    }
+
+    public static void main(String[] args) {
+        Outer o = new Outer();
+        Outer.Inner in = o.new Inner();
+        in.show();
+        new Outer.StaticNested().show();
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Enums</h2>
+        <div class="code-block">
+          <div class="code-header"><span>EnumDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">enum Day {
+    MON, TUE, WED, THU, FRI, SAT, SUN;
+
+    boolean isWeekend() { return this == SAT || this == SUN; }
+}
+
+enum Status {
+    SUCCESS(200), NOT_FOUND(404), ERROR(500);
+
+    private final int code;
+    Status(int code) { this.code = code; }
+    int getCode() { return code; }
+}
+
+public class EnumDemo {
+    public static void main(String[] args) {
+        Day d = Day.SAT;
+        System.out.println(d.isWeekend());         // true
+        System.out.println(d.name());              // SAT
+        System.out.println(d.ordinal());           // 5
+
+        for (Day day : Day.values()) System.out.print(day + " ");
+        System.out.println(Day.valueOf("MON"));    // MON
+
+        System.out.println(Status.ERROR.getCode()); // 500
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> Interfaces (Advanced) &amp; Functional Interfaces</h2>
+        <div class="code-block">
+          <div class="code-header"><span>InterfaceDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">interface Vehicle {
+    void start();                                            // abstract
+    default void stop() { System.out.println("Stopped"); }   // default
+    static void info() { System.out.println("Vehicle"); }    // static
+}
+
+@FunctionalInterface
+interface Calculator { int operate(int a, int b); }
+
+public class InterfaceDemo {
+    public static void main(String[] args) {
+        Vehicle v = () -&gt; System.out.println("Car started"); // lambda
+        v.start();
+        v.stop();
+        Vehicle.info();
+
+        Calculator add = (a, b) -&gt; a + b;
+        Calculator mul = (a, b) -&gt; a * b;
+        System.out.println(add.operate(2, 3));  // 5
+        System.out.println(mul.operate(2, 3));  // 6
+    }
+}</code></pre>
+        </div>
+        <h3>Built-in Functional Interfaces</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Interface</th><th>Method</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Function&lt;T,R&gt;</code></td><td><code>apply</code></td><td>T &rarr; R</td></tr>
+              <tr><td><code>Predicate&lt;T&gt;</code></td><td><code>test</code></td><td>T &rarr; boolean</td></tr>
+              <tr><td><code>Supplier&lt;T&gt;</code></td><td><code>get</code></td><td>() &rarr; T</td></tr>
+              <tr><td><code>Consumer&lt;T&gt;</code></td><td><code>accept</code></td><td>T &rarr; void</td></tr>
+              <tr><td><code>BiFunction&lt;T,U,R&gt;</code></td><td><code>apply</code></td><td>(T, U) &rarr; R</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Abstract Classes vs Interfaces</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Feature</th><th>Abstract Class</th><th>Interface</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Fields</td><td>Any</td><td><code>public static final</code> only</td></tr>
+              <tr><td>Constructors</td><td>&#x2705;</td><td>&#x274C;</td></tr>
+              <tr><td>Methods</td><td>Abstract + concrete</td><td>Abstract + default + static (+ private)</td></tr>
+              <tr><td>Multiple inheritance</td><td>&#x274C;</td><td>&#x2705;</td></tr>
+              <tr><td>When to use</td><td>Shared state/code</td><td>Capability/contract</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>ShapeDrawable.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">abstract class Shape {
+    abstract double area();
+    void show() { System.out.println("Area: " + area()); }
+}
+
+interface Drawable { void draw(); }
+
+class Circle extends Shape implements Drawable {
+    double r;
+    Circle(double r) { this.r = r; }
+    @Override double area() { return Math.PI * r * r; }
+    @Override public void draw() { System.out.println("O"); }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Exceptions</h2>
+        <div class="code-block">
+          <div class="code-header"><span>ExceptionDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Custom checked exception
+class InsufficientBalanceException extends Exception {
+    InsufficientBalanceException(String msg) { super(msg); }
+}
+
+// Custom unchecked exception
+class InvalidAgeException extends RuntimeException {
+    InvalidAgeException(String msg) { super(msg); }
+}
+
+public class ExceptionDemo {
+    static void withdraw(double bal, double amt) throws InsufficientBalanceException {
+        if (amt &gt; bal) throw new InsufficientBalanceException("Low balance");
+        System.out.println("Withdrawn: " + amt);
+    }
+
+    public static void main(String[] args) {
+        try {
+            withdraw(100, 500);
+        } catch (InsufficientBalanceException e) {
+            System.out.println("Caught: " + e.getMessage());
+        } finally {
+            System.out.println("Cleanup");
+        }
+
+        // Multi-catch
+        try {
+            int[] a = new int[2];
+            a[5] = 10;
+        } catch (ArrayIndexOutOfBoundsException | NullPointerException e) {
+            System.out.println("Error: " + e.getClass().getSimpleName());
+        }
+
+        // try-with-resources
+        try (var reader = new java.io.StringReader("hi")) {
+            System.out.println(reader.read());
+        } catch (Exception e) { }
+
+        // Nested try
+        try {
+            try { throw new RuntimeException("inner"); }
+            finally { System.out.println("inner finally"); }
+        } catch (RuntimeException e) { System.out.println("outer catch"); }
+    }
+}</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Hierarchy:</strong> <code>Throwable</code> &rarr; <code>Error</code>, <code>Exception</code> &rarr; <code>RuntimeException</code> (unchecked) &amp; others (checked).
+        </div>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Generics</h2>
+        <div class="code-block">
+          <div class="code-header"><span>GenericsDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.List;
+
+// Generic class
+class Box&lt;T&gt; {
+    private T value;
+    void set(T v) { value = v; }
+    T get() { return value; }
+}
+
+// Bounded type
+class NumberBox&lt;T extends Number&gt; {
+    T value;
+    double asDouble() { return value.doubleValue(); }
+}
+
+// Generic method &amp; wildcards
+class Util {
+    static &lt;T&gt; void printArray(T[] arr) {
+        for (T t : arr) System.out.print(t + " ");
+    }
+
+    static void printList(List&lt;?&gt; list) { }
+    static void sumList(List&lt;? extends Number&gt; list) { }
+    static void addInt(List&lt;? super Integer&gt; list) { }
+}
+
+public class GenericsDemo {
+    public static void main(String[] args) {
+        Box&lt;String&gt; b = new Box&lt;&gt;();
+        b.set("Hello");
+        System.out.println(b.get());
+
+        NumberBox&lt;Integer&gt; nb = new NumberBox&lt;&gt;();
+        nb.value = 5;
+        System.out.println(nb.asDouble());
+
+        Util.printArray(new Integer[]{1, 2, 3});
+    }
+}</code></pre>
+        </div>
+        <div class="callout">
+          <strong>PECS Principle:</strong> <code>? extends T</code> (Producer Extends) | <code>? super T</code> (Consumer Super).
+        </div>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> Collections Framework</h2>
+        <div class="code-block">
+          <div class="code-header"><span>CollectionsDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.*;
+
+public class CollectionsDemo {
+    public static void main(String[] args) {
+        // LIST
+        List&lt;String&gt; list = new ArrayList&lt;&gt;();
+        list.add("A"); list.add("B"); list.add("A");
+        System.out.println(list.get(0));
+        System.out.println(list.contains("B"));
+        list.remove("A");
+
+        LinkedList&lt;String&gt; ll = new LinkedList&lt;&gt;();
+        ll.addFirst("X"); ll.addLast("Y");
+
+        // SET
+        Set&lt;Integer&gt; set = new HashSet&lt;&gt;();              // no order
+        set.add(1); set.add(2); set.add(1);
+        System.out.println(set);                         // [1, 2]
+
+        Set&lt;Integer&gt; linkedSet = new LinkedHashSet&lt;&gt;();  // insertion order
+        Set&lt;Integer&gt; treeSet = new TreeSet&lt;&gt;();          // sorted
+
+        // QUEUE / DEQUE
+        Queue&lt;Integer&gt; q = new LinkedList&lt;&gt;();
+        q.offer(1); q.offer(2);
+        System.out.println(q.poll());                    // 1
+
+        Deque&lt;Integer&gt; dq = new ArrayDeque&lt;&gt;();
+        dq.addFirst(1); dq.addLast(2);
+
+        PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;(); // min-heap
+        pq.offer(5); pq.offer(1); pq.offer(3);
+        System.out.println(pq.poll());                     // 1
+
+        // MAP
+        Map&lt;String, Integer&gt; map = new HashMap&lt;&gt;();
+        map.put("A", 1); map.put("B", 2);
+        System.out.println(map.get("A"));
+        System.out.println(map.getOrDefault("Z", 0));
+        map.forEach((k, v) -&gt; System.out.println(k + "=" + v));
+
+        TreeMap&lt;String, Integer&gt; tm = new TreeMap&lt;&gt;();             // sorted keys
+        LinkedHashMap&lt;String, Integer&gt; lhm = new LinkedHashMap&lt;&gt;(); // insertion order
+
+        // Utility class
+        Collections.sort(list);
+        Collections.reverse(list);
+        Collections.max(set);
+    }
+}</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Type</th><th>Order</th><th class="center">Duplicates</th><th>Null</th><th>Use Case</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ArrayList</code></td><td>Insertion</td><td class="center">&#x2705;</td><td>&#x2705;</td><td>Fast random access</td></tr>
+              <tr><td><code>LinkedList</code></td><td>Insertion</td><td class="center">&#x2705;</td><td>&#x2705;</td><td>Fast insert/delete</td></tr>
+              <tr><td><code>HashSet</code></td><td>None</td><td class="center">&#x274C;</td><td>&#x2705; (1)</td><td>Fast lookup</td></tr>
+              <tr><td><code>LinkedHashSet</code></td><td>Insertion</td><td class="center">&#x274C;</td><td>&#x2705; (1)</td><td>Order + uniqueness</td></tr>
+              <tr><td><code>TreeSet</code></td><td>Sorted</td><td class="center">&#x274C;</td><td>&#x274C;</td><td>Sorted unique</td></tr>
+              <tr><td><code>HashMap</code></td><td>None</td><td class="center">Keys &#x274C;</td><td>1 null key</td><td>Fast KV lookup</td></tr>
+              <tr><td><code>TreeMap</code></td><td>Sorted keys</td><td class="center">Keys &#x274C;</td><td>&#x274C;</td><td>Sorted KV</td></tr>
+              <tr><td><code>PriorityQueue</code></td><td>Heap</td><td class="center">&#x2705;</td><td>&#x274C;</td><td>Min/max heap</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Comparable &amp; Comparator</h2>
+        <div class="code-block">
+          <div class="code-header"><span>SortDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.*;
+
+class Employee implements Comparable&lt;Employee&gt; {
+    String name;
+    int salary;
+
+    Employee(String n, int s) { name = n; salary = s; }
+
+    String getName() { return name; }
+    int getSalary() { return salary; }
+
+    // Natural ordering by salary
+    @Override public int compareTo(Employee e) {
+        return Integer.compare(this.salary, e.salary);
+    }
+
+    @Override public String toString() { return name + ":" + salary; }
+}
+
+public class SortDemo {
+    public static void main(String[] args) {
+        List&lt;Employee&gt; list = new ArrayList&lt;&gt;(List.of(
+            new Employee("A", 5000),
+            new Employee("B", 3000),
+            new Employee("C", 7000)
+        ));
+
+        Collections.sort(list);  // uses compareTo
+        System.out.println(list);
+
+        // Comparator — custom ordering
+        list.sort(Comparator.comparing(e -&gt; e.name));
+        list.sort(Comparator.comparingInt((Employee e) -&gt; e.salary).reversed());
+        list.sort(Comparator.comparing(Employee::getName)
+                            .thenComparingInt(Employee::getSalary));
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> Iterator</h2>
+        <div class="code-block">
+          <div class="code-header"><span>IteratorDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.*;
+
+public class IteratorDemo {
+    public static void main(String[] args) {
+        List&lt;String&gt; list = new ArrayList&lt;&gt;(List.of("A", "B", "C"));
+
+        // Iterator
+        Iterator&lt;String&gt; it = list.iterator();
+        while (it.hasNext()) {
+            String s = it.next();
+            if (s.equals("B")) it.remove();  // safe removal
+        }
+
+        // ListIterator (bidirectional)
+        ListIterator&lt;String&gt; lit = list.listIterator();
+        while (lit.hasNext()) lit.next();
+        while (lit.hasPrevious()) System.out.print(lit.previous() + " ");
+
+        // for-each uses iterator internally
+        for (String s : list) System.out.print(s + " ");
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> Lambda Expressions</h2>
+        <div class="code-block">
+          <div class="code-header"><span>LambdaDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.*;
+import java.util.function.*;
+
+public class LambdaDemo {
+    public static void main(String[] args) {
+        // No params
+        Runnable r = () -&gt; System.out.println("Running");
+        r.run();
+
+        // One param
+        Consumer&lt;String&gt; c = s -&gt; System.out.println(s);
+        c.accept("Hi");
+
+        // Multiple params
+        BiFunction&lt;Integer, Integer, Integer&gt; sum = (a, b) -&gt; a + b;
+        System.out.println(sum.apply(2, 3));
+
+        // Block body
+        Function&lt;Integer, Integer&gt; square = n -&gt; {
+            int result = n * n;
+            return result;
+        };
+
+        // Method references
+        Function&lt;String, Integer&gt; len = String::length;
+        Supplier&lt;List&lt;String&gt;&gt; listMaker = ArrayList::new;
+        BiFunction&lt;Integer, Integer, Integer&gt; maxFn = Math::max;
+
+        // Predicate
+        Predicate&lt;Integer&gt; isEven = n -&gt; n % 2 == 0;
+        System.out.println(isEven.test(4));  // true
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> Streams API</h2>
+        <div class="code-block">
+          <div class="code-header"><span>StreamDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.*;
+import java.util.stream.*;
+
+public class StreamDemo {
+    public static void main(String[] args) {
+        List&lt;Integer&gt; nums = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
+
+        // Filter + map + collect
+        List&lt;Integer&gt; evensSquared = nums.stream()
+            .filter(n -&gt; n % 2 == 0)
+            .map(n -&gt; n * n)
+            .collect(Collectors.toList());
+        System.out.println(evensSquared);  // [4, 16, 36, 64, 100]
+
+        // Reduce
+        int sum = nums.stream().reduce(0, Integer::sum);
+        System.out.println(sum);  // 55
+
+        // count, min, max
+        long count = nums.stream().filter(n -&gt; n &gt; 5).count();
+        Optional&lt;Integer&gt; max = nums.stream().max(Integer::compare);
+
+        // sorted, distinct, limit, skip
+        List&lt;Integer&gt; top3 = nums.stream()
+            .sorted(Comparator.reverseOrder())
+            .limit(3)
+            .collect(Collectors.toList());
+
+        // anyMatch, allMatch, noneMatch
+        System.out.println(nums.stream().anyMatch(n -&gt; n &gt; 9));  // true
+        System.out.println(nums.stream().allMatch(n -&gt; n &gt; 0));  // true
+
+        // groupingBy
+        Map&lt;Boolean, List&lt;Integer&gt;&gt; grouped = nums.stream()
+            .collect(Collectors.groupingBy(n -&gt; n % 2 == 0));
+        System.out.println(grouped);
+
+        // joining
+        String csv = nums.stream().map(String::valueOf).collect(Collectors.joining(","));
+
+        // parallel stream
+        long cnt = nums.parallelStream().filter(n -&gt; n % 2 == 0).count();
+
+        // IntStream
+        IntStream.range(1, 6).forEach(System.out::print);
+        IntStream.rangeClosed(1, 5).sum();
+
+        // flatMap
+        List&lt;List&lt;Integer&gt;&gt; nested = List.of(List.of(1, 2), List.of(3, 4));
+        List&lt;Integer&gt; flat = nested.stream().flatMap(List::stream).collect(Collectors.toList());
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> Optional</h2>
+        <div class="code-block">
+          <div class="code-header"><span>OptionalDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.Optional;
+
+public class OptionalDemo {
+    static Optional&lt;String&gt; findName(int id) {
+        return id == 1 ? Optional.of("Alice") : Optional.empty();
+    }
+
+    public static void main(String[] args) {
+        Optional&lt;String&gt; name = findName(1);
+
+        name.ifPresent(System.out::println);
+        System.out.println(name.orElse("Unknown"));
+        System.out.println(name.orElseGet(() -&gt; "Default"));
+        System.out.println(name.map(String::toUpperCase).orElse("N/A"));
+        System.out.println(name.filter(s -&gt; s.startsWith("A")).isPresent());
+
+        // orElseThrow
+        String n = findName(1).orElseThrow(() -&gt; new RuntimeException("Not found"));
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> Date &amp; Time API</h2>
+        <div class="code-block">
+          <div class="code-header"><span>DateTimeDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.time.*;
+import java.time.format.DateTimeFormatter;
+
+public class DateTimeDemo {
+    public static void main(String[] args) {
+        LocalDate today = LocalDate.now();
+        LocalTime time = LocalTime.now();
+        LocalDateTime dt = LocalDateTime.now();
+        ZonedDateTime zdt = ZonedDateTime.now(ZoneId.of("Asia/Kolkata"));
+
+        LocalDate birthday = LocalDate.of(1995, Month.JUNE, 15);
+        LocalDate nextWeek = today.plusWeeks(1);
+        LocalDate lastMonth = today.minusMonths(1);
+
+        System.out.println(today.isAfter(birthday));
+        System.out.println(birthday.getDayOfWeek());
+        System.out.println(birthday.lengthOfMonth());
+
+        // Duration / Period
+        Duration d = Duration.between(LocalTime.of(10, 0), LocalTime.of(12, 30));
+        Period p = Period.between(birthday, today);
+
+        // Format / parse
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
+        System.out.println(dt.format(fmt));
+        LocalDate parsed = LocalDate.parse("15-06-1995", DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+
+        // Instant (timestamp)
+        Instant now = Instant.now();
+        System.out.println(now.toEpochMilli());
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> Regular Expressions</h2>
+        <div class="code-block">
+          <div class="code-header"><span>RegexDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.regex.*;
+
+public class RegexDemo {
+    public static void main(String[] args) {
+        String text = "Contact: alice@example.com, bob@test.org";
+
+        Pattern p = Pattern.compile("[a-z]+@[a-z]+\\.[a-z]+");
+        Matcher m = p.matcher(text);
+        while (m.find()) System.out.println(m.group());
+
+        // Common methods
+        System.out.println("abc123".matches("\\w+"));       // true
+        System.out.println("123".replaceAll("\\d", "X"));   // XXX
+        System.out.println("a,b,c".split(",").length);      // 3
+
+        // Validate email
+        String email = "user@mail.com";
+        System.out.println(email.matches("^[\\w.]+@[\\w.]+\\.[a-z]{2,}$"));
+    }
+}</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Common patterns:</strong> <code>\d</code> digit, <code>\w</code> word, <code>\s</code> space, <code>.</code> any, <code>*</code> 0+, <code>+</code> 1+, <code>?</code> optional, <code>{n,m}</code> range, <code>[]</code> class, <code>()</code> group. (Double the backslash inside Java string literals.)
+        </div>
+      </section>
+
+      <!-- 27 -->
+      <section class="card" id="s27">
+        <h2><span class="sec-num">27</span> File I/O &amp; NIO</h2>
+        <div class="code-block">
+          <div class="code-header"><span>FileDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.io.*;
+import java.nio.file.*;
+import java.util.List;
+import java.util.stream.Stream;
+
+public class FileDemo {
+    public static void main(String[] args) throws IOException {
+        Path path = Path.of("demo.txt");
+
+        // Write (NIO)
+        Files.writeString(path, "Line 1\nLine 2\n");
+
+        // Read (NIO)
+        String content = Files.readString(path);
+        List&lt;String&gt; lines = Files.readAllLines(path);
+
+        // Stream lines (close with try-with-resources)
+        try (Stream&lt;String&gt; stream = Files.lines(path)) {
+            stream.forEach(System.out::println);
+        }
+
+        // Check / delete
+        System.out.println(Files.exists(path));
+        // Files.delete(path);
+
+        // BufferedWriter (classic)
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter("out.txt"))) {
+            bw.write("Hello");
+            bw.newLine();
+        }
+
+        // BufferedReader (classic)
+        try (BufferedReader br = new BufferedReader(new FileReader("out.txt"))) {
+            String line;
+            while ((line = br.readLine()) != null) System.out.println(line);
+        }
+
+        // Byte streams
+        try (FileInputStream in = new FileInputStream("out.txt")) {
+            int b;
+            while ((b = in.read()) != -1) { /* process */ }
+        }
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 28 -->
+      <section class="card" id="s28">
+        <h2><span class="sec-num">28</span> Serialization</h2>
+        <div class="code-block">
+          <div class="code-header"><span>SerializationDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.io.*;
+
+class User implements Serializable {
+    private static final long serialVersionUID = 1L;
+    String name;
+    transient String password;   // not serialized
+    static String role = "user"; // not serialized
+
+    User(String name, String pwd) { this.name = name; this.password = pwd; }
+}
+
+public class SerializationDemo {
+    public static void main(String[] args) throws Exception {
+        User u = new User("Alice", "secret");
+
+        // Serialize
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("user.ser"))) {
+            oos.writeObject(u);
+        }
+
+        // Deserialize
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("user.ser"))) {
+            User restored = (User) ois.readObject();
+            System.out.println(restored.name + " / " + restored.password); // password is null
+        }
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 29 -->
+      <section class="card" id="s29">
+        <h2><span class="sec-num">29</span> Multithreading Basics</h2>
+        <div class="code-block">
+          <div class="code-header"><span>ThreadDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">class MyThread extends Thread {
+    public void run() {
+        for (int i = 0; i &lt; 3; i++)
+            System.out.println(Thread.currentThread().getName() + ": " + i);
+    }
+}
+
+class MyRunnable implements Runnable {
+    public void run() { System.out.println("Runnable running"); }
+}
+
+public class ThreadDemo {
+    public static void main(String[] args) throws InterruptedException {
+        MyThread t1 = new MyThread();
+        t1.setName("T1");
+        t1.start();
+
+        Thread t2 = new Thread(new MyRunnable());
+        t2.start();
+
+        // Lambda
+        Thread t3 = new Thread(() -&gt; System.out.println("Lambda thread"));
+        t3.start();
+
+        // Lifecycle methods
+        t1.join();          // wait for completion
+        Thread.sleep(100);  // pause
+
+        // Thread states: NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED
+
+        // Synchronization
+        Counter c = new Counter();
+        Thread a = new Thread(() -&gt; { for (int i = 0; i &lt; 1000; i++) c.increment(); });
+        Thread b = new Thread(() -&gt; { for (int i = 0; i &lt; 1000; i++) c.increment(); });
+        a.start(); b.start();
+        a.join(); b.join();
+        System.out.println(c.getCount());  // 2000
+    }
+}
+
+class Counter {
+    private int count = 0;
+    public synchronized void increment() { count++; }  // thread-safe
+    public int getCount() { return count; }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 30 -->
+      <section class="card" id="s30">
+        <h2><span class="sec-num">30</span> Concurrency Utilities</h2>
+        <div class="code-block">
+          <div class="code-header"><span>ConcurrencyDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.ReentrantLock;
+
+public class ConcurrencyDemo {
+    public static void main(String[] args) throws Exception {
+        // Thread pool
+        ExecutorService pool = Executors.newFixedThreadPool(3);
+        for (int i = 0; i &lt; 5; i++) {
+            pool.submit(() -&gt; System.out.println(Thread.currentThread().getName()));
+        }
+        pool.shutdown();
+        pool.awaitTermination(1, TimeUnit.SECONDS);
+
+        // Callable + Future
+        ExecutorService ex = Executors.newSingleThreadExecutor();
+        Future&lt;Integer&gt; future = ex.submit(() -&gt; 2 + 3);
+        System.out.println(future.get());  // 5
+        ex.shutdown();
+
+        // Atomic classes
+        AtomicInteger counter = new AtomicInteger(0);
+        counter.incrementAndGet();
+        counter.compareAndSet(1, 10);
+
+        // Concurrent collections
+        ConcurrentHashMap&lt;String, Integer&gt; map = new ConcurrentHashMap&lt;&gt;();
+        CopyOnWriteArrayList&lt;String&gt; cowList = new CopyOnWriteArrayList&lt;&gt;();
+        BlockingQueue&lt;Integer&gt; queue = new LinkedBlockingQueue&lt;&gt;();
+        queue.put(1);
+        queue.take();
+
+        // Explicit Locks
+        ReentrantLock lock = new ReentrantLock();
+        lock.lock();
+        try { /* critical section */ }
+        finally { lock.unlock(); }
+
+        // CountDownLatch
+        CountDownLatch latch = new CountDownLatch(3);
+        // ... latch.countDown(); latch.await();
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 31 -->
+      <section class="card" id="s31">
+        <h2><span class="sec-num">31</span> Annotations</h2>
+        <div class="code-block">
+          <div class="code-header"><span>AnnotationDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.lang.annotation.*;
+import java.lang.reflect.*;
+
+// Custom annotation
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+@interface MyAnnotation {
+    String value() default "default";
+    int priority() default 1;
+}
+
+class Service {
+    @MyAnnotation(value = "hello", priority = 5)
+    public void doWork() { }
+
+    @Deprecated
+    public void oldMethod() { }
+
+    @Override
+    public String toString() { return "Service"; }
+
+    @SuppressWarnings("unchecked")
+    public void unchecked() { }
+}
+
+public class AnnotationDemo {
+    public static void main(String[] args) throws Exception {
+        Method m = Service.class.getMethod("doWork");
+        MyAnnotation ann = m.getAnnotation(MyAnnotation.class);
+        System.out.println(ann.value() + " / " + ann.priority());
+    }
+}</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Built-in annotations:</strong> <code>@Override</code>, <code>@Deprecated</code>, <code>@SuppressWarnings</code>, <code>@FunctionalInterface</code>, <code>@SafeVarargs</code>
+        </div>
+      </section>
+
+      <!-- 32 -->
+      <section class="card" id="s32">
+        <h2><span class="sec-num">32</span> Reflection</h2>
+        <div class="code-block">
+          <div class="code-header"><span>ReflectionDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">import java.lang.reflect.*;
+
+class Employee {
+    private String name = "Alice";
+    public int age = 25;
+    public Employee() { }
+    public Employee(String name) { this.name = name; }
+    public void greet() { System.out.println("Hi " + name); }
+    private void secret() { System.out.println("Secret"); }
+}
+
+public class ReflectionDemo {
+    public static void main(String[] args) throws Exception {
+        Class&lt;?&gt; cls = Class.forName("Employee");
+
+        // Fields
+        for (Field f : cls.getDeclaredFields())
+            System.out.println(f.getName() + " : " + f.getType());
+
+        // Methods
+        for (Method m : cls.getDeclaredMethods())
+            System.out.println(m.getName());
+
+        // Create instance
+        Object obj = cls.getDeclaredConstructor().newInstance();
+
+        // Access private field
+        Field nameField = cls.getDeclaredField("name");
+        nameField.setAccessible(true);
+        nameField.set(obj, "Bob");
+
+        // Invoke method
+        Method greet = cls.getMethod("greet");
+        greet.invoke(obj);
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 33 -->
+      <section class="card" id="s33">
+        <h2><span class="sec-num">33</span> JVM, Memory &amp; Garbage Collection</h2>
+        <div class="code-block">
+          <div class="code-header"><span>MemoryDemo.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">public class MemoryDemo {
+    public static void main(String[] args) {
+        Runtime rt = Runtime.getRuntime();
+        System.out.println("Max: " + rt.maxMemory() / 1024 / 1024 + " MB");
+        System.out.println("Total: " + rt.totalMemory() / 1024 / 1024 + " MB");
+        System.out.println("Free: " + rt.freeMemory() / 1024 / 1024 + " MB");
+
+        // Trigger GC (hint only)
+        System.gc();
+
+        // Create eligible garbage
+        for (int i = 0; i &lt; 100000; i++) { Object o = new Object(); }
+    }
+}</code></pre>
+        </div>
+        <h3>JVM Memory Areas</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Area</th><th>Stores</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Heap</strong></td><td>Objects and class instances</td></tr>
+              <tr><td><strong>Stack</strong></td><td>Method frames, local variables, object references</td></tr>
+              <tr><td><strong>Metaspace</strong></td><td>Class metadata</td></tr>
+              <tr><td><strong>PC Register</strong></td><td>Current instruction address</td></tr>
+              <tr><td><strong>Native Stack</strong></td><td>Native method calls</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>Class Loading:</strong> Bootstrap &rarr; Extension/Platform &rarr; Application</li>
+          <li><strong>GC Collectors:</strong> Serial, Parallel, G1, ZGC</li>
+        </ul>
+      </section>
+
+      <!-- 34 -->
+      <section class="card" id="s34">
+        <h2><span class="sec-num">34</span> Modern Java Features</h2>
+        <div class="code-block">
+          <div class="code-header"><span>ModernJava.java</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-java">// Records (Java 16) — immutable data carriers
+record Point(int x, int y) {
+    Point { if (x &lt; 0) throw new IllegalArgumentException(); } // compact ctor
+}
+
+// Sealed classes (Java 17)
+sealed interface Shape permits Circle, Square { }
+record Circle(double r) implements Shape { }
+record Square(double s) implements Shape { }
+
+public class ModernJava {
+    // Pattern matching for switch (Java 21)
+    static String describe(Object o) {
+        return switch (o) {
+            case Integer i -&gt; "int: " + i;
+            case String s  -&gt; "str: " + s;
+            case null      -&gt; "null";
+            default        -&gt; "unknown";
+        };
+    }
+
+    public static void main(String[] args) {
+        // var (Java 10) — local type inference
+        var list = new java.util.ArrayList&lt;String&gt;();
+        var map = new java.util.HashMap&lt;String, Integer&gt;();
+
+        // Text blocks (Java 15)
+        String json = """
+            {
+                "name": "Alice",
+                "age": 25
+            }
+            """;
+
+        // Pattern matching for instanceof (Java 16)
+        Object obj = "hello";
+        if (obj instanceof String s) System.out.println(s.length());
+
+        Point p = new Point(3, 4);
+        System.out.println(p.x() + "," + p.y());  // accessors
+        System.out.println(p);                    // auto toString
+        System.out.println(describe(p));
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 35 -->
+      <section class="card" id="s35">
+        <h2><span class="sec-num">35</span> Interview Essentials — Quick Reference</h2>
+        <h3>Key Difference Tables</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Topic</th><th>Option A</th><th>Option B</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>String</code> vs <code>StringBuilder</code></td><td>Immutable</td><td>Mutable</td></tr>
+              <tr><td><code>ArrayList</code> vs <code>LinkedList</code></td><td>Fast random access</td><td>Fast insert/delete</td></tr>
+              <tr><td><code>HashMap</code> vs <code>Hashtable</code></td><td>Not synced, 1 null key</td><td>Synchronized, no null</td></tr>
+              <tr><td><code>==</code> vs <code>equals()</code></td><td>Reference comparison</td><td>Content comparison</td></tr>
+              <tr><td>Abstract class vs Interface</td><td>State + methods</td><td>Contract only</td></tr>
+              <tr><td><code>wait()</code> vs <code>sleep()</code></td><td>Releases monitor lock</td><td>Holds monitor lock</td></tr>
+              <tr><td>Checked vs Unchecked</td><td>Compile-time checked</td><td>Runtime</td></tr>
+              <tr><td><code>Comparator</code> vs <code>Comparable</code></td><td>External ordering</td><td>Internal natural ordering</td></tr>
+              <tr><td><code>throw</code> vs <code>throws</code></td><td>Throws an exception</td><td>Declares possible exceptions</td></tr>
+              <tr><td><code>final</code> / <code>finally</code> / <code>finalize</code></td><td>Constant / no override / no inherit</td><td><code>finally</code>: cleanup block &bull; <code>finalize</code>: deprecated GC callback</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Common Concepts to Master</h3>
+        <ul>
+          <li><strong>Immutability:</strong> <code>final</code> fields, defensive copies, no setters</li>
+          <li><strong>PECS:</strong> Producer <code>extends</code>, Consumer <code>super</code></li>
+          <li><strong>SOLID principles</strong></li>
+          <li><strong>Fail-fast vs Fail-safe iterators</strong></li>
+          <li><strong>Shallow vs Deep copy</strong></li>
+          <li><strong>Stack vs Heap memory</strong></li>
+          <li><strong>Method overloading vs overriding</strong></li>
+        </ul>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1–2</div>
+            <strong>Sections 1–8</strong>
+            <span>Basics, syntax, strings &amp; OOP fundamentals</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 9–17</strong>
+            <span>Keywords, enums, interfaces &amp; exceptions</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 18–23</strong>
+            <span>Generics, collections, lambdas &amp; streams</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 24–33</strong>
+            <span>Optional, I/O, concurrency &amp; JVM internals</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 34–35</strong>
+            <span>Modern Java features &amp; interview prep</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Projects -->
+      <section class="card" id="mini-projects">
+        <h2>Mini Projects to Practice</h2>
+        <ol class="project-list">
+          <li><strong>1. Bank Management System</strong><span>OOP + exceptions + collections</span></li>
+          <li><strong>2. Library Management</strong><span>Comparator + File I/O</span></li>
+          <li><strong>3. Employee CRUD API</strong><span>Collections + Streams</span></li>
+          <li><strong>4. Multi-threaded File Downloader</strong><span>Concurrency utilities</span></li>
+          <li><strong>5. Student Result Analyzer</strong><span>Streams + groupingBy</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Inspired by <a href="https://dev.to/vivek1030/crash-course-core-java-1p0b" target="_blank" rel="noopener noreferrer">Crash Course : Core Java</a></p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+
+  <script>
+    (function () {
+      // Theme toggle
+      const themeBtn = document.getElementById("theme-toggle");
+      const root = document.documentElement;
+      const savedTheme = localStorage.getItem("java-tutorial-theme");
+      if (savedTheme === "dark") {
+        root.setAttribute("data-theme", "dark");
+        themeBtn.textContent = "Light Mode";
+      }
+      themeBtn.addEventListener("click", () => {
+        const isDark = root.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          root.removeAttribute("data-theme");
+          themeBtn.textContent = "Dark Mode";
+          localStorage.setItem("java-tutorial-theme", "light");
+        } else {
+          root.setAttribute("data-theme", "dark");
+          themeBtn.textContent = "Light Mode";
+          localStorage.setItem("java-tutorial-theme", "dark");
+        }
+      });
+
+      // Mobile TOC toggle
+      const tocToggle = document.getElementById("toc-toggle");
+      const sidebar = document.getElementById("sidebar");
+      tocToggle.addEventListener("click", () => {
+        const open = sidebar.classList.toggle("open");
+        tocToggle.setAttribute("aria-expanded", String(open));
+      });
+
+      // Close mobile TOC when clicking a link
+      document.querySelectorAll("#toc-list a").forEach(link => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth <= 900) {
+            sidebar.classList.remove("open");
+            tocToggle.setAttribute("aria-expanded", "false");
+          }
+        });
+      });
+
+      // TOC search filter
+      const searchInput = document.getElementById("toc-search");
+      const tocItems = Array.from(document.querySelectorAll("#toc-list li"));
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim().toLowerCase();
+        tocItems.forEach(li => {
+          const match = li.textContent.toLowerCase().includes(q);
+          li.classList.toggle("hidden", !match);
+        });
+      });
+
+      // Single-pass Java syntax highlighter (safe on textContent)
+      const JAVA_KEYWORDS = new Set([
+        "abstract","assert","boolean","break","byte","case","catch","char","class",
+        "const","continue","default","do","double","else","enum","extends","final",
+        "finally","float","for","if","implements","import","instanceof","int",
+        "interface","long","native","new","null","package","permits","private",
+        "protected","public","record","return","sealed","short","static","strictfp",
+        "super","switch","synchronized","this","throw","throws","transient","try",
+        "true","false","var","void","volatile","while","yield"
+      ]);
+
+      const JAVA_TOKEN = /("""[\s\S]*?"""|\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|@[A-Za-z_]\w*|\b\d[\d_]*(?:\.\d[\d_]*)?[fFlLdD]?\b|\b[A-Za-z_]\w*\b)/g;
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function highlightJava(code) {
+        let out = "";
+        let lastIndex = 0;
+        let match;
+        JAVA_TOKEN.lastIndex = 0;
+        while ((match = JAVA_TOKEN.exec(code)) !== null) {
+          out += escapeHtml(code.slice(lastIndex, match.index));
+          const tok = match[0];
+          const escaped = escapeHtml(tok);
+          if (tok.startsWith("//") || tok.startsWith("/*")) {
+            out += `<span class="tok-cmt">${escaped}</span>`;
+          } else if (tok.startsWith('"') || tok.startsWith("'")) {
+            out += `<span class="tok-str">${escaped}</span>`;
+          } else if (tok.startsWith("@")) {
+            out += `<span class="tok-ann">${escaped}</span>`;
+          } else if (/^\d/.test(tok)) {
+            out += `<span class="tok-num">${escaped}</span>`;
+          } else if (JAVA_KEYWORDS.has(tok)) {
+            out += `<span class="tok-kw">${escaped}</span>`;
+          } else if (/^[A-Z]/.test(tok) && !/^[A-Z0-9_]+$/.test(tok)) {
+            out += `<span class="tok-type">${escaped}</span>`;
+          } else {
+            out += escaped;
+          }
+          lastIndex = JAVA_TOKEN.lastIndex;
+        }
+        out += escapeHtml(code.slice(lastIndex));
+        return out;
+      }
+
+      document.querySelectorAll("code.language-java").forEach(el => {
+        el.innerHTML = highlightJava(el.textContent);
+      });
+
+      // Copy buttons
+      document.querySelectorAll(".code-block").forEach(block => {
+        const btn = block.querySelector(".copy-btn");
+        const code = block.querySelector("code");
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent);
+            btn.textContent = "Copied!";
+            btn.classList.add("copied");
+            setTimeout(() => {
+              btn.textContent = "Copy";
+              btn.classList.remove("copied");
+            }, 1500);
+          } catch {
+            btn.textContent = "Failed";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+          }
+        });
+      });
+
+      // Reading progress & back-to-top
+      const progressBar = document.getElementById("progress-bar");
+      const backToTop = document.getElementById("back-to-top");
+
+      window.addEventListener("scroll", () => {
+        const doc = document.documentElement;
+        const maxScroll = doc.scrollHeight - doc.clientHeight;
+        const pct = maxScroll > 0 ? (doc.scrollTop / maxScroll) * 100 : 0;
+        progressBar.style.width = `${pct}%`;
+        backToTop.classList.toggle("show", doc.scrollTop > 400);
+      }, { passive: true });
+
+      backToTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Active TOC highlight on scroll
+      const sections = document.querySelectorAll("main section[id]");
+      const navLinks = new Map();
+      document.querySelectorAll("#toc-list a").forEach(a => {
+        navLinks.set(a.getAttribute("href").slice(1), a);
+      });
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            navLinks.forEach(a => a.classList.remove("active"));
+            const active = navLinks.get(entry.target.id);
+            if (active) active.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-15% 0px -75% 0px" });
+
+      sections.forEach(sec => observer.observe(sec));
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutorials &amp; Courses</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      color: #1f2937;
+      background-color: #f9fafb;
+    }
+
+    header {
+      background-color: #111827;
+      color: #ffffff;
+      padding: 2rem 1.5rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+    }
+
+    header p {
+      margin: 0.35rem 0 0;
+      color: #d1d5db;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .course-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .course-card {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+    }
+
+    .course-card a {
+      color: #2563eb;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .course-card a:hover {
+      text-decoration: underline;
+    }
+
+    .course-card p {
+      margin: 0.25rem 0 0;
+      color: #4b5563;
+      font-size: 0.95rem;
+    }
+
+    .empty-state {
+      background-color: #ffffff;
+      border: 1px dashed #d1d5db;
+      border-radius: 8px;
+      padding: 1.5rem;
+      color: #4b5563;
+      text-align: center;
+    }
+
+    code {
+      background-color: #f3f4f6;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tutorials</h1>
+    <p>Browse the available courses below.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="courses-heading">
+      <h2 id="courses-heading">Courses</h2>
+
+      <ul class="course-list">
+        <li class="course-card">
+          <a href="tutorial/java.html">Crash Course: Core Java</a>
+          <p>Complete 35-section single-page guide covering basics, OOP, generics, collections, streams, concurrency, JVM, modern Java 21 features, and interview essentials.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
