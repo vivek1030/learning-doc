@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="emerald">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: Complete Python — Full Guide</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle read mode" aria-pressed="false">Read Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: Complete Python</h1>
+      <p class="subtitle">A complete, single-page Python 3.12+ guide from first script to production internals — syntax, data structures, comprehensions, OOP, dunder methods, dataclasses, decorators, generators, typing, memory/GC, concurrency, asyncio, testing, packaging, and interview essentials.</p>
+      <div class="meta-badges">
+        <span class="badge">32 Sections</span>
+        <span class="badge">Python 3.12+</span>
+        <span class="badge">Runnable Examples</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. Basics &amp; Execution Model</a></li>
+          <li><a href="#s2">2. Variables, Types &amp; Truthiness</a></li>
+          <li><a href="#s3">3. Operators &amp; Expressions</a></li>
+          <li><a href="#s4">4. Strings &amp; Formatting</a></li>
+          <li><a href="#s5">5. Control Flow &amp; match/case</a></li>
+          <li><a href="#s6">6. Lists &amp; Tuples</a></li>
+          <li><a href="#s7">7. Dictionaries &amp; Sets</a></li>
+          <li><a href="#s8">8. Comprehensions &amp; GenExp</a></li>
+          <li><a href="#s9">9. Functions, Args &amp; Scope</a></li>
+          <li><a href="#s10">10. Lambdas, Sorting &amp; Functional</a></li>
+          <li><a href="#s11">11. Modules, Packages &amp; venv</a></li>
+          <li><a href="#s12">12. File I/O, pathlib &amp; JSON/CSV</a></li>
+          <li><a href="#s13">13. Exceptions &amp; Error Handling</a></li>
+          <li><a href="#s14">14. OOP — Classes &amp; Properties</a></li>
+          <li><a href="#s15">15. Inheritance, MRO &amp; ABC/Protocol</a></li>
+          <li><a href="#s16">16. Dunder (Magic) Methods</a></li>
+          <li><a href="#s17">17. Dataclasses, Enums &amp; __slots__</a></li>
+          <li><a href="#s18">18. Iterators, Generators &amp; itertools</a></li>
+          <li><a href="#s19">19. Decorators &amp; Context Managers</a></li>
+          <li><a href="#s20">20. Type Hints &amp; Static Typing</a></li>
+          <li><a href="#s21">21. Regular Expressions (re)</a></li>
+          <li><a href="#s22">22. Dates &amp; Stdlib Gems</a></li>
+          <li><a href="#s23">23. Memory, Mutability &amp; GC</a></li>
+          <li><a href="#s24">24. GIL, Threading &amp; Multiprocessing</a></li>
+          <li><a href="#s25">25. Asyncio — Async / Await</a></li>
+          <li><a href="#s26">26. HTTP, APIs &amp; SQLite3</a></li>
+          <li><a href="#s27">27. Testing with pytest &amp; unittest</a></li>
+          <li><a href="#s28">28. Debugging, Profiling &amp; Quality</a></li>
+          <li><a href="#s29">29. CLI Tools &amp; Packaging</a></li>
+          <li><a href="#s30">30. Ecosystem Overview</a></li>
+          <li><a href="#s31">31. Performance &amp; Common Pitfalls</a></li>
+          <li><a href="#s32">32. Interview Essentials</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#mini-projects">Mini Projects to Practice</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> Basics &amp; Execution Model</h2>
+        <p>Python is an interpreted, dynamically typed, high-level language where <strong>indentation defines code blocks</strong> (standard: 4 spaces per level, never tabs mixed with spaces).</p>
+        <div class="code-block">
+          <div class="code-header"><span>hello.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python"># Single-line comment
+def greet(name: str) -&gt; None:
+    """Docstring: documents what the function does."""
+    print(f"Hello, {name}!")
+
+if __name__ == "__main__":
+    user = input("Your name: ").strip() or "Python"
+    greet(user)</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>How CPython Runs Your Script</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">hello.py (source) ──► Lexer &amp; Parser (AST) ──► Compiler ──► Bytecode (.pyc)
+                                                                 │
+                                                                 ▼
+                                                  PVM (Python Virtual Machine)
+                                                  executes bytecode instructions</pre>
+        </div>
+        <ul>
+          <li>Run a file: <code>python3 hello.py</code> &bull; Check version: <code>python3 --version</code> &bull; Start interactive REPL: <code>python3</code>.</li>
+          <li>Cached bytecode lives in <code>__pycache__/</code> — delete it safely anytime; Python regenerates it automatically.</li>
+          <li><code>python3 -m dis hello.py</code> lets you inspect the exact bytecode instructions generated by CPython.</li>
+        </ul>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Variables, Data Types &amp; Truthiness</h2>
+        <p>In Python, <strong>variables are names (labels) bound to objects</strong>, not typed boxes. Types belong to objects, not names.</p>
+        <div class="code-block">
+          <div class="code-header"><span>types_demo.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">count: int = 1_000_000          # arbitrary precision integers
+price: float = 19.99            # IEEE 754 double (use Decimal for money!)
+is_ready: bool = True           # subclass of int (True == 1, False == 0)
+name: str = "Ada"               # immutable Unicode text
+raw: bytes = b"\x89PNG"         # immutable sequence of bytes
+nothing: None = None            # singleton representing absence of value
+z: complex = 3 + 4j             # built-in complex numbers
+
+# Inspecting type, identity, and equality
+print(type(count), isinstance(True, int))   # &lt;class 'int'&gt; True
+a = [1, 2]
+b = [1, 2]
+print(a == b)   # True  (same value)
+print(a is b)   # False (different objects in memory)
+print(id(a) != id(b))  # True</code></pre>
+        </div>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Falsy Values (bool(x) is False)</h4>
+            <ul>
+              <li><code>None</code>, <code>False</code></li>
+              <li>Zero numbers: <code>0</code>, <code>0.0</code>, <code>0j</code>, <code>Decimal(0)</code></li>
+              <li>Empty collections: <code>""</code>, <code>b""</code>, <code>[]</code>, <code>()</code>, <code>{}</code>, <code>set()</code>, <code>range(0)</code></li>
+              <li>Custom object with <code>__bool__</code> returning <code>False</code> or <code>__len__</code> returning <code>0</code></li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Mutable vs Immutable Built-ins</h4>
+            <ul>
+              <li><strong>Immutable:</strong> <code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code>, <code>bytes</code>, <code>tuple</code>, <code>frozenset</code>, <code>None</code></li>
+              <li><strong>Mutable:</strong> <code>list</code>, <code>dict</code>, <code>set</code>, <code>bytearray</code></li>
+              <li>Use <code>is</code> <strong>only</strong> for singletons like <code>None</code> (<code>if x is None:</code>), never for strings or numbers.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Operators &amp; Expressions</h2>
+        <div class="code-block">
+          <div class="code-header"><span>operators.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python"># Arithmetic
+print(7 / 2)      # 3.5  (true division — always returns float)
+print(7 // 2)     # 3    (floor division — rounds toward -infinity: -7 // 2 == -4)
+print(7 % 2)      # 1    (modulo; divmod(7, 2) -&gt; (3, 1))
+print(2 ** 10)    # 1024 (exponentiation)
+
+# Chained comparisons (evaluated left-to-right with short-circuit)
+age = 25
+if 18 &lt;= age &lt; 65:
+    print("Working age")
+
+# Logical operators return the deciding operand, NOT necessarily a bool!
+display_name = "" or "Guest"          # "Guest"
+first_item = [10, 20] and [10, 20][0] # 10
+
+# Bitwise
+flags = 0b0101 | 0b0010               # 0b0111 (OR); also &amp;, ^, ~, &lt;&lt;, &gt;&gt;
+
+# Walrus operator := (assignment expression, Python 3.8+)
+data = ["ok", "timeout", "ok"]
+if (n := len(data)) &gt; 2:
+    print(f"Batch has {n} items")</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Floor division &amp; modulo invariant:</strong> In Python, <code>(a // b) * b + (a % b) == a</code> always holds, and <code>a % b</code> takes the sign of <code>b</code>. That is why <code>-1 % 5 == 4</code> — super handy for wrap-around indexing!
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Strings &amp; Formatting</h2>
+        <p>Strings are immutable Unicode sequences. Prefer <strong>f-strings</strong> for formatting — they are fast, readable, and evaluated at runtime.</p>
+        <div class="code-block">
+          <div class="code-header"><span>strings.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">s = "Python 3.12"
+# Slicing: seq[start:stop:step]
+print(s[0:6])      # "Python"
+print(s[-4:])      # "3.12"
+print(s[::-1])     # "21.3 nohtyP" (reversed copy)
+
+# Modern f-strings
+pi = 3.1415926
+revenue = 1234567.5
+print(f"pi = {pi:.2f}, rev = ${revenue:,.2f}")     # pi = 3.14, rev = $1,234,567.50
+print(f"{'Name':&lt;10}|{'Score':&gt;6}")                 # alignment padding
+print(f"{pi=:.3f}")                                 # debug output: pi=3.142
+
+# Essential methods (all return new strings)
+raw = "  alice, bob, carol  "
+parts = [p.strip().title() for p in raw.split(",")]
+joined = " | ".join(parts)                          # "Alice | Bob | Carol"
+print(joined.startswith("Alice"), joined.replace("|", "/"))
+
+# Raw strings (regex / Windows paths) &amp; encoding
+pattern = r"\d+\s+\w+"
+utf8_bytes = "café".encode("utf-8")
+decoded = utf8_bytes.decode("utf-8")</code></pre>
+        </div>
+        <div class="callout warn">
+          <strong>Avoid string concatenation in loops:</strong> Because strings are immutable, <code>s += chunk</code> in a loop can copy repeatedly. Collect chunks in a <code>list</code> and call <code>"".join(chunks)</code> at the end.
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Control Flow &amp; match/case</h2>
+        <div class="code-block">
+          <div class="code-header"><span>control_flow.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python"># Conditional &amp; ternary expression
+score = 84
+grade = "A" if score &gt;= 90 else "B" if score &gt;= 80 else "C"
+
+# for ... else: 'else' runs ONLY if the loop did NOT hit break
+nums = [2, 4, 6, 8]
+for x in nums:
+    if x % 2 == 1:
+        print(f"Found odd: {x}")
+        break
+else:
+    print("All even!")
+
+# range(start, stop, step) is lazy (O(1) memory)
+for i in range(10, 0, -2):
+    print(i, end=" ")  # 10 8 6 4 2
+
+# Structural Pattern Matching (Python 3.10+)
+def handle_event(event: dict) -&gt; str:
+    match event:
+        case {"type": "click", "x": int(x), "y": int(y)} if x &gt;= 0 and y &gt;= 0:
+            return f"Click at ({x}, {y})"
+        case {"type": "key", "key": "q" | "Escape"}:
+            return "Quit"
+        case {"type": "resize", "size": (w, h)}:
+            return f"Resize to {w}x{h}"
+        case _:
+            return "Ignored"</code></pre>
+        </div>
+        <p>Use <code>pass</code> as a syntactic no-op placeholder, <code>continue</code> to skip to the next iteration, and <code>break</code> to exit the innermost loop.</p>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Lists &amp; Tuples</h2>
+        <p>A <code>list</code> is a mutable dynamic array of object references; a <code>tuple</code> is an immutable, fixed-length record (often faster and hashable if all elements are hashable).</p>
+        <div class="code-block">
+          <div class="code-header"><span>lists_tuples.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">nums = [3, 1, 4]
+nums.append(1)             # O(1) amortized
+nums.extend([5, 9])        # adds each element
+nums.insert(0, 99)         # O(n) shifts right
+last = nums.pop()          # O(1) removes last; pop(0) is O(n) -&gt; use deque!
+nums.remove(99)            # O(n) removes first matching value
+nums.sort(reverse=True)    # in-place Timsort (stable, O(n log n))
+
+# Copying (avoid accidental aliasing!)
+shallow = nums.copy()      # or nums[:] or list(nums)
+
+# Tuples &amp; unpacking
+point = (10, 20)
+single = (42,)             # trailing comma is REQUIRED for a 1-tuple!
+x, y = point
+head, *middle, tail = [1, 2, 3, 4, 5]   # head=1, middle=[2,3,4], tail=5
+x, y = y, x                # idiomatic swap using tuple packing/unpacking
+
+# Named tuple for readable lightweight records
+from collections import namedtuple
+User = namedtuple("User", ["id", "name"])
+u = User(1, "Grace")
+print(u.name, u[1])        # Grace Grace</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Operation</th><th><code>list</code></th><th><code>tuple</code></th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Index <code>seq[i]</code></td><td>O(1)</td><td>O(1)</td><td>Supports negative indexes</td></tr>
+              <tr><td>Append / Pop end</td><td>O(1) amort.</td><td>N/A</td><td>Tuples are immutable</td></tr>
+              <tr><td>Insert / Pop front</td><td>O(n)</td><td>N/A</td><td>Use <code>collections.deque</code> for O(1)</td></tr>
+              <tr><td>Membership <code>x in seq</code></td><td>O(n)</td><td>O(n)</td><td>Use <code>set</code>/<code>dict</code> for O(1)</td></tr>
+              <tr><td>Hashable (dict key)</td><td>No</td><td>If items hashable</td><td>e.g. <code>(row, col)</code> grid keys</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Dictionaries &amp; Sets</h2>
+        <p>Both are hash tables with average <strong>O(1)</strong> lookup, insertion, and deletion. Since Python 3.7, <code>dict</code> guarantees <strong>insertion order</strong>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>dicts_sets.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">scores = {"alice": 91, "bob": 85}
+scores["carol"] = 94
+print(scores.get("dave", 0))         # safe lookup with default (no KeyError)
+scores.setdefault("dave", 70)        # sets only if key is missing
+
+# Merging (Python 3.9+)
+extra = {"bob": 88, "eve": 90}
+merged = scores | extra              # right side wins on conflict
+scores |= extra                      # in-place merge
+
+# Iterating views (dynamic views over dict!)
+for name, val in merged.items():
+    print(f"{name}: {val}")
+
+# Sets — unique, unordered hashable items
+a = {1, 2, 3, 4}
+b = {3, 4, 5, 6}
+print(a | b)   # union:        {1, 2, 3, 4, 5, 6}
+print(a &amp; b)   # intersection: {3, 4}
+print(a - b)   # difference:   {1, 2}
+print(a ^ b)   # sym. diff:    {1, 2, 5, 6}
+empty_set = set()                    # {} creates an empty dict, NOT a set!
+
+# defaultdict &amp; Counter
+from collections import Counter, defaultdict
+groups = defaultdict(list)
+for word in ["ant", "ape", "bat"]:
+    groups[word[0]].append(word)     # {'a': ['ant', 'ape'], 'b': ['bat']}
+
+freq = Counter("mississippi")
+print(freq.most_common(2))           # [('i', 4), ('s', 4)]</code></pre>
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Comprehensions &amp; Generator Expressions</h2>
+        <p>Comprehensions replace verbose build-a-collection loops with concise, expressive, C-optimized one-liners.</p>
+        <div class="code-block">
+          <div class="code-header"><span>comprehensions.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python"># List comprehension with filter
+squares = [x * x for x in range(10) if x % 2 == 0]
+
+# Nested comprehension (flatten 2D matrix)
+matrix = [[1, 2], [3, 4], [5, 6]]
+flat = [val for row in matrix for val in row]       # [1, 2, 3, 4, 5, 6]
+
+# Dict comprehension (invert or transform)
+raw = {"a": 1, "b": 2, "c": 3}
+inverted = {v: k for k, v in raw.items()}           # {1: 'a', 2: 'b', 3: 'c'}
+
+# Set comprehension (unique normalized tags)
+tags = {t.strip().lower() for t in ["Py", " py ", "SQL", "sql"]}
+
+# Generator expression — lazy, O(1) memory!
+total = sum(x * x for x in range(1_000_000))        # never builds a 1M-item list
+has_neg = any(x &lt; 0 for x in [3, 5, -1, 8])         # short-circuits at -1</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Readability rule:</strong> If a comprehension wraps across more than 2 lines or has nested <code>if/else</code> + multiple loops, write a plain <code>for</code> loop instead — clarity beats cleverness.
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Functions, Arguments &amp; Scope</h2>
+        <div class="code-block">
+          <div class="code-header"><span>functions.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python"># Positional-only (/), normal, keyword-only (*), *args, **kwargs
+def connect(host: str, port: int = 5432, /, *, timeout: float = 5.0, **opts):
+    return {"host": host, "port": port, "timeout": timeout, "opts": opts}
+
+connect("localhost", 5433, timeout=2.0, ssl=True)
+
+# Always use None for mutable defaults!
+def add_item(item, bucket=None):
+    if bucket is None:
+        bucket = []
+    bucket.append(item)
+    return bucket
+
+# Closures &amp; nonlocal
+def make_counter(start: int = 0):
+    count = start
+    def inc(step: int = 1) -&gt; int:
+        nonlocal count
+        count += step
+        return count
+    return inc
+
+counter = make_counter(10)
+print(counter(), counter(5))  # 11 16</code></pre>
+        </div>
+        <p><strong>LEGB Name Resolution Order:</strong> Python searches scopes in strict order: <strong>L</strong>ocal &rarr; <strong>E</strong>nclosing (closures) &rarr; <strong>G</strong>lobal (module) &rarr; <strong>B</strong>uilt-in (<code>len</code>, <code>print</code>). Never shadow built-ins like <code>list</code>, <code>dict</code>, <code>id</code>, or <code>str</code>.</p>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Lambdas, Sorting &amp; Functional Helpers</h2>
+        <div class="code-block">
+          <div class="code-header"><span>functional.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">users = [
+    {"name": "Carol", "age": 31},
+    {"name": "Alice", "age": 25},
+    {"name": "Bob",   "age": 25},
+]
+
+# Multi-key sorting (stable Timsort)
+by_age_name = sorted(users, key=lambda u: (u["age"], u["name"]))
+
+# Prefer enumerate() &amp; zip() over range(len(...))
+names = ["Alice", "Bob", "Carol"]
+scores = [92, 85, 97]
+for idx, (name, score) in enumerate(zip(names, scores, strict=True), start=1):
+    print(f"{idx}. {name} -&gt; {score}")
+
+# map / filter / any / all / reduce / partial
+from functools import partial, reduce
+doubled = list(map(lambda x: x * 2, [1, 2, 3]))     # [2, 4, 6]
+evens = list(filter(lambda x: x % 2 == 0, [1, 2, 3, 4]))
+product = reduce(lambda a, b: a * b, [1, 2, 3, 4])  # 24
+base2 = partial(int, base=2)
+print(base2("10110"))                               # 22</code></pre>
+        </div>
+        <p>Using <code>zip(..., strict=True)</code> (Python 3.10+) raises a <code>ValueError</code> if lengths differ instead of silently truncating the longer iterable.</p>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Modules, Packages &amp; Virtual Environments</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Typical Package Layout</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">my_app/
+├── pyproject.toml        # dependencies, metadata, ruff/pytest config
+├── src/
+│   └── my_app/
+│       ├── __init__.py   # marks package &amp; exposes public API
+│       ├── main.py       # entry point
+│       └── utils.py      # helper module
+└── tests/
+    └── test_utils.py</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Isolated Environment Setup (venv + pip)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python"># Terminal commands (run in shell):
+# python3 -m venv .venv
+# source .venv/bin/activate      # Windows: .venv\Scripts\activate
+# python3 -m pip install -U pip
+# python3 -m pip install httpx pytest
+# python3 -m pip freeze &gt; requirements.txt
+
+# Inside Python modules:
+import pathlib                     # preferred for clarity
+from collections import Counter    # import specific symbol
+from . import utils                # relative import inside a package
+# Avoid `from module import *` — pollutes namespace &amp; hides origins.</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Modern tip:</strong> Modern Python teams increasingly use <strong><code>uv</code></strong> or <strong>Poetry</strong> with <code>pyproject.toml</code> for fast, reproducible lockfiles and automatic virtual environment management.
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> File I/O, pathlib &amp; JSON/CSV</h2>
+        <p>Always use <code>pathlib.Path</code> instead of string path concatenation, specify <code>encoding="utf-8"</code> explicitly, and open files with <code>with</code> so handles always close cleanly.</p>
+        <div class="code-block">
+          <div class="code-header"><span>files_io.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">from pathlib import Path
+import csv
+import json
+
+base = Path("data")
+base.mkdir(parents=True, exist_ok=True)
+
+# Quick text read/write
+note = base / "notes.txt"
+note.write_text("line 1\nline 2\n", encoding="utf-8")
+print(note.read_text(encoding="utf-8"))
+
+# Streaming huge files line-by-line (constant memory!)
+with note.open("r", encoding="utf-8") as f:
+    for line in f:
+        print(line.rstrip())
+
+# JSON
+payload = {"user": "Ada", "scores": [98, 95]}
+json_file = base / "data.json"
+json_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+loaded = json.loads(json_file.read_text(encoding="utf-8"))
+
+# CSV (newline="" prevents blank lines on Windows)
+csv_file = base / "users.csv"
+with csv_file.open("w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, fieldnames=["name", "role"])
+    writer.writeheader()
+    writer.writerow({"name": "Grace", "role": "engineer"})
+
+with csv_file.open("r", newline="", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))</code></pre>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Exceptions &amp; Error Handling</h2>
+        <p>Python favors <strong>EAFP</strong> (<em>Easier to Ask for Forgiveness than Permission</em>): try the operation and catch the specific exception you expect, rather than pre-checking every edge case.</p>
+        <div class="code-block">
+          <div class="code-header"><span>exceptions.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">class InsufficientFundsError(Exception):
+    """Domain-specific exception with contextual data."""
+    def __init__(self, balance: float, amount: float):
+        super().__init__(f"Need {amount}, only {balance} available")
+        self.balance = balance
+        self.amount = amount
+
+def parse_port(raw: str) -&gt; int:
+    try:
+        port = int(raw)
+    except ValueError as err:
+        # Preserve causal chain with `raise ... from err`
+        raise ValueError(f"Invalid port: {raw!r}") from err
+    else:
+        # Runs ONLY when no exception occurred in try block
+        if not (1 &lt;= port &lt;= 65535):
+            raise ValueError("Port out of range")
+        return port
+    finally:
+        pass  # Always runs (cleanup, metrics, closing resources)
+
+# ExceptionGroup &amp; except* (Python 3.11+ — great with asyncio.TaskGroup)
+try:
+    raise ExceptionGroup("batch errors", [ValueError("bad"), KeyError("id")])
+except* ValueError as eg:
+    print("Handled value errors:", eg.exceptions)
+except* KeyError as eg:
+    print("Handled key errors:", eg.exceptions)</code></pre>
+        </div>
+        <div class="callout warn">
+          <strong>Never write bare <code>except:</code>!</strong> It swallows <code>KeyboardInterrupt</code> and <code>SystemExit</code>. Catch specific exceptions (or at most <code>except Exception as e:</code> at a top-level boundary and log it).
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> OOP — Classes, Methods &amp; Properties</h2>
+        <div class="code-block">
+          <div class="code-header"><span>bank_account.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">class BankAccount:
+    currency: str = "USD"                 # class attribute (shared across instances)
+
+    def __init__(self, owner: str, balance: float = 0.0) -&gt; None:
+        self.owner = owner                # public instance attribute
+        self._balance = balance           # single underscore = internal convention
+
+    @property
+    def balance(self) -&gt; float:
+        """Read-only public view backed by validation."""
+        return self._balance
+
+    @balance.setter
+    def balance(self, value: float) -&gt; None:
+        if value &lt; 0:
+            raise ValueError("Balance cannot be negative")
+        self._balance = value
+
+    def deposit(self, amount: float) -&gt; None:
+        if amount &lt;= 0:
+            raise ValueError("Deposit must be positive")
+        self._balance += amount
+
+    @classmethod
+    def from_cents(cls, owner: str, cents: int) -&gt; "BankAccount":
+        """Alternative constructor — receives the class (cls), respects subclasses."""
+        return cls(owner, cents / 100)
+
+    @staticmethod
+    def is_valid_code(code: str) -&gt; bool:
+        """Utility namespaced on the class; receives neither self nor cls."""
+        return len(code) == 4 and code.isdigit()
+
+acct = BankAccount.from_cents("Ada", 25_000)
+acct.deposit(50.0)
+print(acct.owner, acct.balance, BankAccount.currency)</code></pre>
+        </div>
+        <p><strong>Naming conventions:</strong> <code>_name</code> signals "internal API"; <code>__name</code> triggers name mangling (<code>_ClassName__name</code>) to avoid subclass collisions — not true security privacy.</p>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> Inheritance, MRO &amp; ABC / Protocol</h2>
+        <p>Python supports both <strong>nominal typing</strong> (inheritance / <code>abc.ABC</code>) and <strong>structural duck typing</strong> (<code>typing.Protocol</code>). Favor composition over deep inheritance.</p>
+        <div class="code-block">
+          <div class="code-header"><span>inheritance_protocol.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">from abc import ABC, abstractmethod
+from typing import Protocol
+
+# Abstract Base Class (enforces contract at instantiation time)
+class Notifier(ABC):
+    @abstractmethod
+    def send(self, message: str) -&gt; None: ...
+
+class EmailNotifier(Notifier):
+    def send(self, message: str) -&gt; None:
+        print(f"[EMAIL] {message}")
+
+# Structural Protocol (no inheritance required!)
+class Serializable(Protocol):
+    def to_dict(self) -&gt; dict: ...
+
+def save_json(obj: Serializable) -&gt; dict:
+    return obj.to_dict()
+
+# Multiple inheritance uses C3 Method Resolution Order (MRO)
+class A:
+    def greet(self): return "A"
+class B(A):
+    def greet(self): return "B -&gt; " + super().greet()
+class C(A):
+    def greet(self): return "C -&gt; " + super().greet()
+class D(B, C):
+    pass
+
+print([cls.__name__ for cls in D.mro()])  # ['D', 'B', 'C', 'A', 'object']
+print(D().greet())                         # B -&gt; C -&gt; A</code></pre>
+        </div>
+        <p>Always call <code>super()</code> in cooperative multiple inheritance so every class in the diamond MRO runs exactly once.</p>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Dunder (Magic) Methods</h2>
+        <p>Double-underscore ("dunder") methods let your custom objects plug directly into Python syntax: <code>len()</code>, <code>+</code>, <code>==</code>, <code>in</code>, <code>for</code>, <code>with</code>, and <code>print()</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>vector.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">import math
+
+class Vector:
+    def __init__(self, x: float, y: float) -&gt; None:
+        self.x, self.y = x, y
+
+    def __repr__(self) -&gt; str:                # unambiguous developer representation
+        return f"Vector({self.x!r}, {self.y!r})"
+
+    def __str__(self) -&gt; str:                 # friendly display representation
+        return f"({self.x}, {self.y})"
+
+    def __eq__(self, other: object) -&gt; bool:
+        if not isinstance(other, Vector):
+            return NotImplemented
+        return self.x == other.x and self.y == other.y
+
+    def __hash__(self) -&gt; int:                # enables use in sets / dict keys
+        return hash((self.x, self.y))
+
+    def __add__(self, other: "Vector") -&gt; "Vector":
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __abs__(self) -&gt; float:
+        return math.hypot(self.x, self.y)
+
+    def __bool__(self) -&gt; bool:
+        return bool(self.x or self.y)
+
+    def __call__(self, scale: float) -&gt; "Vector":
+        return Vector(self.x * scale, self.y * scale)
+
+v = Vector(3, 4)
+print(abs(v), v + Vector(1, 2), v(2))         # 5.0 (4, 6) (6, 8)</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Equality &amp; hash rule:</strong> If you define <code>__eq__</code> on a mutable class, Python automatically sets <code>__hash__ = None</code> (making it unhashable). Only implement <code>__hash__</code> for immutable objects whose equality attributes never change.
+        </div>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Dataclasses, Enums &amp; <code>__slots__</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>dataclasses_enums.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">from dataclasses import dataclass, field
+from enum import Enum, StrEnum, auto
+
+class Status(StrEnum):                 # Python 3.11+ — behaves like a str too!
+    PENDING = auto()                   # "pending"
+    RUNNING = auto()                   # "running"
+    DONE = auto()                      # "done"
+
+@dataclass(frozen=True, slots=True)    # immutable, hashable, low memory!
+class Job:
+    id: int
+    name: str
+    status: Status = Status.PENDING
+    tags: tuple[str, ...] = ()
+
+@dataclass
+class Cart:
+    # NEVER write items: list[str] = [] — use default_factory!
+    items: list[str] = field(default_factory=list)
+    total: float = field(init=False, default=0.0)
+
+    def __post_init__(self) -&gt; None:
+        self.total = len(self.items) * 10.0
+
+job = Job(1, "etl-sync", tags=("nightly",))
+print(job, job.status == "pending")    # Job(id=1, ...) True</code></pre>
+        </div>
+        <p><strong>Why <code>slots=True</code>?</strong> Normally every instance stores attributes in a per-object <code>__dict__</code> hash table. <code>__slots__</code> replaces it with a fixed C struct, cutting memory usage substantially and speeding up attribute access when creating millions of objects.</p>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Iterators, Generators &amp; <code>itertools</code></h2>
+        <p>An <strong>iterable</strong> implements <code>__iter__</code> (returns an iterator). An <strong>iterator</strong> implements both <code>__iter__</code> and <code>__next__</code> (raises <code>StopIteration</code> when exhausted). Generators create iterators effortlessly using <code>yield</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>generators.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">from collections.abc import Iterator
+import itertools
+
+# Infinite lazy generator (O(1) memory!)
+def fibonacci() -&gt; Iterator[int]:
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+first_8 = list(itertools.islice(fibonacci(), 8))    # [0, 1, 1, 2, 3, 5, 8, 13]
+
+# Delegating to a sub-generator with `yield from`
+def flatten(nested):
+    for item in nested:
+        if isinstance(item, list):
+            yield from flatten(item)
+        else:
+            yield item
+
+print(list(flatten([1, [2, [3, 4]], 5])))           # [1, 2, 3, 4, 5]
+
+# Powerhouse itertools functions
+print(list(itertools.batched("ABCDEFG", 3)))        # Python 3.12+: [('A','B','C'),('D','E','F'),('G',)]
+print(list(itertools.chain([1, 2], [3, 4])))        # [1, 2, 3, 4]
+print(list(itertools.combinations("ABC", 2)))       # [('A','B'), ('A','C'), ('B','C')]
+print(list(itertools.product([0, 1], repeat=2)))    # [(0,0), (0,1), (1,0), (1,1)]</code></pre>
+        </div>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> Decorators &amp; Context Managers</h2>
+        <p>A decorator is a callable that takes a function/class and returns a wrapped version — ideal for logging, caching, retries, timing, and auth checks.</p>
+        <div class="code-block">
+          <div class="code-header"><span>decorators_ctx.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">from contextlib import contextmanager
+from functools import lru_cache, wraps
+import time
+
+# Parameterized decorator with functools.wraps (preserves __name__, __doc__, metadata!)
+def retry(times: int = 3):
+    def decorator(fn):
+        @wraps(fn)
+        def wrapper(*args, **kwargs):
+            for attempt in range(1, times + 1):
+                try:
+                    return fn(*args, **kwargs)
+                except Exception:
+                    if attempt == times:
+                        raise
+        return wrapper
+    return decorator
+
+@retry(times=2)
+def flaky_fetch(url: str) -&gt; str:
+    return f"data from {url}"
+
+# Built-in memoization decorator
+@lru_cache(maxsize=128)
+def fib(n: int) -&gt; int:
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+# Custom context manager using @contextmanager
+@contextmanager
+def timer(label: str):
+    start = time.perf_counter()
+    try:
+        yield
+    finally:
+        elapsed = (time.perf_counter() - start) * 1000
+        print(f"{label}: {elapsed:.2f} ms")
+
+with timer("fib(35)"):
+    _ = fib(35)</code></pre>
+        </div>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Type Hints &amp; Static Typing</h2>
+        <p>Type hints are <strong>not enforced at runtime</strong> by CPython — they power IDE autocomplete, catch bugs early with <code>mypy</code>/<code>pyright</code>, and drive libraries like FastAPI and Pydantic.</p>
+        <div class="code-block">
+          <div class="code-header"><span>typing_modern.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">from collections.abc import Callable, Sequence
+from typing import Literal, TypedDict
+
+# Modern unions (|) and built-in generics (list[int], dict[str, int])
+def find_user(user_id: int) -&gt; str | None:
+    return "Ada" if user_id == 1 else None
+
+# PEP 695 generic function &amp; type alias (Python 3.12+)
+type Matrix[T] = list[list[T]]
+
+def first[T](items: Sequence[T]) -&gt; T | None:
+    return items[0] if items else None
+
+# TypedDict for structured JSON dicts
+class UserPayload(TypedDict):
+    id: int
+    role: Literal["admin", "member"]
+
+# Higher-order callable type
+def apply(fn: Callable[[int], int], value: int) -&gt; int:
+    return fn(value)
+
+print(first([10, 20]), apply(lambda x: x + 1, 41))</code></pre>
+        </div>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> Regular Expressions (<code>re</code>)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>regex_demo.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">import re
+
+log = "2026-12-22 ERROR user=ada code=503"
+# Compile once when reusing a pattern inside a loop
+PAT = re.compile(r"(?P&lt;date&gt;\d{4}-\d{2}-\d{2})\s+(?P&lt;level&gt;\w+)\s+user=(?P&lt;user&gt;\w+)")
+
+if m := PAT.search(log):
+    print(m.groupdict())    # {'date': '2026-12-22', 'level': 'ERROR', 'user': 'ada'}
+
+# findall / finditer / sub / split
+nums = re.findall(r"\d+", "a12 b345 c6")           # ['12', '345', '6']
+masked = re.sub(r"\d", "#", "PIN: 4921")            # "PIN: ####"
+tokens = re.split(r"[,;\s]+", "a, b;  c")           # ['a', 'b', 'c']</code></pre>
+        </div>
+        <ul>
+          <li><code>re.match</code> checks only at the <strong>start</strong> of the string; <code>re.search</code> scans anywhere; <code>re.fullmatch</code> matches the entire string.</li>
+          <li>Always prefix regex literals with <code>r"..."</code> (raw strings) so backslashes aren't swallowed by Python string escapes.</li>
+        </ul>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> Dates, Time &amp; Standard Library Gems</h2>
+        <p>"Batteries included" — Python's standard library solves most everyday tasks with zero third-party installs.</p>
+        <div class="code-block">
+          <div class="code-header"><span>stdlib_gems.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">from bisect import bisect_left
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+import heapq
+import logging
+import secrets
+from zoneinfo import ZoneInfo
+
+# Timezone-aware timestamps (never use deprecated datetime.utcnow()!)
+now_utc = datetime.now(UTC)
+ist = now_utc.astimezone(ZoneInfo("Asia/Kolkata"))
+tomorrow = now_utc + timedelta(days=1)
+
+# Exact decimal arithmetic for finance
+print(0.1 + 0.2)                                    # 0.30000000000000004
+print(Decimal("0.1") + Decimal("0.2"))              # 0.3
+
+# Cryptographic tokens (use `secrets`, NOT `random`, for security!)
+token = secrets.token_urlsafe(24)
+
+# Min-heap &amp; binary search
+heap = [5, 1, 8, 3]
+heapq.heapify(heap)
+smallest = heapq.heappop(heap)                      # 1
+pos = bisect_left([10, 20, 30, 40], 25)             # 2
+
+# Structured logging
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+logging.getLogger(__name__).info("Smallest=%s token_len=%s", smallest, len(token))</code></pre>
+        </div>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> Memory Management, Mutability &amp; GC</h2>
+        <p>Python uses <strong>pass-by-assignment</strong> (object references passed by value). Rebinding a parameter inside a function does not affect the caller, but mutating a mutable object does.</p>
+        <div class="code-block">
+          <div class="code-header"><span>memory_copy.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">import copy
+import sys
+
+a = [1, [2, 3]]
+alias = a                  # same object — mutating alias mutates a!
+shallow = a.copy()         # new outer list, inner list [2, 3] is STILL shared!
+deep = copy.deepcopy(a)    # completely independent recursive copy
+
+shallow[1].append(99)
+print(a)                   # [1, [2, 3, 99]]  (affected!)
+print(deep)                # [1, [2, 3]]      (untouched!)
+
+# Reference counting (CPython primary mechanism)
+x = object()
+print(sys.getrefcount(x))  # includes temporary argument reference</code></pre>
+        </div>
+        <ul>
+          <li><strong>Reference counting:</strong> Objects are freed immediately when their refcount hits zero.</li>
+          <li><strong>Generational cyclic GC:</strong> Periodically detects and reclaims reference cycles (e.g., <code>a.next = b; b.next = a</code>) across 3 generations (0, 1, 2).</li>
+          <li><strong>Interning:</strong> CPython caches small integers (<code>-5..256</code>) and identifier-like strings as an optimization — never rely on it for correctness!</li>
+        </ul>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> Concurrency — GIL, Threading &amp; Multiprocessing</h2>
+        <p>In standard CPython, the <strong>Global Interpreter Lock (GIL)</strong> allows only one thread to execute Python bytecode at a time inside a single process (Python 3.13 introduced an optional experimental free-threaded build).</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 680 155" width="680" height="155" role="img" aria-label="Choosing between asyncio, threading, and multiprocessing">
+            <rect x="20" y="18" width="200" height="118" fill="#a7f3d0" stroke="#111" stroke-width="2.5"/>
+            <text x="120" y="45" text-anchor="middle" font-size="13" font-weight="900" fill="#111">asyncio</text>
+            <text x="120" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#111">I/O-bound (1000s tasks)</text>
+            <text x="120" y="90" text-anchor="middle" font-size="10" fill="#111">1 thread, event loop</text>
+            <text x="120" y="108" text-anchor="middle" font-size="10" fill="#111">HTTP, DB, WebSockets</text>
+
+            <rect x="240" y="18" width="200" height="118" fill="#fde68a" stroke="#111" stroke-width="2.5"/>
+            <text x="340" y="45" text-anchor="middle" font-size="13" font-weight="900" fill="#111">threading</text>
+            <text x="340" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#111">I/O-bound (blocking libs)</text>
+            <text x="340" y="90" text-anchor="middle" font-size="10" fill="#111">Shared memory, GIL</text>
+            <text x="340" y="108" text-anchor="middle" font-size="10" fill="#111">released during I/O</text>
+
+            <rect x="460" y="18" width="200" height="118" fill="#bfdbfe" stroke="#111" stroke-width="2.5"/>
+            <text x="560" y="45" text-anchor="middle" font-size="13" font-weight="900" fill="#111">multiprocessing</text>
+            <text x="560" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#111">CPU-bound (parallel)</text>
+            <text x="560" y="90" text-anchor="middle" font-size="10" fill="#111">Separate processes,</text>
+            <text x="560" y="108" text-anchor="middle" font-size="10" fill="#111">true multi-core speed</text>
+          </svg>
+          <div class="svg-caption">Rule of thumb: CPU-bound &rarr; multiprocessing (or NumPy/C extensions); I/O-bound &rarr; asyncio or ThreadPoolExecutor.</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>futures_demo.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+import threading
+
+# Protecting shared mutable state in threads
+lock = threading.Lock()
+shared = 0
+
+def bump() -&gt; None:
+    global shared
+    with lock:
+        shared += 1
+
+# ThreadPoolExecutor for I/O-bound work
+def fetch_len(url: str) -&gt; int:
+    return len(url)
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+    results = list(pool.map(fetch_len, ["https://a.example", "https://b.example"]))
+
+# ProcessPoolExecutor for CPU-bound work (MUST guard with __main__!)
+def sum_squares(n: int) -&gt; int:
+    return sum(i * i for i in range(n))
+
+if __name__ == "__main__":
+    with ProcessPoolExecutor() as pool:
+        totals = list(pool.map(sum_squares, [200_000, 300_000, 400_000]))
+        print(totals)</code></pre>
+        </div>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> Asyncio — Asynchronous Programming</h2>
+        <p><code>asyncio</code> runs thousands of lightweight coroutines cooperatively on a single-threaded event loop. Tasks switch whenever they hit <code>await</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>asyncio_demo.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">import asyncio
+
+async def fetch_item(item_id: int, sem: asyncio.Semaphore) -&gt; str:
+    async with sem:                          # cap concurrency (rate limiting!)
+        await asyncio.sleep(0.1)             # non-blocking I/O simulation
+        return f"item-{item_id}"
+
+async def main() -&gt; None:
+    sem = asyncio.Semaphore(3)
+    # Structured concurrency with TaskGroup (Python 3.11+)
+    async with asyncio.TaskGroup() as tg:
+        tasks = [tg.create_task(fetch_item(i, sem)) for i in range(6)]
+    results = [t.result() for t in tasks]
+    print(results)
+
+    # Alternative: gather() with optional return_exceptions=True
+    both = await asyncio.gather(fetch_item(10, sem), fetch_item(11, sem))
+    print(both)
+
+asyncio.run(main())</code></pre>
+        </div>
+        <div class="callout warn">
+          <strong>Never block the event loop!</strong> Calling <code>time.sleep()</code>, synchronous <code>requests.get()</code>, or heavy CPU loops inside an <code>async def</code> freezes every concurrent task. Offload blocking calls with <code>await asyncio.to_thread(fn, arg)</code>.
+        </div>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> HTTP, APIs &amp; Built-in <code>sqlite3</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>http_sqlite.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">import json
+import sqlite3
+from urllib.request import Request, urlopen
+
+# Built-in HTTP client (no installs; use httpx/requests in larger apps)
+def get_json(url: str, timeout: float = 5.0) -&gt; dict:
+    req = Request(url, headers={"Accept": "application/json"})
+    with urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+# Built-in SQLite database (ALWAYS use ? placeholders to prevent SQL injection!)
+with sqlite3.connect(":memory:") as conn:
+    conn.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)")
+    conn.execute("INSERT INTO users (name) VALUES (?)", ("Ada",))
+    rows = conn.execute("SELECT id, name FROM users WHERE name = ?", ("Ada",)).fetchall()
+    print(rows)  # [(1, 'Ada')]</code></pre>
+        </div>
+      </section>
+
+      <!-- 27 -->
+      <section class="card" id="s27">
+        <h2><span class="sec-num">27</span> Testing with <code>pytest</code> &amp; <code>unittest</code></h2>
+        <p><code>pytest</code> is Python's de-facto testing framework: plain <code>assert</code> statements, expressive fixtures, parametrization, and minimal boilerplate.</p>
+        <div class="code-block">
+          <div class="code-header"><span>test_math_utils.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">import pytest
+from unittest.mock import Mock
+
+def divide(a: float, b: float) -&gt; float:
+    if b == 0:
+        raise ZeroDivisionError("Cannot divide by zero")
+    return a / b
+
+@pytest.fixture
+def sample_pair() -&gt; tuple[int, int]:
+    return (10, 2)
+
+@pytest.mark.parametrize("a, b, expected", [(10, 2, 5.0), (9, 3, 3.0), (-6, 2, -3.0)])
+def test_divide(a: float, b: float, expected: float) -&gt; None:
+    assert divide(a, b) == expected
+
+def test_divide_by_zero() -&gt; None:
+    with pytest.raises(ZeroDivisionError, match="zero"):
+        divide(5, 0)
+
+def test_with_mock_dependency(sample_pair) -&gt; None:
+    client = Mock()
+    client.fetch.return_value = sample_pair
+    x, y = client.fetch()
+    assert divide(x, y) == 5.0
+    client.fetch.assert_called_once()</code></pre>
+        </div>
+        <p>Run: <code>pytest -v</code> &bull; Check coverage: <code>pytest --cov=src</code> &bull; Built-in alternative: <code>python3 -m unittest discover</code>.</p>
+      </section>
+
+      <!-- 28 -->
+      <section class="card" id="s28">
+        <h2><span class="sec-num">28</span> Debugging, Profiling &amp; Code Quality</h2>
+        <div class="code-block">
+          <div class="code-header"><span>debug_profile.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">import cProfile
+import pstats
+import timeit
+
+# Drop into interactive debugger anywhere (Python 3.7+):
+# breakpoint()   # commands: n (next), s (step), c (continue), p expr (print), q (quit)
+
+# Micro-benchmarking
+t_list = timeit.timeit("[x*x for x in range(100)]", number=10_000)
+print(f"list comp: {t_list:.4f}s")
+
+# Function-level profiling
+def work():
+    return sum(i * i for i in range(100_000))
+
+profiler = cProfile.Profile()
+profiler.enable()
+work()
+profiler.disable()
+pstats.Stats(profiler).sort_stats("tottime").print_stats(5)</code></pre>
+        </div>
+        <ul>
+          <li><strong>Lint &amp; format:</strong> <code>ruff check .</code> and <code>ruff format .</code> (replaces flake8, isort, and black in one fast tool).</li>
+          <li><strong>Type check:</strong> <code>mypy src</code> or <code>pyright</code> in CI.</li>
+          <li><strong>Follow PEP 8:</strong> <code>snake_case</code> for functions/variables, <code>PascalCase</code> for classes, <code>UPPER_SNAKE_CASE</code> for constants, 4-space indentation.</li>
+        </ul>
+      </section>
+
+      <!-- 29 -->
+      <section class="card" id="s29">
+        <h2><span class="sec-num">29</span> CLI Tools &amp; Packaging</h2>
+        <div class="code-block">
+          <div class="code-header"><span>cli_tool.py</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-python">import argparse
+import sys
+
+def main(argv: list[str] | None = None) -&gt; int:
+    parser = argparse.ArgumentParser(description="Count lines in a file.")
+    parser.add_argument("path", help="Path to input file")
+    parser.add_argument("-v", "--verbose", action="store_true")
+    args = parser.parse_args(argv)
+
+    with open(args.path, encoding="utf-8") as f:
+        count = sum(1 for _ in f)
+    print(f"{args.path}: {count} lines" if args.verbose else count)
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>pyproject.toml</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>[project]
+name = "linecounter"
+version = "0.1.0"
+requires-python = "&gt;=3.12"
+dependencies = []
+
+[project.scripts]
+linecounter = "linecounter.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"</code></pre>
+        </div>
+      </section>
+
+      <!-- 30 -->
+      <section class="card" id="s30">
+        <h2><span class="sec-num">30</span> Python Ecosystem Overview</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Domain</th><th>Popular Libraries</th><th>When to Reach For Them</th></tr></thead>
+            <tbody>
+              <tr><td>Web APIs &amp; Apps</td><td><strong>FastAPI</strong>, Django, Flask</td><td>FastAPI for typed async APIs; Django for batteries-included web apps</td></tr>
+              <tr><td>Validation &amp; ORM</td><td><strong>Pydantic v2</strong>, SQLAlchemy 2, Alembic</td><td>Schema validation, DB models, migrations</td></tr>
+              <tr><td>Data &amp; Analytics</td><td><strong>NumPy</strong>, Pandas, Polars, DuckDB</td><td>Vectorized math, fast DataFrames, in-process SQL</td></tr>
+              <tr><td>ML &amp; AI</td><td><strong>PyTorch</strong>, scikit-learn, Hugging Face</td><td>Classical ML, deep learning, transformers</td></tr>
+              <tr><td>HTTP &amp; Scraping</td><td><strong>httpx</strong>, requests, BeautifulSoup</td><td>Sync/async API clients, HTML parsing</td></tr>
+              <tr><td>Tooling</td><td><strong>uv</strong>, ruff, pytest, mypy / pyright</td><td>Envs, linting, testing, static typing</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 31 -->
+      <section class="card" id="s31">
+        <h2><span class="sec-num">31</span> Performance Tips &amp; Common Pitfalls</h2>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Classic Pitfalls (Gotchas)</h4>
+            <ul>
+              <li><strong>Mutable default args:</strong> <code>def f(a=[])</code> shares the list across calls &rarr; use <code>None</code>.</li>
+              <li><strong>Late-binding closures:</strong> <code>[lambda: i for i in range(3)]</code> all return <code>2</code> &rarr; bind default: <code>lambda i=i: i</code>.</li>
+              <li><strong>Modifying a list while iterating:</strong> iterate over a copy <code>for x in list(items):</code> or build a new list.</li>
+              <li><strong>Float equality:</strong> <code>0.1 + 0.2 == 0.3</code> is <code>False</code> &rarr; use <code>math.isclose()</code> or <code>Decimal</code>.</li>
+              <li><strong><code>is</code> vs <code>==</code>:</strong> never use <code>is</code> to compare strings or numbers.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>High-Impact Performance Wins</h4>
+            <ul>
+              <li>Membership checks: convert lists to <code>set</code>/<code>dict</code> (O(n) &rarr; O(1)).</li>
+              <li>Use <code>collections.deque</code> for FIFO queues (<code>popleft()</code> is O(1)).</li>
+              <li>Stream large data with generators instead of materializing huge lists.</li>
+              <li>Build big strings with <code>"".join(parts)</code>, not <code>+=</code> loops.</li>
+              <li>Keep hot paths in built-ins / comprehensions / NumPy (C-speed execution).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 32 -->
+      <section class="card" id="s32">
+        <h2><span class="sec-num">32</span> Interview Essentials — Quick Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Topic</th><th>Option A</th><th>Option B</th></tr></thead>
+            <tbody>
+              <tr><td><code>list</code> vs <code>tuple</code></td><td>Mutable, unhashable</td><td>Immutable, hashable (if contents are)</td></tr>
+              <tr><td><code>==</code> vs <code>is</code></td><td>Value equality (<code>__eq__</code>)</td><td>Object identity (same memory object)</td></tr>
+              <tr><td><code>@classmethod</code> vs <code>@staticmethod</code></td><td>Receives <code>cls</code>; alt constructors</td><td>No implicit arg; namespaced utility</td></tr>
+              <tr><td><code>__repr__</code> vs <code>__str__</code></td><td>Unambiguous debug representation</td><td>Human-friendly display string</td></tr>
+              <tr><td>Shallow vs Deep copy</td><td>Copies outer container only</td><td>Recursively copies nested objects</td></tr>
+              <tr><td>Generator vs List</td><td>Lazy, O(1) memory, single-pass</td><td>Eager, O(n) memory, indexable/reusable</td></tr>
+              <tr><td><code>*args</code> vs <code>**kwargs</code></td><td>Extra positional args as <code>tuple</code></td><td>Extra keyword args as <code>dict</code></td></tr>
+              <tr><td><code>threading</code> vs <code>multiprocessing</code> vs <code>asyncio</code></td><td>I/O-bound (shared memory, GIL)</td><td>CPU-bound (separate processes) &bull; asyncio: massive I/O concurrency</td></tr>
+              <tr><td>EAFP vs LBYL</td><td><code>try/except</code> (Pythonic)</td><td>Pre-check with <code>if</code> conditions</td></tr>
+              <tr><td>Refcounting vs Cyclic GC</td><td>Immediate deallocation at count 0</td><td>Reclaims reference cycles across generations</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–5</strong>
+            <span>Syntax, types, strings &amp; control flow</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 6–10</strong>
+            <span>Lists, dicts, sets, comprehensions &amp; functions</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 11–13</strong>
+            <span>Modules, venv, pathlib, files &amp; exceptions</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 14–19</strong>
+            <span>OOP, dunders, dataclasses, generators &amp; decorators</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 20–25</strong>
+            <span>Typing, regex, memory/GC, GIL &amp; asyncio</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 26–32</strong>
+            <span>APIs, sqlite3, pytest, profiling &amp; interview prep</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Projects -->
+      <section class="card" id="mini-projects">
+        <h2>Mini Projects to Practice</h2>
+        <ol class="project-list">
+          <li><strong>1. Expense Tracker CLI</strong><span>argparse + dataclasses + JSON/CSV persistence</span></li>
+          <li><strong>2. Log File Analyzer</strong><span>Generators + regex + Counter + pathlib</span></li>
+          <li><strong>3. Async URL Health Checker</strong><span>asyncio + TaskGroup + Semaphore + retries</span></li>
+          <li><strong>4. Personal Notes DB App</strong><span>sqlite3 + parameterized queries + pytest</span></li>
+          <li><strong>5. In-Memory LRU Cache</strong><span>OrderedDict / dunder methods + decorators</span></li>
+          <li><strong>6. Typed REST Micro-API</strong><span>FastAPI + Pydantic + pytest + ruff</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Complete Python 3.12+ Guide</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>
