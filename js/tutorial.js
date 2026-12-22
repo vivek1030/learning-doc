@@ -87,6 +87,16 @@
       ]),
       re: /([furbFURB]{0,2}"""[\s\S]*?"""|[furbFURB]{0,2}'''[\s\S]*?'''|#[^\n]*|[furbFURB]{0,2}"(?:\\.|[^"\\])*"|[furbFURB]{0,2}'(?:\\.|[^'\\])*'|@[A-Za-z_]\w*|\b0[xXoObB][\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?j?\b|\b[A-Za-z_]\w*\b)/g
     },
+    javascript: {
+      kw: new Set([
+        "async","await","break","case","catch","class","const","continue","debugger",
+        "default","delete","do","else","export","extends","false","finally","for",
+        "from","function","get","if","import","in","instanceof","let","new","null",
+        "of","return","set","static","super","switch","this","throw","true","try",
+        "typeof","undefined","var","void","while","with","yield"
+      ]),
+      re: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b0[xXoObB][\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?n?\b|\b[A-Za-z_$][\w$]*\b)/g
+    },
     sql: {
       kw: new Set([
         "CREATE","TABLE","INDEX","CONCURRENTLY","PRIMARY","FOREIGN","REFERENCES","KEY",
@@ -148,7 +158,7 @@
         out += `<span class="tok-key">${escaped}</span>`;
       } else if ((lang === "yaml" || lang === "http") && !tok.startsWith('"') && code[rule.re.lastIndex] === ":") {
         out += `<span class="tok-key">${escaped}</span>`;
-      } else if (tok.startsWith('"') || tok.startsWith("'") || (lang === "python" && /^[furbFURB]{1,2}["']/.test(tok))) {
+      } else if (tok.startsWith('"') || tok.startsWith("'") || (lang === "javascript" && tok.startsWith("`")) || (lang === "python" && /^[furbFURB]{1,2}["']/.test(tok))) {
         out += `<span class="tok-str">${escaped}</span>`;
       } else if (tok.startsWith("HTTP/")) {
         out += `<span class="tok-type">${escaped}</span>`;
@@ -156,7 +166,7 @@
         out += `<span class="tok-num">${escaped}</span>`;
       } else if (rule.kw.has(tok) || (lang === "sql" && rule.kw.has(tok.toUpperCase()))) {
         out += `<span class="tok-kw">${escaped}</span>`;
-      } else if ((lang === "java" || lang === "python") && /^[A-Z]/.test(tok) && !/^[A-Z0-9_]+$/.test(tok)) {
+      } else if ((lang === "java" || lang === "python" || lang === "javascript") && /^[A-Z]/.test(tok) && !/^[A-Z0-9_]+$/.test(tok)) {
         out += `<span class="tok-type">${escaped}</span>`;
       } else {
         out += escaped;

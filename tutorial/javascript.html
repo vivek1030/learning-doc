@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: Complete JavaScript — Full Guide</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle read mode" aria-pressed="false">Read Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: Complete JavaScript</h1>
+      <p class="subtitle">A complete, single-page modern JavaScript (ES2024+) guide — from fundamentals and closures to prototypes, the event loop, Promises, async/await, Fetch, DOM, Proxy, Node.js, performance, and interview quick reference.</p>
+      <div class="meta-badges">
+        <span class="badge">32 Sections</span>
+        <span class="badge">ES2024+</span>
+        <span class="badge">Browser &amp; Node.js</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. Basics &amp; Execution Model</a></li>
+          <li><a href="#s2">2. Variables, Scope &amp; Hoisting</a></li>
+          <li><a href="#s3">3. Data Types, Coercion &amp; Equality</a></li>
+          <li><a href="#s4">4. Operators &amp; Control Flow</a></li>
+          <li><a href="#s5">5. Strings &amp; Template Literals</a></li>
+          <li><a href="#s6">6. Numbers, BigInt &amp; Math</a></li>
+          <li><a href="#s7">7. Functions &amp; Arrow Functions</a></li>
+          <li><a href="#s8">8. Closures &amp; Lexical Scope</a></li>
+          <li><a href="#s9">9. Objects &amp; Descriptors</a></li>
+          <li><a href="#s10">10. Destructuring, Spread &amp; Copy</a></li>
+          <li><a href="#s11">11. Arrays &amp; Modern Methods</a></li>
+          <li><a href="#s12">12. Map, Set, WeakMap &amp; WeakSet</a></li>
+          <li><a href="#s13">13. this, call, apply &amp; bind</a></li>
+          <li><a href="#s14">14. Prototypes &amp; Prototype Chain</a></li>
+          <li><a href="#s15">15. Classes &amp; Private Fields</a></li>
+          <li><a href="#s16">16. Error Handling &amp; Cause</a></li>
+          <li><a href="#s17">17. Modules — ESM vs CommonJS</a></li>
+          <li><a href="#s18">18. Iterators, Generators &amp; Symbols</a></li>
+          <li><a href="#s19">19. Event Loop &amp; Queues</a></li>
+          <li><a href="#s20">20. Callbacks &amp; Promises</a></li>
+          <li><a href="#s21">21. async / await &amp; Concurrency</a></li>
+          <li><a href="#s22">22. Fetch API, HTTP &amp; JSON</a></li>
+          <li><a href="#s23">23. DOM Manipulation &amp; Events</a></li>
+          <li><a href="#s24">24. Browser Storage &amp; Web APIs</a></li>
+          <li><a href="#s25">25. Regular Expressions</a></li>
+          <li><a href="#s26">26. Dates &amp; Intl Formatting</a></li>
+          <li><a href="#s27">27. Proxy, Reflect &amp; Metaprogramming</a></li>
+          <li><a href="#s28">28. Debounce, Throttle &amp; Memoize</a></li>
+          <li><a href="#s29">29. Node.js &amp; TypeScript Essentials</a></li>
+          <li><a href="#s30">30. Testing, Tooling &amp; Security</a></li>
+          <li><a href="#s31">31. Performance &amp; Common Pitfalls</a></li>
+          <li><a href="#s32">32. Interview Essentials</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#mini-projects">Mini Projects to Practice</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> Basics &amp; Execution Model</h2>
+        <p>JavaScript is a single-threaded, dynamically typed, garbage-collected language powered by JIT-compiling engines like <strong>V8</strong> (Chrome, Node.js, Deno), <strong>SpiderMonkey</strong> (Firefox), and <strong>JavaScriptCore</strong> (Safari).</p>
+        <div class="code-block">
+          <div class="code-header"><span>hello.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">"use strict"; // Enabled automatically in ES modules and classes
+
+function greet(name = "JavaScript") {
+  console.log(`Hello, ${name}!`);
+}
+
+greet("World");</code></pre>
+        </div>
+        <ul>
+          <li>Run in browser DevTools console, via <code>&lt;script type="module" src="app.js"&gt;</code>, or with Node.js: <code>node hello.js</code>.</li>
+          <li><strong>Two-phase execution:</strong> Each execution context runs a <em>Creation phase</em> (allocates memory for hoisted bindings) followed by an <em>Execution phase</em> (evaluates line by line).</li>
+          <li>Strict mode turns silent mistakes (accidental globals, assigning to read-only properties) into loud errors.</li>
+        </ul>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Variables, Scope &amp; Hoisting</h2>
+        <div class="code-block">
+          <div class="code-header"><span>scope_hoisting.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Prefer const by default; use let when reassigning; avoid var.
+const PI = 3.14159;
+let count = 0;
+count += 1;
+
+// const locks the BINDING, not the contents of an object/array!
+const user = { name: "Ada" };
+user.name = "Grace";     // OK!
+// user = {};            // TypeError: Assignment to constant variable
+
+// Temporal Dead Zone (TDZ)
+// console.log(x);       // ReferenceError (hoisted, but uninitialized)
+let x = 10;
+
+// Function declarations are fully hoisted; function expressions are not
+console.log(add(2, 3));  // 5
+function add(a, b) { return a + b; }
+
+// Block scope vs function scope
+if (true) {
+  var leaked = "visible outside if!";
+  let scoped = "stays inside if";
+}
+console.log(leaked);     // "visible outside if!"</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Keyword</th><th>Scope</th><th>Hoisted</th><th>Reassign</th><th>Redeclare</th></tr></thead>
+            <tbody>
+              <tr><td><code>var</code></td><td>Function / global</td><td>Yes (initialized <code>undefined</code>)</td><td>Yes</td><td>Yes</td></tr>
+              <tr><td><code>let</code></td><td>Block <code>{ }</code></td><td>Yes (TDZ until line runs)</td><td>Yes</td><td>No</td></tr>
+              <tr><td><code>const</code></td><td>Block <code>{ }</code></td><td>Yes (TDZ until line runs)</td><td>No</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Data Types, Coercion &amp; Equality</h2>
+        <p>JavaScript has <strong>7 primitive types</strong> (immutable, copied by value) and <strong>Object</strong> (mutable, copied by reference): <code>string</code>, <code>number</code>, <code>bigint</code>, <code>boolean</code>, <code>undefined</code>, <code>symbol</code>, and <code>null</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>types_equality.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">console.log(typeof "hi");         // "string"
+console.log(typeof 42n);          // "bigint"
+console.log(typeof Symbol("id")); // "symbol"
+console.log(typeof undefined);    // "undefined"
+console.log(typeof null);         // "object"  (famous legacy bug!)
+console.log(Array.isArray([]));   // true
+
+// Always prefer strict equality (===) — no implicit type coercion!
+console.log(5 === "5");           // false
+console.log(5 == "5");            // true  (coerced!)
+console.log(null == undefined);   // true  (only useful loose check)
+console.log(NaN === NaN);         // false
+console.log(Object.is(NaN, NaN)); // true
+console.log(Object.is(-0, +0));   // false</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Only 8 falsy values in all of JS:</strong> <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, and <code>NaN</code>. Everything else — including <code>"0"</code>, <code>"false"</code>, <code>[]</code>, and <code>{}</code> — is <strong>truthy</strong>!
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Operators &amp; Control Flow</h2>
+        <div class="code-block">
+          <div class="code-header"><span>operators_flow.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Nullish coalescing (??) only falls back for null / undefined (NOT 0 or ""!)
+const count = 0;
+console.log(count || 10);  // 10  (bug if 0 is valid!)
+console.log(count ?? 10);  // 0   (correct!)
+
+// Optional chaining (?.) safely short-circuits on null/undefined
+const city = user?.address?.city ?? "Unknown";
+
+// Logical assignment operators (ES2021)
+const cfg = { retries: 0 };
+cfg.timeout ??= 3000;      // sets only if null/undefined
+cfg.retries ||= 3;         // sets if falsy (0 -> 3)
+
+// for...of iterates VALUES (arrays, strings, Maps, Sets, generators)
+for (const item of ["a", "b", "c"]) {
+  console.log(item);
+}
+
+// for...in iterates enumerable string KEYS (mostly for plain objects)
+const scores = { alice: 95, bob: 88 };
+for (const key in scores) {
+  if (Object.hasOwn(scores, key)) console.log(key, scores[key]);
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Strings &amp; Template Literals</h2>
+        <div class="code-block">
+          <div class="code-header"><span>strings.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">const s = "  Modern JavaScript  ".trim();
+console.log(s.slice(0, 6));               // "Modern"
+console.log(s.includes("Script"));        // true
+console.log(s.replaceAll("a", "@"));      // "Modern J@v@Script"
+console.log("42".padStart(5, "0"));       // "00042"
+console.log("a,b,c".split(","));          // ["a", "b", "c"]
+
+// Template literals support expressions &amp; multi-line strings
+const user = "Ada";
+const msg = `Welcome, ${user.toUpperCase()}!`;
+
+// Tagged template literal (used by styled-components, GraphQL, SQL builders)
+function highlight(strings, ...values) {
+  return strings.reduce((acc, part, i) =&gt; acc + part + (values[i] !== undefined ? `[${values[i]}]` : ""), "");
+}
+console.log(highlight`User ${user} has ${3} alerts.`); // "User [Ada] has [3] alerts."</code></pre>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Numbers, BigInt &amp; Math</h2>
+        <div class="code-block">
+          <div class="code-header"><span>numbers.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// All Numbers are IEEE 754 64-bit floats
+console.log(0.1 + 0.2 === 0.3);                    // false
+console.log(Math.abs(0.1 + 0.2 - 0.3) &lt; Number.EPSILON); // true
+console.log(Number.MAX_SAFE_INTEGER);              // 9007199254740991 (2^53 - 1)
+
+// Parsing &amp; checking (prefer Number.* over global isNaN!)
+console.log(Number.isNaN("abc"));                  // false (no coercion!)
+console.log(Number.parseInt("08", 10));            // 8 (always pass radix 10)
+console.log(Number.isFinite(Infinity));            // false
+
+// BigInt for integers beyond 2^53 - 1 (cannot mix directly with Number)
+const huge = 9007199254740991n + 10n;              // 9007199254741001n
+
+// Math utilities
+const randInt = (min, max) =&gt; Math.floor(Math.random() * (max - min + 1)) + min;
+console.log(Math.trunc(-3.9), Math.floor(-3.9));   // -3, -4</code></pre>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Functions &amp; Arrow Functions</h2>
+        <div class="code-block">
+          <div class="code-header"><span>functions.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Function declaration (hoisted)
+function multiply(a, b = 1) {
+  return a * b;
+}
+
+// Rest parameters (...args collects into a real Array)
+function sum(...nums) {
+  return nums.reduce((acc, n) =&gt; acc + n, 0);
+}
+
+// Arrow function: concise syntax, lexical `this`, no `arguments`, cannot use `new`
+const makeUser = (id, name) =&gt; ({ id, name }); // wrap object literal in ()!
+
+// Immediately Invoked Function Expression (IIFE)
+const config = (() =&gt; {
+  const mode = "prod";
+  return { mode };
+})();
+
+console.log(multiply(5), sum(1, 2, 3, 4), makeUser(1, "Ada"), config.mode);</code></pre>
+        </div>
+        <p><strong>Rule of thumb:</strong> Use arrow functions for callbacks and short pure transforms; use regular functions/methods when you need dynamic <code>this</code>, constructors, or generators.</p>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Closures &amp; Lexical Scope</h2>
+        <p>A <strong>closure</strong> is a function bundled together with references to its surrounding lexical environment — it remembers variables from where it was <em>defined</em>, even after the outer function has returned.</p>
+        <div class="code-block">
+          <div class="code-header"><span>closures.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Private state via closure
+function createCounter(initial = 0) {
+  let count = initial;
+  return {
+    inc: () =&gt; ++count,
+    dec: () =&gt; --count,
+    value: () =&gt; count,
+  };
+}
+
+const counter = createCounter(10);
+console.log(counter.inc(), counter.inc(), counter.value()); // 11 12 12
+
+// Classic loop closure bug vs fix
+const broken = [];
+for (var i = 0; i &lt; 3; i++) broken.push(() =&gt; i);
+console.log(broken.map(fn =&gt; fn())); // [3, 3, 3] (shared var!)
+
+const fixed = [];
+for (let j = 0; j &lt; 3; j++) fixed.push(() =&gt; j);
+console.log(fixed.map(fn =&gt; fn()));  // [0, 1, 2] (fresh binding per iteration!)</code></pre>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Objects &amp; Property Descriptors</h2>
+        <div class="code-block">
+          <div class="code-header"><span>objects.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">const roleKey = "role";
+const name = "Ada";
+
+// Shorthand property, computed key, method shorthand
+const user = {
+  name,
+  [roleKey]: "admin",
+  greet() { return `Hi, ${this.name}`; },
+};
+
+// Transforming objects cleanly
+const prices = { apple: 2, banana: 1 };
+const doubled = Object.fromEntries(
+  Object.entries(prices).map(([k, v]) =&gt; [k, v * 2])
+);
+
+// Grouping (ES2024!)
+const people = [
+  { name: "Ada", team: "core" },
+  { name: "Lin", team: "web" },
+  { name: "Sam", team: "core" },
+];
+const byTeam = Object.groupBy(people, p =&gt; p.team);
+
+// Immutability helpers (shallow!)
+const frozen = Object.freeze({ host: "localhost", port: 8080 });
+// frozen.port = 9000;  // throws TypeError in strict mode</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Destructuring, Spread &amp; Copying</h2>
+        <div class="code-block">
+          <div class="code-header"><span>destructuring_copy.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Object destructuring with rename, default &amp; nested extraction
+const response = { status: 200, data: { user: { name: "Grace" } } };
+const {
+  status: httpCode,
+  data: { user: { name: username, role = "member" } },
+} = response;
+
+// Array destructuring &amp; swap
+const [first, , third, ...rest] = [10, 20, 30, 40, 50];
+let a = 1, b = 2;
+[a, b] = [b, a];
+
+// Shallow copy (spread) vs true Deep copy (structuredClone — built-in!)
+const orig = { nested: { items: [1, 2] }, created: new Date() };
+const shallow = { ...orig };
+const deep = structuredClone(orig); // preserves Date, Map, Set, cycles!
+deep.nested.items.push(99);
+console.log(orig.nested.items);     // [1, 2] (untouched!)</code></pre>
+        </div>
+        <div class="callout warn">
+          <strong>Avoid <code>JSON.parse(JSON.stringify(obj))</code> for cloning:</strong> It drops functions, <code>undefined</code>, <code>Symbol</code>s, converts <code>Date</code>s to strings, turns <code>NaN</code>/<code>Infinity</code> into <code>null</code>, and crashes on circular references. Use <code>structuredClone()</code> for plain data!
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Arrays &amp; Modern Immutable Methods</h2>
+        <div class="code-block">
+          <div class="code-header"><span>arrays.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">const orders = [
+  { id: 1, total: 50,  paid: true  },
+  { id: 2, total: 120, paid: false },
+  { id: 3, total: 80,  paid: true  },
+];
+
+// Functional pipeline
+const paidTotal = orders
+  .filter(o =&gt; o.paid)
+  .map(o =&gt; o.total)
+  .reduce((sum, n) =&gt; sum + n, 0);          // 130
+
+// Search &amp; checks
+const firstBig = orders.find(o =&gt; o.total &gt; 60);
+const hasUnpaid = orders.some(o =&gt; !o.paid);
+const allPositive = orders.every(o =&gt; o.total &gt; 0);
+const lastItem = orders.at(-1);             // ES2022 negative indexing!
+
+// Always pass a comparator to sort numbers! (default sorts as strings!)
+const nums = [10, 2, 30, 1];
+const asc = nums.toSorted((a, b) =&gt; a - b); // ES2023 non-mutating: [1, 2, 10, 30]
+const rev = nums.toReversed();              // non-mutating reverse
+const patched = nums.with(0, 99);           // non-mutating index replace
+console.log(nums);                          // [10, 2, 30, 1] (original intact!)</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mutating (changes original)</th><th>Non-mutating (ES2023 copy)</th></tr></thead>
+            <tbody>
+              <tr><td><code>sort()</code></td><td><code>toSorted()</code></td></tr>
+              <tr><td><code>reverse()</code></td><td><code>toReversed()</code></td></tr>
+              <tr><td><code>splice()</code></td><td><code>toSpliced()</code></td></tr>
+              <tr><td><code>arr[i] = val</code></td><td><code>arr.with(i, val)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Map, Set, WeakMap &amp; WeakSet</h2>
+        <div class="code-block">
+          <div class="code-header"><span>collections.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Map: any type as key, preserves insertion order, O(1) lookup, `.size`
+const cache = new Map();
+const objKey = { id: 1 };
+cache.set(objKey, "cached value");
+console.log(cache.get(objKey), cache.has(objKey), cache.size);
+
+// Set: unique values with O(1) membership checks
+const unique = [...new Set([1, 2, 2, 3, 3, 3])]; // [1, 2, 3]
+
+// ES2025/modern Set methods (supported in latest Chrome/Node 22+)
+const a = new Set([1, 2, 3]);
+const b = new Set([2, 3, 4]);
+console.log(a.intersection(b), a.union(b), a.difference(b));
+
+// WeakMap: keys must be objects; entries auto-GC when key has no other refs!
+const privateMeta = new WeakMap();
+function tag(node, label) {
+  privateMeta.set(node, { label });
+}</code></pre>
+        </div>
+        <p><strong>When to use <code>Map</code> over <code>{}</code>:</strong> frequent additions/deletions, non-string keys, unknown user-supplied keys (immune to prototype pollution!), or reliable <code>.size</code>.</p>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> <code>this</code>, <code>call</code>, <code>apply</code> &amp; <code>bind</code></h2>
+        <p>In regular functions, <code>this</code> is determined by <strong>how the function is called</strong> (not where it is written). Arrow functions capture <code>this</code> lexically from the enclosing scope.</p>
+        <div class="code-block">
+          <div class="code-header"><span>this_binding.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">function introduce(greeting, punct) {
+  return `${greeting}, I'm ${this.name}${punct}`;
+}
+const ada = { name: "Ada" };
+
+// Explicit binding
+console.log(introduce.call(ada, "Hello", "!"));       // args individually
+console.log(introduce.apply(ada, ["Hi", "."]));       // args as array
+const bound = introduce.bind(ada, "Hey");             // returns NEW bound fn
+console.log(bound("?"));                              // "Hey, I'm Ada?"
+
+// Method extraction gotcha
+const timer = {
+  sec: 0,
+  start() {
+    // Arrow preserves `this === timer`; regular fn would lose it!
+    setTimeout(() =&gt; { this.sec += 1; }, 100);
+  },
+};</code></pre>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Prototypes &amp; Prototype Chain</h2>
+        <p>Every JavaScript object has an internal <code>[[Prototype]]</code> link. When accessing a property, JS walks up the chain until it finds the property or reaches <code>null</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>prototype_chain.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">const animal = {
+  speak() { return `${this.name} makes a noise.`; },
+};
+
+const dog = Object.create(animal);
+dog.name = "Rex";
+console.log(dog.speak());                              // "Rex makes a noise."
+console.log(Object.getPrototypeOf(dog) === animal);    // true
+console.log(Object.hasOwn(dog, "name"));               // true
+console.log(Object.hasOwn(dog, "speak"));              // false (inherited!)</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>Prototype Lookup Chain</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">dog { name: "Rex" } ──► animal { speak() } ──► Object.prototype { toString() } ──► null</pre>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> Classes, Private Fields &amp; Inheritance</h2>
+        <p>ES6 <code>class</code> is clean syntactic sugar over prototype-based inheritance — with real language-enforced <code>#private</code> fields and <code>static</code> initialization blocks.</p>
+        <div class="code-block">
+          <div class="code-header"><span>classes.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">class Account {
+  #balance = 0;                       // truly private (runtime-enforced!)
+  static currency = "USD";
+
+  constructor(owner, initial = 0) {
+    this.owner = owner;
+    this.#balance = initial;
+  }
+
+  get balance() { return this.#balance; }
+
+  deposit(amount) {
+    if (amount &lt;= 0) throw new RangeError("Amount must be positive");
+    this.#balance += amount;
+  }
+
+  static fromCents(owner, cents) {
+    return new Account(owner, cents / 100);
+  }
+}
+
+class SavingsAccount extends Account {
+  #rate;
+  constructor(owner, initial, rate) {
+    super(owner, initial);            // MUST call super() before using `this`
+    this.#rate = rate;
+  }
+  applyInterest() {
+    this.deposit(this.balance * this.#rate);
+  }
+}
+
+const acct = new SavingsAccount("Ada", 100, 0.05);
+acct.applyInterest();
+console.log(acct.balance);            // 105</code></pre>
+        </div>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Error Handling &amp; Custom Errors</h2>
+        <div class="code-block">
+          <div class="code-header"><span>errors.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">class HttpError extends Error {
+  constructor(message, status, options) {
+    super(message, options);          // options.cause preserves original error!
+    this.name = "HttpError";
+    this.status = status;
+  }
+}
+
+function parseConfig(raw) {
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    throw new HttpError("Invalid config JSON", 400, { cause: err });
+  } finally {
+    // Always runs — cleanup, close handles, release locks
+  }
+}
+
+try {
+  parseConfig("{bad");
+} catch (err) {
+  console.error(err.name, err.status, err.cause?.message);
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Modules — ESM vs CommonJS</h2>
+        <div class="code-block">
+          <div class="code-header"><span>math.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Named &amp; default exports (ES Modules)
+export const PI = 3.14159;
+export function square(x) { return x * x; }
+export default function add(a, b) { return a + b; }</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>app.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Static imports (tree-shakeable, hoisted, live read-only bindings!)
+import add, { PI, square as sq } from "./math.js";
+
+// Dynamic import (code splitting / lazy loading)
+async function loadChart() {
+  const { render } = await import("./chart.js");
+  render();
+}</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Feature</th><th>ES Modules (<code>import</code>/<code>export</code>)</th><th>CommonJS (<code>require</code>/<code>module.exports</code>)</th></tr></thead>
+            <tbody>
+              <tr><td>Loading</td><td>Static, async, tree-shakeable</td><td>Dynamic, synchronous</td></tr>
+              <tr><td>Bindings</td><td>Live read-only references</td><td>Copied values at require time</td></tr>
+              <tr><td>Top-level <code>await</code></td><td>Supported</td><td>Not supported</td></tr>
+              <tr><td>Runtime support</td><td>Browsers &amp; Node.js (<code>"type": "module"</code>)</td><td>Node.js legacy default</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Iterators, Generators &amp; Symbols</h2>
+        <div class="code-block">
+          <div class="code-header"><span>generators_symbols.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Lazy infinite generator (O(1) memory)
+function* fibonacci() {
+  let [a, b] = [0, 1];
+  while (true) {
+    yield a;
+    [a, b] = [b, a + b];
+  }
+}
+
+const gen = fibonacci();
+console.log([gen.next().value, gen.next().value, gen.next().value, gen.next().value]); // [0,1,1,2]
+
+// Make any custom object work with `for...of` &amp; spread via Symbol.iterator
+const range = {
+  from: 1,
+  to: 4,
+  *[Symbol.iterator]() {
+    for (let n = this.from; n &lt;= this.to; n++) yield n;
+  },
+};
+console.log([...range]); // [1, 2, 3, 4]</code></pre>
+        </div>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> The Event Loop, Microtasks &amp; Macrotasks</h2>
+        <p>JavaScript executes on one call stack. Asynchronous callbacks wait in queues; after the call stack empties, the event loop drains the <strong>entire Microtask Queue</strong> before pulling the next single task from the Macrotask Queue.</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 680 155" width="680" height="155" role="img" aria-label="JavaScript Event Loop architecture">
+            <rect x="18" y="24" width="150" height="106" fill="#bfdbfe" stroke="#111" stroke-width="2.5"/>
+            <text x="93" y="54" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Call Stack</text>
+            <text x="93" y="78" text-anchor="middle" font-size="10" fill="#111">Runs sync code</text>
+            <text x="93" y="96" text-anchor="middle" font-size="10" fill="#111">LIFO frames</text>
+
+            <rect x="206" y="24" width="195" height="48" fill="#fde047" stroke="#111" stroke-width="2.5"/>
+            <text x="303" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#111">1. Microtask Queue</text>
+            <text x="303" y="61" text-anchor="middle" font-size="9.5" fill="#111">Promise.then, queueMicrotask</text>
+
+            <rect x="206" y="82" width="195" height="48" fill="#a7f3d0" stroke="#111" stroke-width="2.5"/>
+            <text x="303" y="103" text-anchor="middle" font-size="11" font-weight="900" fill="#111">2. Macrotask Queue</text>
+            <text x="303" y="119" text-anchor="middle" font-size="9.5" fill="#111">setTimeout, I/O, UI events</text>
+
+            <rect x="440" y="24" width="220" height="106" fill="#fecdd3" stroke="#111" stroke-width="2.5"/>
+            <text x="550" y="54" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Web APIs / libuv</text>
+            <text x="550" y="78" text-anchor="middle" font-size="10" fill="#111">Timers, fetch, DOM, fs</text>
+            <text x="550" y="96" text-anchor="middle" font-size="10" fill="#111">Enqueues callbacks when done</text>
+
+            <line x1="168" y1="48" x2="206" y2="48" stroke="#111" stroke-width="2.5"/>
+            <line x1="168" y1="106" x2="206" y2="106" stroke="#111" stroke-width="2.5"/>
+            <line x1="401" y1="48" x2="440" y2="48" stroke="#111" stroke-width="2.5"/>
+            <line x1="401" y1="106" x2="440" y2="106" stroke="#111" stroke-width="2.5"/>
+          </svg>
+          <div class="svg-caption">Priority: Sync Call Stack &rarr; ALL Microtasks &rarr; Render (browser) &rarr; 1 Macrotask &rarr; repeat.</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>event_loop_order.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">console.log("1: sync start");
+setTimeout(() =&gt; console.log("4: macrotask (setTimeout)"), 0);
+Promise.resolve().then(() =&gt; console.log("3: microtask (Promise)"));
+console.log("2: sync end");
+// Exact output order: 1 -&gt; 2 -&gt; 3 -&gt; 4</code></pre>
+        </div>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Callbacks &amp; Promises</h2>
+        <p>A <code>Promise</code> has 3 states: <code>pending</code> &rarr; either <code>fulfilled</code> (value) or <code>rejected</code> (reason). Once settled, it never changes state again.</p>
+        <div class="code-block">
+          <div class="code-header"><span>promises.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">const delay = ms =&gt; new Promise(resolve =&gt; setTimeout(resolve, ms));
+
+// Promise combinators
+const p1 = Promise.resolve("A");
+const p2 = Promise.reject(new Error("boom"));
+const p3 = delay(20).then(() =&gt; "C");
+
+// allSettled NEVER rejects — great for independent dashboard widgets
+const report = await Promise.allSettled([p1, p2, p3]);
+// [{status:"fulfilled", value:"A"}, {status:"rejected", reason:Error}, {status:"fulfilled", value:"C"}]
+
+// ES2024: Promise.withResolvers()
+const { promise, resolve, reject } = Promise.withResolvers();
+setTimeout(() =&gt; resolve("done!"), 10);
+console.log(await promise);</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Combinator</th><th>Resolves when</th><th>Rejects when</th></tr></thead>
+            <tbody>
+              <tr><td><code>Promise.all()</code></td><td>All fulfill (array of values)</td><td>First one rejects (fail-fast)</td></tr>
+              <tr><td><code>Promise.allSettled()</code></td><td>All settle (status objects)</td><td>Never</td></tr>
+              <tr><td><code>Promise.race()</code></td><td>First one settles (if fulfilled)</td><td>First one settles (if rejected)</td></tr>
+              <tr><td><code>Promise.any()</code></td><td>First one fulfills</td><td>All reject (<code>AggregateError</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> <code>async</code> / <code>await</code> &amp; Concurrency</h2>
+        <div class="code-block">
+          <div class="code-header"><span>async_await.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// BAD: sequential awaits double latency when requests are independent!
+// const user = await getUser(id);
+// const posts = await getPosts(id);
+
+// GOOD: start in parallel, then await together
+async function loadProfile(id) {
+  const [user, posts] = await Promise.all([getUser(id), getPosts(id)]);
+  return { user, posts };
+}
+
+// Retry helper with exponential backoff
+async function retry(fn, attempts = 3, baseMs = 200) {
+  for (let i = 0; i &lt; attempts; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i === attempts - 1) throw err;
+      await new Promise(r =&gt; setTimeout(r, baseMs * 2 ** i));
+    }
+  }
+}</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Remember:</strong> Every <code>async</code> function <em>always</em> returns a Promise. Inside a <code>try/catch</code>, <code>return await fn()</code> ensures rejections are caught locally instead of escaping to the caller.
+        </div>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> Fetch API, HTTP &amp; JSON</h2>
+        <div class="code-block">
+          <div class="code-header"><span>fetch_api.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">async function postJson(url, body, timeoutMs = 5000) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs), // clean built-in timeout!
+  });
+
+  // GOTCHA: fetch does NOT reject on HTTP 404 or 500! Always check res.ok!
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+  }
+  return res.json();
+}
+
+// Safe query string building
+const params = new URLSearchParams({ page: "2", q: "js &amp; node" });
+console.log(`/api/search?${params}`); // "/api/search?page=2&amp;q=js+%26+node"</code></pre>
+        </div>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> DOM Manipulation &amp; Events</h2>
+        <div class="code-block">
+          <div class="code-header"><span>dom_events.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">const list = document.querySelector("#todo-list");
+
+// Batch DOM inserts using DocumentFragment (avoids repeated reflows!)
+const frag = document.createDocumentFragment();
+for (const text of ["Read docs", "Build app"]) {
+  const li = document.createElement("li");
+  li.textContent = text; // SAFE against XSS (never use innerHTML with untrusted text!)
+  frag.append(li);
+}
+list.append(frag);
+
+// Event delegation: ONE listener handles current &amp; future child items!
+list.addEventListener("click", (e) =&gt; {
+  const item = e.target.closest("li");
+  if (!item || !list.contains(item)) return;
+  item.classList.toggle("done");
+});</code></pre>
+        </div>
+        <p><strong>Event phases:</strong> Capture (window &rarr; target) &rarr; Target &rarr; Bubble (target &rarr; window). Prefer <code>e.currentTarget</code> over <code>this</code> and use <code>e.preventDefault()</code> to stop form/link default actions.</p>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> Browser Storage &amp; Web APIs</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Storage</th><th>Capacity</th><th>Lifetime</th><th>Sent on HTTP?</th></tr></thead>
+            <tbody>
+              <tr><td><code>localStorage</code></td><td>~5–10 MB</td><td>Until cleared</td><td>No</td></tr>
+              <tr><td><code>sessionStorage</code></td><td>~5–10 MB</td><td>Tab closed</td><td>No</td></tr>
+              <tr><td>Cookies (<code>HttpOnly</code>)</td><td>~4 KB</td><td>Configurable</td><td>Yes (preferred for auth tokens!)</td></tr>
+              <tr><td>IndexedDB</td><td>Large (async)</td><td>Persistent</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><code>IntersectionObserver</code>: lazy-load images, infinite scroll, active nav highlighting without expensive <code>scroll</code> listeners.</li>
+          <li><code>ResizeObserver</code>: react to container size changes for responsive charts/layouts.</li>
+          <li><strong>Web Workers:</strong> offload heavy CPU computation off the main UI thread (communicates via <code>postMessage</code>).</li>
+        </ul>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> Regular Expressions</h2>
+        <div class="code-block">
+          <div class="code-header"><span>regex.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">const line = "2026-12-22 user=ada status=200";
+const re = /(?&lt;date&gt;\d{4}-\d{2}-\d{2})\s+user=(?&lt;user&gt;\w+)\s+status=(?&lt;status&gt;\d+)/;
+const match = line.match(re);
+console.log(match?.groups); // { date: "2026-12-22", user: "ada", status: "200" }
+
+// matchAll returns every match + capture groups cleanly (requires /g flag)
+const prices = [..."$12 and $45".matchAll(/\$(\d+)/g)].map(m =&gt; Number(m[1])); // [12, 45]
+
+// GOTCHA: /g regex is stateful via .lastIndex — avoid reusing .test() with /g!
+console.log(/^[a-z0-9_]+$/i.test("hello_js")); // true</code></pre>
+        </div>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> Dates &amp; <code>Intl</code> Formatting</h2>
+        <div class="code-block">
+          <div class="code-header"><span>dates_intl.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">const now = new Date();
+console.log(now.toISOString()); // always store/transmit UTC ISO 8601!
+
+// Month is 0-indexed in Date constructor (0 = Jan, 11 = Dec!)
+const dec25 = new Date(Date.UTC(2026, 11, 25));
+
+// Built-in Intl API (no Moment/date-fns needed for formatting!)
+console.log(new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(123456.5));
+console.log(new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "Asia/Kolkata" }).format(dec25));
+console.log(new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(-2, "day")); // "2 days ago"</code></pre>
+        </div>
+      </section>
+
+      <!-- 27 -->
+      <section class="card" id="s27">
+        <h2><span class="sec-num">27</span> <code>Proxy</code>, <code>Reflect</code> &amp; Metaprogramming</h2>
+        <div class="code-block">
+          <div class="code-header"><span>proxy_reflect.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Validation &amp; reactive observation (core idea behind Vue 3 reactivity!)
+function createValidatedUser(target) {
+  return new Proxy(target, {
+    get(obj, prop, receiver) {
+      return Reflect.get(obj, prop, receiver);
+    },
+    set(obj, prop, value, receiver) {
+      if (prop === "age" &amp;&amp; (typeof value !== "number" || value &lt; 0)) {
+        throw new RangeError("age must be a non-negative number");
+      }
+      return Reflect.set(obj, prop, value, receiver);
+    },
+  });
+}
+
+const u = createValidatedUser({ name: "Ada", age: 30 });
+u.age = 31; // OK
+// u.age = -5; // RangeError!</code></pre>
+        </div>
+      </section>
+
+      <!-- 28 -->
+      <section class="card" id="s28">
+        <h2><span class="sec-num">28</span> Debounce, Throttle &amp; Memoization</h2>
+        <div class="code-block">
+          <div class="code-header"><span>perf_helpers.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Debounce: run ONLY after `ms` of silence (search inputs, auto-save)
+function debounce(fn, ms = 300) {
+  let timer;
+  return (...args) =&gt; {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn(...args), ms);
+  };
+}
+
+// Throttle: run AT MOST once per `ms` interval (scroll, resize, mousemove)
+function throttle(fn, ms = 200) {
+  let last = 0;
+  return (...args) =&gt; {
+    const now = Date.now();
+    if (now - last &gt;= ms) {
+      last = now;
+      fn(...args);
+    }
+  };
+}
+
+// Memoize: cache pure function results by serialized key
+function memoize(fn) {
+  const cache = new Map();
+  return (...args) =&gt; {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) return cache.get(key);
+    const val = fn(...args);
+    cache.set(key, val);
+    return val;
+  };
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 29 -->
+      <section class="card" id="s29">
+        <h2><span class="sec-num">29</span> Node.js &amp; TypeScript Essentials</h2>
+        <div class="code-block">
+          <div class="code-header"><span>node_basics.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Prefer `node:` prefix for built-in modules (Node 18+)
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+
+const id = randomUUID();
+const target = join(process.cwd(), "data.json");
+await writeFile(target, JSON.stringify({ id }), "utf-8");
+const content = JSON.parse(await readFile(target, "utf-8"));
+console.log(content);</code></pre>
+        </div>
+        <ul>
+          <li><strong>Streams</strong> (<code>createReadStream</code> + <code>pipeline</code>) process gigabyte files with constant memory.</li>
+          <li><strong>Built-in tools in Node 22+:</strong> native <code>fetch</code>, <code>node --watch</code>, <code>node --test</code>, <code>node --env-file=.env</code>, and experimental strip-types TS execution.</li>
+          <li><strong>TypeScript:</strong> structural static typing layered over JS — adopt it on any multi-file or team project for safer refactoring and autocomplete.</li>
+        </ul>
+      </section>
+
+      <!-- 30 -->
+      <section class="card" id="s30">
+        <h2><span class="sec-num">30</span> Testing, Tooling &amp; Security</h2>
+        <div class="code-block">
+          <div class="code-header"><span>math.test.js (built-in node:test!)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import test from "node:test";
+import assert from "node:assert/strict";
+
+const add = (a, b) =&gt; a + b;
+
+test("adds two numbers", () =&gt; {
+  assert.equal(add(2, 3), 5);
+});</code></pre>
+        </div>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Modern Tooling</h4>
+            <ul>
+              <li><strong>Tests:</strong> Vitest, Jest, Playwright (E2E), <code>node --test</code></li>
+              <li><strong>Lint/Format:</strong> ESLint + Prettier, or Biome (all-in-one)</li>
+              <li><strong>Bundlers:</strong> Vite, esbuild, Rollup</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Security Must-Knows</h4>
+            <ul>
+              <li><strong>XSS:</strong> Use <code>textContent</code>, sanitize HTML, set CSP headers.</li>
+              <li><strong>Prototype pollution:</strong> Avoid merging untrusted keys like <code>__proto__</code>; use <code>Map</code> or <code>Object.create(null)</code>.</li>
+              <li><strong>Auth:</strong> Store session tokens in <code>HttpOnly; Secure; SameSite</code> cookies, never <code>localStorage</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 31 -->
+      <section class="card" id="s31">
+        <h2><span class="sec-num">31</span> Performance Tips &amp; Common Pitfalls</h2>
+        <ul>
+          <li><strong>Memory leaks:</strong> unremoved event listeners, uncleared <code>setInterval</code> timers, detached DOM nodes referenced by closures, unbounded caches (use <code>WeakMap</code> or LRU eviction).</li>
+          <li><strong>O(n&sup2;) membership checks:</strong> build a <code>Set</code> once instead of calling <code>arr.includes()</code> inside a loop.</li>
+          <li><strong>Layout thrashing in DOM:</strong> batch reads first, then batch writes (or wrap visual updates in <code>requestAnimationFrame</code>).</li>
+          <li><strong>Weird coercion traps:</strong> <code>[] + [] === ""</code>, <code>"5" - 2 === 3</code>, <code>"5" + 2 === "52"</code>, <code>typeof NaN === "number"</code>. Stick to <code>===</code> and explicit <code>Number()</code>/<code>String()</code> conversions.</li>
+          <li><strong>Accidental mutation:</strong> use <code>toSorted</code>, <code>toReversed</code>, <code>with</code>, or spread copies in state-driven UIs.</li>
+        </ul>
+      </section>
+
+      <!-- 32 -->
+      <section class="card" id="s32">
+        <h2><span class="sec-num">32</span> Interview Essentials — Quick Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Topic</th><th>Option A</th><th>Option B</th></tr></thead>
+            <tbody>
+              <tr><td><code>var</code> vs <code>let</code>/<code>const</code></td><td>Function scope, hoisted as <code>undefined</code></td><td>Block scope, TDZ, no redeclaration</td></tr>
+              <tr><td><code>==</code> vs <code>===</code></td><td>Coerces types before comparing</td><td>Strict value + type comparison</td></tr>
+              <tr><td><code>null</code> vs <code>undefined</code></td><td>Intentional empty value</td><td>Declared/missing, unassigned default</td></tr>
+              <tr><td>Microtask vs Macrotask</td><td><code>Promise.then</code> (drains completely)</td><td><code>setTimeout</code>/I/O (1 per tick)</td></tr>
+              <tr><td><code>call</code> / <code>apply</code> / <code>bind</code></td><td>Invoke now (args / array)</td><td><code>bind</code> returns new bound function</td></tr>
+              <tr><td>Shallow vs Deep copy</td><td><code>{ ...obj }</code> (shared nested refs)</td><td><code>structuredClone(obj)</code> (independent)</td></tr>
+              <tr><td><code>map()</code> vs <code>forEach()</code></td><td>Returns new transformed array</td><td>Returns <code>undefined</code> (side effects)</td></tr>
+              <tr><td>ESM vs CommonJS</td><td>Static, async, live bindings</td><td>Dynamic, sync, copied exports</td></tr>
+              <tr><td>Debounce vs Throttle</td><td>Wait for silence, then fire once</td><td>Fire at most once per time window</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–6</strong>
+            <span>Execution model, scope, types, coercion &amp; strings</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 7–12</strong>
+            <span>Functions, closures, objects, arrays &amp; Map/Set</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 13–18</strong>
+            <span>this, prototypes, classes, ESM &amp; generators</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 19–22</strong>
+            <span>Event loop, Promises, async/await &amp; Fetch</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 23–28</strong>
+            <span>DOM, storage, regex, Intl, Proxy &amp; debounce/throttle</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 29–32</strong>
+            <span>Node.js, TypeScript, testing, security &amp; interview prep</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Projects -->
+      <section class="card" id="mini-projects">
+        <h2>Mini Projects to Practice</h2>
+        <ol class="project-list">
+          <li><strong>1. Task Board App</strong><span>DOM + event delegation + localStorage</span></li>
+          <li><strong>2. Live Search Box</strong><span>Fetch + AbortController + debounce</span></li>
+          <li><strong>3. Promise Pool Runner</strong><span>Concurrency limiter + retries + backoff</span></li>
+          <li><strong>4. Reactive State Store</strong><span>Proxy + Reflect + subscriber pattern</span></li>
+          <li><strong>5. Expense Formatter</strong><span>Intl currency/date + Object.groupBy</span></li>
+          <li><strong>6. Node.js File CLI</strong><span>node:fs/promises + streams + node:test</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Complete JavaScript (ES2024+) Guide</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>
