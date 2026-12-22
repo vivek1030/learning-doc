@@ -3,24 +3,25 @@
   const root = document.documentElement;
   const themeKey = root.dataset.themeKey || "learning-doc-theme";
 
-  // Synced Dark / Light theme toggle (shared with tutorial pages)
+  // Synced Read Mode (black & white newspaper theme, shared with tutorial pages)
   const themeBtn = document.getElementById("theme-toggle");
-  if (localStorage.getItem(themeKey) === "dark") {
-    root.setAttribute("data-theme", "dark");
-    if (themeBtn) themeBtn.textContent = "Light Mode";
+  function applyReadMode(enabled) {
+    if (enabled) {
+      root.setAttribute("data-theme", "read");
+    } else {
+      root.removeAttribute("data-theme");
+    }
+    if (themeBtn) {
+      themeBtn.textContent = enabled ? "Exit Read Mode" : "Read Mode";
+      themeBtn.setAttribute("aria-pressed", String(enabled));
+    }
   }
+  applyReadMode(localStorage.getItem(themeKey) === "read");
   if (themeBtn) {
     themeBtn.addEventListener("click", () => {
-      const isDark = root.getAttribute("data-theme") === "dark";
-      if (isDark) {
-        root.removeAttribute("data-theme");
-        themeBtn.textContent = "Dark Mode";
-        localStorage.setItem(themeKey, "light");
-      } else {
-        root.setAttribute("data-theme", "dark");
-        themeBtn.textContent = "Light Mode";
-        localStorage.setItem(themeKey, "dark");
-      }
+      const next = root.getAttribute("data-theme") !== "read";
+      applyReadMode(next);
+      localStorage.setItem(themeKey, next ? "read" : "default");
     });
   }
 
