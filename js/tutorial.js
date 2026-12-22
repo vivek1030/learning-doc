@@ -97,6 +97,28 @@
       ]),
       re: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b0[xXoObB][\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?n?\b|\b[A-Za-z_$][\w$]*\b)/g
     },
+    typescript: {
+      kw: new Set([
+        "abstract","any","as","asserts","async","await","bigint","boolean","break","case",
+        "catch","class","const","continue","debugger","declare","default","delete","do",
+        "else","enum","export","extends","false","finally","for","from","function","get",
+        "if","implements","import","in","infer","instanceof","interface","is","keyof","let",
+        "module","namespace","never","new","null","number","object","of","out","override",
+        "private","protected","public","readonly","return","satisfies","set","static",
+        "string","super","switch","symbol","this","throw","true","try","type","typeof",
+        "undefined","unique","unknown","var","void","while","with","yield"
+      ]),
+      re: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|@[A-Za-z_]\w*|\b0[xXoObB][\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?n?\b|\b[A-Za-z_$][\w$]*\b)/g
+    },
+    rust: {
+      kw: new Set([
+        "as","async","await","break","const","continue","crate","dyn","else","enum",
+        "extern","false","fn","for","if","impl","in","let","loop","match","mod","move",
+        "mut","pub","ref","return","self","Self","static","struct","super","trait",
+        "true","type","unsafe","use","where","while"
+      ]),
+      re: /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#!?\[[^\]]*\]|"(?:\\.|[^"\\])*"|'[A-Za-z_]\w*\b|'(?:\\.|[^'\\])'|\b0[xXoObB][\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d[\d_]*)?(?:[iu](?:8|16|32|64|128|size)|f(?:32|64))?\b|\b[A-Za-z_]\w*!?\b)/g
+    },
     sql: {
       kw: new Set([
         "CREATE","TABLE","INDEX","CONCURRENTLY","PRIMARY","FOREIGN","REFERENCES","KEY",
@@ -150,15 +172,17 @@
       out += escapeHtml(code.slice(lastIndex, match.index));
       const tok = match[0];
       const escaped = escapeHtml(tok);
-      if (tok.startsWith("//") || tok.startsWith("/*") || tok.startsWith("#") || tok.startsWith("--")) {
+      if (tok.startsWith("//") || tok.startsWith("/*") || (lang !== "rust" && tok.startsWith("#")) || tok.startsWith("--")) {
         out += `<span class="tok-cmt">${escaped}</span>`;
-      } else if ((lang === "java" || lang === "python") && tok.startsWith("@")) {
+      } else if (lang === "rust" && (tok.startsWith("#[") || tok.startsWith("#![") || (tok.startsWith("'") && !tok.endsWith("'")))) {
+        out += `<span class="tok-ann">${escaped}</span>`;
+      } else if ((lang === "java" || lang === "python" || lang === "typescript") && tok.startsWith("@")) {
         out += `<span class="tok-ann">${escaped}</span>`;
       } else if (lang === "json" && tok.startsWith('"') && code[rule.re.lastIndex] === ":") {
         out += `<span class="tok-key">${escaped}</span>`;
       } else if ((lang === "yaml" || lang === "http") && !tok.startsWith('"') && code[rule.re.lastIndex] === ":") {
         out += `<span class="tok-key">${escaped}</span>`;
-      } else if (tok.startsWith('"') || tok.startsWith("'") || (lang === "javascript" && tok.startsWith("`")) || (lang === "python" && /^[furbFURB]{1,2}["']/.test(tok))) {
+      } else if (tok.startsWith('"') || tok.startsWith("'") || ((lang === "javascript" || lang === "typescript") && tok.startsWith("`")) || (lang === "python" && /^[furbFURB]{1,2}["']/.test(tok))) {
         out += `<span class="tok-str">${escaped}</span>`;
       } else if (tok.startsWith("HTTP/")) {
         out += `<span class="tok-type">${escaped}</span>`;
@@ -166,7 +190,7 @@
         out += `<span class="tok-num">${escaped}</span>`;
       } else if (rule.kw.has(tok) || (lang === "sql" && rule.kw.has(tok.toUpperCase()))) {
         out += `<span class="tok-kw">${escaped}</span>`;
-      } else if ((lang === "java" || lang === "python" || lang === "javascript") && /^[A-Z]/.test(tok) && !/^[A-Z0-9_]+$/.test(tok)) {
+      } else if ((lang === "java" || lang === "python" || lang === "javascript" || lang === "typescript" || lang === "rust") && /^[A-Z]/.test(tok) && !/^[A-Z0-9_]+$/.test(tok)) {
         out += `<span class="tok-type">${escaped}</span>`;
       } else {
         out += escaped;

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: React 19 — Complete Tutorial</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle read mode" aria-pressed="false">Read Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: React 19</h1>
+      <p class="subtitle">A complete, single-page modern React guide — JSX, components, props, hooks, data fetching, custom hooks, performance, Suspense, concurrent features, React 19 Actions &amp; <code>use()</code>, routing, state management, TypeScript, testing, and interview quick reference.</p>
+      <div class="meta-badges">
+        <span class="badge">28 Sections</span>
+        <span class="badge">React 19</span>
+        <span class="badge">Hooks &amp; Patterns</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. What Is React &amp; How It Works</a></li>
+          <li><a href="#s2">2. Project Setup &amp; Structure</a></li>
+          <li><a href="#s3">3. JSX Rules &amp; Expressions</a></li>
+          <li><a href="#s4">4. Components &amp; Props</a></li>
+          <li><a href="#s5">5. Lists, Keys &amp; Conditionals</a></li>
+          <li><a href="#s6">6. Event Handling</a></li>
+          <li><a href="#s7">7. State with useState</a></li>
+          <li><a href="#s8">8. Immutable State Updates</a></li>
+          <li><a href="#s9">9. Forms &amp; Validation</a></li>
+          <li><a href="#s10">10. Effects with useEffect</a></li>
+          <li><a href="#s11">11. When NOT to Use useEffect</a></li>
+          <li><a href="#s12">12. useRef &amp; DOM Access</a></li>
+          <li><a href="#s13">13. useReducer for Complex State</a></li>
+          <li><a href="#s14">14. useContext &amp; Prop Drilling</a></li>
+          <li><a href="#s15">15. Data Fetching Patterns</a></li>
+          <li><a href="#s16">16. Custom Hooks</a></li>
+          <li><a href="#s17">17. Performance &amp; Memoization</a></li>
+          <li><a href="#s18">18. Error Boundaries</a></li>
+          <li><a href="#s19">19. Suspense &amp; Code Splitting</a></li>
+          <li><a href="#s20">20. Portals (Modals &amp; Tooltips)</a></li>
+          <li><a href="#s21">21. Concurrent Rendering Hooks</a></li>
+          <li><a href="#s22">22. React 19 Features</a></li>
+          <li><a href="#s23">23. Routing with React Router</a></li>
+          <li><a href="#s24">24. State Management Landscape</a></li>
+          <li><a href="#s25">25. TypeScript with React</a></li>
+          <li><a href="#s26">26. Testing (Vitest + RTL)</a></li>
+          <li><a href="#s27">27. Accessibility &amp; Security</a></li>
+          <li><a href="#s28">28. Pitfalls &amp; Interview Quick Ref</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#mini-projects">Mini Projects to Practice</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> What Is React &amp; How It Works</h2>
+        <p>React is a declarative UI library built around one core formula: <strong><code>UI = f(state)</code></strong>. Instead of manually mutating DOM nodes when data changes, you describe what the UI should look like for the current state, and React efficiently updates only what changed.</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 680 120" width="680" height="120" role="img" aria-label="React render and commit cycle">
+            <rect x="20" y="25" width="140" height="68" fill="#bfdbfe" stroke="#111" stroke-width="2.5"/>
+            <text x="90" y="55" text-anchor="middle" font-size="12" font-weight="900" fill="#111">1. Trigger</text>
+            <text x="90" y="75" text-anchor="middle" font-size="10" fill="#111">setState / new props</text>
+
+            <rect x="190" y="25" width="145" height="68" fill="#fde047" stroke="#111" stroke-width="2.5"/>
+            <text x="262" y="55" text-anchor="middle" font-size="12" font-weight="900" fill="#111">2. Render</text>
+            <text x="262" y="75" text-anchor="middle" font-size="10" fill="#111">Call component fns</text>
+
+            <rect x="365" y="25" width="145" height="68" fill="#a7f3d0" stroke="#111" stroke-width="2.5"/>
+            <text x="437" y="55" text-anchor="middle" font-size="12" font-weight="900" fill="#111">3. Reconcile</text>
+            <text x="437" y="75" text-anchor="middle" font-size="10" fill="#111">Diff Fiber tree</text>
+
+            <rect x="540" y="25" width="120" height="68" fill="#fecdd3" stroke="#111" stroke-width="2.5"/>
+            <text x="600" y="55" text-anchor="middle" font-size="12" font-weight="900" fill="#111">4. Commit</text>
+            <text x="600" y="75" text-anchor="middle" font-size="10" fill="#111">Patch real DOM</text>
+
+            <line x1="160" y1="59" x2="190" y2="59" stroke="#111" stroke-width="2.5"/>
+            <line x1="335" y1="59" x2="365" y2="59" stroke="#111" stroke-width="2.5"/>
+            <line x1="510" y1="59" x2="540" y2="59" stroke="#111" stroke-width="2.5"/>
+          </svg>
+          <div class="svg-caption">React separates pure rendering (interruptible via Fiber) from committing minimal DOM mutations.</div>
+        </div>
+        <ul>
+          <li><strong>Unidirectional data flow:</strong> Data flows <em>down</em> via props; events/callbacks flow <em>up</em>.</li>
+          <li><strong>Re-rendering ≠ DOM repainting:</strong> Calling a component function only computes a new React element tree; unchanged DOM nodes stay untouched.</li>
+        </ul>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Project Setup &amp; Structure</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Scaffold a React + TypeScript app with Vite</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">npm create vite@latest my-app -- --template react-ts
+cd my-app
+npm install
+npm run dev
+
+src/
+├── main.tsx          # mounts &lt;App /&gt; inside &lt;StrictMode&gt;
+├── App.tsx           # root component
+├── components/       # reusable UI pieces
+├── features/         # domain folders (hooks, api, components)
+└── types/            # shared TS interfaces</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>src/main.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+
+createRoot(document.getElementById("root")!).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;
+);</code></pre>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> JSX Rules &amp; Expressions</h2>
+        <p>JSX compiles to <code>jsx(...)</code> function calls — it is JavaScript syntax, not HTML.</p>
+        <div class="code-block">
+          <div class="code-header"><span>JsxRules.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">function ProfileCard({ name, unreadCount }) {
+  return (
+    &lt;&gt;
+      {/* Single root via Fragment (&lt;&gt;...&lt;/&gt;) adds no extra DOM node */}
+      &lt;label htmlFor="email" className="label"&gt;Email&lt;/label&gt;
+      &lt;input id="email" type="email" defaultValue="" /&gt;
+
+      &lt;h2&gt;Welcome, {name.toUpperCase()}&lt;/h2&gt;
+      &lt;p style={{ fontWeight: 700, marginTop: 8 }}&gt;
+        {unreadCount &gt; 0 ? `${unreadCount} unread` : "All caught up"}
+      &lt;/p&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+        </div>
+        <ul>
+          <li>Always close self-closing tags (<code>&lt;img /&gt;</code>, <code>&lt;input /&gt;</code>).</li>
+          <li>Use <code>className</code>, <code>htmlFor</code>, and camelCase attributes (<code>onClick</code>, <code>tabIndex</code>).</li>
+          <li>React automatically escapes interpolated text in <code>{expr}</code>, protecting against basic XSS.</li>
+        </ul>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Components &amp; Props</h2>
+        <p>Components must start with a <strong>CapitalLetter</strong> and stay <strong>pure during render</strong> (same props + state &rarr; same JSX, no side effects).</p>
+        <div class="code-block">
+          <div class="code-header"><span>Card.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">function Card({ title, subtitle = "Overview", children }) {
+  return (
+    &lt;article className="card"&gt;
+      &lt;h3&gt;{title}&lt;/h3&gt;
+      &lt;p&gt;{subtitle}&lt;/p&gt;
+      &lt;div&gt;{children}&lt;/div&gt;
+    &lt;/article&gt;
+  );
+}
+
+// Composition via `children`
+function Dashboard() {
+  return (
+    &lt;Card title="Sales"&gt;
+      &lt;strong&gt;$14,200&lt;/strong&gt;
+    &lt;/Card&gt;
+  );
+}</code></pre>
+        </div>
+        <p><strong>Props are read-only!</strong> Never mutate a prop object inside a child component.</p>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Lists, Keys &amp; Conditional Rendering</h2>
+        <div class="code-block">
+          <div class="code-header"><span>TodoList.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">function TodoList({ todos, isLoading }) {
+  if (isLoading) return &lt;p&gt;Loading...&lt;/p&gt;;
+  if (todos.length === 0) return &lt;p&gt;No tasks yet.&lt;/p&gt;;
+
+  return (
+    &lt;ul&gt;
+      {/* ALWAYS use a stable, unique ID as key — never array index for reorderable lists! */}
+      {todos.map((todo) =&gt; (
+        &lt;li key={todo.id}&gt;
+          {todo.text} {todo.done ? "(Done)" : null}
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+        </div>
+        <div class="callout warn">
+          <strong>The <code>0 &amp;&amp; &lt;Badge /&gt;</code> trap:</strong> React renders the number <code>0</code> literally! Write <code>count &gt; 0 &amp;&amp; &lt;Badge /&gt;</code> or use a ternary <code>count &gt; 0 ? &lt;Badge /&gt; : null</code>.
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Event Handling</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Events.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">function DeleteButton({ id, onDelete }) {
+  function handleClick(e) {
+    e.stopPropagation(); // prevent triggering parent card click
+    onDelete(id);
+  }
+  // Pass a function reference, NOT handleClick()!
+  return &lt;button type="button" onClick={handleClick}&gt;Delete&lt;/button&gt;;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> State with <code>useState</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>Counter.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { useState } from "react";
+
+function Counter() {
+  // Lazy initializer runs ONLY on the first render (great for localStorage/parsing)
+  const [count, setCount] = useState(() =&gt; 0);
+
+  function addThree() {
+    // Functional updater prevents stale state when batching multiple updates!
+    setCount((prev) =&gt; prev + 1);
+    setCount((prev) =&gt; prev + 1);
+    setCount((prev) =&gt; prev + 1);
+  }
+
+  return &lt;button onClick={addThree}&gt;Count: {count}&lt;/button&gt;;
+}</code></pre>
+        </div>
+        <p><strong>State is a snapshot:</strong> Reading <code>count</code> immediately after calling <code>setCount(count + 1)</code> still shows the old value until the next render. React 18+ batches state updates automatically everywhere (events, promises, timeouts).</p>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Immutable State Updates</h2>
+        <p>React detects state changes with <code>Object.is()</code>. Always return a <strong>new object/array reference</strong> when updating state.</p>
+        <div class="code-block">
+          <div class="code-header"><span>immutable_state.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">// Nested object update
+setUser((u) =&gt; ({ ...u, address: { ...u.address, city: "Pune" } }));
+
+// Array add, remove, update (never push/splice directly!)
+setItems((prev) =&gt; [...prev, newItem]);                                // add
+setItems((prev) =&gt; prev.filter((item) =&gt; item.id !== removeId));       // remove
+setItems((prev) =&gt;
+  prev.map((item) =&gt; (item.id === targetId ? { ...item, done: !item.done } : item))
+);</code></pre>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Controlled &amp; Uncontrolled Forms</h2>
+        <div class="code-block">
+          <div class="code-header"><span>LoginForm.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { useState } from "react";
+
+function LoginForm({ onSubmit }) {
+  const [form, setForm] = useState({ email: "", password: "" });
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm((prev) =&gt; ({ ...prev, [name]: value }));
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    onSubmit(form);
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;input name="email" value={form.email} onChange={handleChange} required /&gt;
+      &lt;input name="password" type="password" value={form.password} onChange={handleChange} required /&gt;
+      &lt;button type="submit"&gt;Sign in&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+        </div>
+        <p>For simple submit-only forms, uncontrolled inputs + <code>new FormData(e.currentTarget)</code> (or React 19 Form Actions) avoid unnecessary re-renders on every keystroke.</p>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Synchronizing with <code>useEffect</code></h2>
+        <p><code>useEffect</code> synchronizes your component with an <strong>external system</strong> (subscriptions, timers, WebSockets, DOM title, fetch) <em>after</em> React commits to the DOM.</p>
+        <div class="code-block">
+          <div class="code-header"><span>WindowWidth.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { useEffect, useState } from "react";
+
+function WindowWidth() {
+  const [width, setWidth] = useState(window.innerWidth);
+
+  useEffect(() =&gt; {
+    const onResize = () =&gt; setWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    // Cleanup runs before the next effect and on unmount!
+    return () =&gt; window.removeEventListener("resize", onResize);
+  }, []); // [] = run once on mount (twice in dev StrictMode to verify cleanup!)
+
+  return &lt;span&gt;Width: {width}px&lt;/span&gt;;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> When NOT to Use <code>useEffect</code></h2>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Anti-Patterns (Avoid!)</h4>
+            <ul>
+              <li>Copying props into state just to compute a value.</li>
+              <li>Updating derived totals inside <code>useEffect</code> (causes extra render!).</li>
+              <li>Handling user actions (like submitting a form or logging analytics) in effects instead of event handlers.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Better Alternatives</h4>
+            <ul>
+              <li>Compute derived values directly during render: <code>const total = items.reduce(...)</code>.</li>
+              <li>Reset child state when an ID changes via <code>&lt;Editor key={docId} /&gt;</code>.</li>
+              <li>Run action logic directly inside <code>onClick</code> / <code>onSubmit</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> <code>useRef</code> &amp; DOM Access</h2>
+        <p><code>useRef</code> stores a mutable value (<code>.current</code>) that persists across renders <strong>without triggering a re-render</strong> when changed.</p>
+        <div class="code-block">
+          <div class="code-header"><span>AutoFocusInput.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { useEffect, useRef } from "react";
+
+function SearchBox() {
+  const inputRef = useRef(null);
+
+  useEffect(() =&gt; {
+    inputRef.current?.focus();
+  }, []);
+
+  return &lt;input ref={inputRef} placeholder="Type to search..." /&gt;;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> <code>useReducer</code> for Complex State</h2>
+        <div class="code-block">
+          <div class="code-header"><span>CartReducer.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { useReducer } from "react";
+
+function cartReducer(state, action) {
+  switch (action.type) {
+    case "ADD":
+      return { ...state, items: [...state.items, action.item] };
+    case "CLEAR":
+      return { ...state, items: [] };
+    default:
+      throw new Error(`Unknown action: ${action.type}`);
+  }
+}
+
+function Cart() {
+  const [state, dispatch] = useReducer(cartReducer, { items: [] });
+  return (
+    &lt;button onClick={() =&gt; dispatch({ type: "ADD", item: "Book" })}&gt;
+      Items: {state.items.length}
+    &lt;/button&gt;
+  );
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> <code>useContext</code> &amp; Avoiding Prop Drilling</h2>
+        <div class="code-block">
+          <div class="code-header"><span>ThemeContext.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { createContext, useContext, useState } from "react";
+
+const ThemeContext = createContext(null);
+
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState("light");
+  // In React 19, &lt;ThemeContext value={...}&gt; works without `.Provider`!
+  return (
+    &lt;ThemeContext value={{ theme, setTheme }}&gt;
+      {children}
+    &lt;/ThemeContext&gt;
+  );
+}
+
+export function useTheme() {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) throw new Error("useTheme must be used inside ThemeProvider");
+  return ctx;
+}</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Performance note:</strong> Every consumer re-renders when context value changes. Split rapidly changing values from static ones (e.g., separate <code>StateContext</code> and <code>DispatchContext</code>), or use Zustand for frequent global updates.
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> Data Fetching Patterns</h2>
+        <div class="code-block">
+          <div class="code-header"><span>UserProfile.tsx (with AbortController cleanup)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { useEffect, useState } from "react";
+
+function UserProfile({ userId }) {
+  const [user, setUser] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+    setError(null);
+
+    fetch(`/api/users/${userId}`, { signal: controller.signal })
+      .then((res) =&gt; {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(setUser)
+      .catch((err) =&gt; {
+        if (err.name !== "AbortError") setError(err.message);
+      });
+
+    // Cancels stale request if userId changes rapidly (prevents race conditions!)
+    return () =&gt; controller.abort();
+  }, [userId]);
+
+  if (error) return &lt;p&gt;Error: {error}&lt;/p&gt;;
+  if (!user) return &lt;p&gt;Loading...&lt;/p&gt;;
+  return &lt;h2&gt;{user.name}&lt;/h2&gt;;
+}</code></pre>
+        </div>
+        <p>For production apps, prefer <strong>TanStack Query</strong> (caching, deduplication, background refetch, retries, optimistic updates) or framework loaders.</p>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Custom Hooks</h2>
+        <p>Custom hooks start with <code>use</code> and let you share stateful logic cleanly across components. Follow the <strong>Rules of Hooks</strong>: call hooks only at the top level of React functions (never inside loops, conditions, or nested functions).</p>
+        <div class="code-block">
+          <div class="code-header"><span>useDebounce.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { useEffect, useState } from "react";
+
+export function useDebounce(value, delayMs = 300) {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() =&gt; {
+    const id = setTimeout(() =&gt; setDebounced(value), delayMs);
+    return () =&gt; clearTimeout(id);
+  }, [value, delayMs]);
+
+  return debounced;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Performance: <code>memo</code>, <code>useMemo</code> &amp; <code>useCallback</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>memoization.js</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { memo, useCallback, useMemo } from "react";
+
+// memo skips re-render when props are shallowly equal
+const ExpensiveRow = memo(function ExpensiveRow({ item, onSelect }) {
+  return &lt;li onClick={() =&gt; onSelect(item.id)}&gt;{item.name}&lt;/li&gt;;
+});
+
+function Catalog({ items, query }) {
+  // useMemo caches expensive derived calculations
+  const filtered = useMemo(
+    () =&gt; items.filter((i) =&gt; i.name.toLowerCase().includes(query.toLowerCase())),
+    [items, query]
+  );
+
+  // useCallback stabilizes function reference for memoized children / effect deps
+  const handleSelect = useCallback((id) =&gt; {
+    console.log("Selected", id);
+  }, []);
+
+  return &lt;ul&gt;{filtered.map((i) =&gt; &lt;ExpensiveRow key={i.id} item={i} onSelect={handleSelect} /&gt;)}&lt;/ul&gt;;
+}</code></pre>
+        </div>
+        <p><strong>Profile first:</strong> Don't wrap everything in <code>useMemo</code>/<code>useCallback</code> by default — memoization adds memory and comparison overhead. Also note the <strong>React Compiler</strong> automates memoization in modern toolchains.</p>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Error Boundaries</h2>
+        <p>Error Boundaries catch errors during rendering, lifecycle methods, and constructors of child components (they do <em>not</em> catch event handler or async errors). Currently implemented as class components or via <code>react-error-boundary</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>ErrorBoundary.jsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { Component } from "react";
+
+export class ErrorBoundary extends Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, info) {
+    console.error("UI crashed:", error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) return this.props.fallback ?? &lt;p&gt;Something went wrong.&lt;/p&gt;;
+    return this.props.children;
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> <code>Suspense</code>, Code Splitting &amp; <code>lazy</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>LazyRoutes.jsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { Suspense, lazy } from "react";
+
+const AdminPanel = lazy(() =&gt; import("./AdminPanel"));
+
+function App() {
+  return (
+    &lt;Suspense fallback={&lt;p&gt;Loading panel...&lt;/p&gt;}&gt;
+      &lt;AdminPanel /&gt;
+    &lt;/Suspense&gt;
+  );
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Portals (Modals &amp; Tooltips)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Modal.jsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { createPortal } from "react-dom";
+
+function Modal({ isOpen, children }) {
+  if (!isOpen) return null;
+  // Renders into document.body (escapes overflow:hidden / z-index),
+  // while React events STILL bubble up the component tree!
+  return createPortal(&lt;div className="modal"&gt;{children}&lt;/div&gt;, document.body);
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> Concurrent Hooks: <code>useTransition</code> &amp; <code>useDeferredValue</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>SearchTransition.jsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { useState, useTransition } from "react";
+
+function FilterableList({ bigList }) {
+  const [query, setQuery] = useState("");
+  const [filtered, setFiltered] = useState(bigList);
+  const [isPending, startTransition] = useTransition();
+
+  function onChange(e) {
+    const next = e.target.value;
+    setQuery(next); // urgent update: keep typing crisp!
+    startTransition(() =&gt; {
+      // non-urgent update: interruptible if user types again
+      setFiltered(bigList.filter((item) =&gt; item.includes(next)));
+    });
+  }
+
+  return (
+    &lt;&gt;
+      &lt;input value={query} onChange={onChange} /&gt;
+      {isPending &amp;&amp; &lt;span&gt;Updating...&lt;/span&gt;}
+      &lt;ul&gt;{filtered.slice(0, 50).map((x) =&gt; &lt;li key={x}&gt;{x}&lt;/li&gt;)}&lt;/ul&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> React 19 Features</h2>
+        <div class="code-block">
+          <div class="code-header"><span>react19_actions.jsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { useActionState, useOptimistic } from "react";
+
+// 1. Form Actions + useActionState (replaces manual loading/error boilerplate!)
+function SignupForm() {
+  async function submitAction(prevState, formData) {
+    const email = formData.get("email");
+    if (!String(email).includes("@")) return { error: "Invalid email" };
+    return { error: null, saved: email };
+  }
+  const [state, formAction, isPending] = useActionState(submitAction, { error: null });
+
+  return (
+    &lt;form action={formAction}&gt;
+      &lt;input name="email" /&gt;
+      &lt;button disabled={isPending}&gt;{isPending ? "Saving..." : "Join"}&lt;/button&gt;
+      {state.error &amp;&amp; &lt;p&gt;{state.error}&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}
+
+// 2. ref as a normal prop (no forwardRef needed in React 19!)
+function MyInput({ ref, ...props }) {
+  return &lt;input ref={ref} {...props} /&gt;;
+}</code></pre>
+        </div>
+        <ul>
+          <li><strong><code>use(promiseOrContext)</code>:</strong> read a Promise (suspends with <code>Suspense</code>) or Context conditionally inside render.</li>
+          <li><strong><code>useOptimistic</code>:</strong> instantly show optimistic UI while an async mutation is in flight, automatically reverting on failure.</li>
+          <li><strong><code>&lt;Context value={...}&gt;</code>:</strong> no more <code>.Provider</code> suffix required.</li>
+        </ul>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> Routing with React Router</h2>
+        <div class="code-block">
+          <div class="code-header"><span>routes.jsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { BrowserRouter, Link, Outlet, Route, Routes, useParams } from "react-router-dom";
+
+function Layout() {
+  return (
+    &lt;&gt;
+      &lt;nav&gt;&lt;Link to="/"&gt;Home&lt;/Link&gt; | &lt;Link to="/users/42"&gt;User 42&lt;/Link&gt;&lt;/nav&gt;
+      &lt;Outlet /&gt;
+    &lt;/&gt;
+  );
+}
+
+function UserPage() {
+  const { id } = useParams();
+  return &lt;h1&gt;User #{id}&lt;/h1&gt;;
+}
+
+export function AppRoutes() {
+  return (
+    &lt;BrowserRouter&gt;
+      &lt;Routes&gt;
+        &lt;Route element={&lt;Layout /&gt;}&gt;
+          &lt;Route index element={&lt;h1&gt;Home&lt;/h1&gt;} /&gt;
+          &lt;Route path="users/:id" element={&lt;UserPage /&gt;} /&gt;
+          &lt;Route path="*" element={&lt;h1&gt;404 Not Found&lt;/h1&gt;} /&gt;
+        &lt;/Route&gt;
+      &lt;/Routes&gt;
+    &lt;/BrowserRouter&gt;
+  );
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> State Management Landscape</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>State Type</th><th>Best Tool</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>Component UI state</td><td><code>useState</code> / <code>useReducer</code></td><td>Simple, zero dependencies</td></tr>
+              <tr><td>Filters, pagination, tabs</td><td>URL Search Params</td><td>Shareable, bookmarkable, survives reload</td></tr>
+              <tr><td>Server / API cache</td><td>TanStack Query / SWR</td><td>Caching, retries, invalidation, loading flags</td></tr>
+              <tr><td>Low-frequency shared app state</td><td>React Context</td><td>Themes, auth user, locale</td></tr>
+              <tr><td>High-frequency client state</td><td>Zustand / Redux Toolkit</td><td>Selector subscriptions prevent extra re-renders</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> TypeScript with React</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Button.tsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import type { ComponentProps } from "react";
+
+type ButtonProps = ComponentProps&lt;"button"&gt; &amp; {
+  variant?: "primary" | "ghost";
+};
+
+export function Button({ variant = "primary", className = "", ...rest }: ButtonProps) {
+  return &lt;button className={`btn-${variant} ${className}`} {...rest} /&gt;;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> Testing (Vitest + React Testing Library)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Counter.test.jsx</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-javascript">import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, test } from "vitest";
+import Counter from "./Counter";
+
+test("increments when clicked", async () =&gt; {
+  render(&lt;Counter /&gt;);
+  await userEvent.click(screen.getByRole("button", { name: /count/i }));
+  expect(screen.getByRole("button")).toHaveTextContent("Count: 3");
+});</code></pre>
+        </div>
+        <p><strong>Query priority:</strong> <code>getByRole</code> &gt; <code>getByLabelText</code> &gt; <code>getByText</code> &gt; <code>getByTestId</code> (last resort). Test what users see and do — not internal state.</p>
+      </section>
+
+      <!-- 27 -->
+      <section class="card" id="s27">
+        <h2><span class="sec-num">27</span> Accessibility &amp; Security</h2>
+        <ul>
+          <li>Use semantic HTML (<code>&lt;button&gt;</code> instead of clickable <code>&lt;div&gt;</code>, proper heading hierarchy, <code>&lt;label htmlFor&gt;</code>).</li>
+          <li>Always provide <code>alt</code> text on images and manage focus when opening/closing modals.</li>
+          <li>Avoid <code>dangerouslySetInnerHTML</code> — if unavoidable, sanitize with DOMPurify first.</li>
+          <li>Validate external URLs before rendering <code>&lt;a href={url}&gt;</code> (block <code>javascript:</code> URLs!).</li>
+        </ul>
+      </section>
+
+      <!-- 28 -->
+      <section class="card" id="s28">
+        <h2><span class="sec-num">28</span> Common Pitfalls &amp; Interview Quick Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Topic</th><th>Option A</th><th>Option B</th></tr></thead>
+            <tbody>
+              <tr><td>Props vs State</td><td>Read-only inputs from parent</td><td>Mutable data owned by component</td></tr>
+              <tr><td>Controlled vs Uncontrolled</td><td>React state drives input value</td><td>DOM holds value (<code>ref</code> / <code>FormData</code>)</td></tr>
+              <tr><td><code>useEffect</code> vs <code>useLayoutEffect</code></td><td>Runs asynchronously after paint</td><td>Runs synchronously before paint (DOM measurements)</td></tr>
+              <tr><td><code>useMemo</code> vs <code>useCallback</code></td><td>Memoizes computed <em>value</em></td><td>Memoizes function <em>reference</em></td></tr>
+              <tr><td><code>useRef</code> vs <code>useState</code></td><td>Persists without re-rendering</td><td>Triggers re-render on update</td></tr>
+              <tr><td>Why keys matter</td><td>Match identity across renders</td><td>Index keys scramble state on insert/reorder</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–6</strong>
+            <span>Rendering model, JSX, props, lists, keys &amp; events</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 7–9</strong>
+            <span>useState, immutable updates &amp; forms</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 10–14</strong>
+            <span>useEffect, useRef, useReducer &amp; Context</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 15–18</strong>
+            <span>Fetching, custom hooks, performance &amp; Error Boundaries</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 19–24</strong>
+            <span>Suspense, Portals, React 19, Router &amp; state libraries</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 25–28</strong>
+            <span>TypeScript, testing, a11y/security &amp; interview prep</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Projects -->
+      <section class="card" id="mini-projects">
+        <h2>Mini Projects to Practice</h2>
+        <ol class="project-list">
+          <li><strong>1. Task Manager</strong><span>CRUD + immutable arrays + localStorage custom hook</span></li>
+          <li><strong>2. Debounced Search App</strong><span>useDebounce + AbortController + loading/error states</span></li>
+          <li><strong>3. Accessible Modal Kit</strong><span>Portals + focus management + Escape key handler</span></li>
+          <li><strong>4. Shopping Cart</strong><span>useReducer + Context + derived totals</span></li>
+          <li><strong>5. React 19 Form Flow</strong><span>Form Actions + useActionState + useOptimistic</span></li>
+          <li><strong>6. Multi-Page Dashboard</strong><span>React Router + Suspense/lazy + Vitest RTL tests</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Complete React 19 Tutorial</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>

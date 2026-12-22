@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: Rust — Complete Tutorial</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle read mode" aria-pressed="false">Read Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: Rust</h1>
+      <p class="subtitle">A complete, single-page modern Rust guide — Cargo, ownership &amp; borrowing, slices, structs, enums, <code>Option</code>/<code>Result</code>, collections, generics, traits, lifetimes, iterators, smart pointers, fearless concurrency, async Tokio, testing, macros, <code>unsafe</code>, and interview quick reference.</p>
+      <div class="meta-badges">
+        <span class="badge">28 Sections</span>
+        <span class="badge">Rust 2021/2024</span>
+        <span class="badge">Memory Safe</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. Why Rust &amp; Tooling</a></li>
+          <li><a href="#s2">2. Hello World &amp; Cargo</a></li>
+          <li><a href="#s3">3. Variables, mut &amp; Shadowing</a></li>
+          <li><a href="#s4">4. Data Types &amp; Expressions</a></li>
+          <li><a href="#s5">5. Functions &amp; Control Flow</a></li>
+          <li><a href="#s6">6. Ownership Rules</a></li>
+          <li><a href="#s7">7. Borrowing &amp; References</a></li>
+          <li><a href="#s8">8. Slices (&amp;str &amp; &amp;[T])</a></li>
+          <li><a href="#s9">9. Structs, Methods &amp; impl</a></li>
+          <li><a href="#s10">10. Enums &amp; Pattern Matching</a></li>
+          <li><a href="#s11">11. Option&lt;T&gt; &amp; Result&lt;T, E&gt;</a></li>
+          <li><a href="#s12">12. Collections (Vec, HashMap)</a></li>
+          <li><a href="#s13">13. Error Handling Patterns</a></li>
+          <li><a href="#s14">14. Generics &amp; Monomorphization</a></li>
+          <li><a href="#s15">15. Traits &amp; Trait Bounds</a></li>
+          <li><a href="#s16">16. Standard Traits &amp; Derives</a></li>
+          <li><a href="#s17">17. Lifetimes ('a &amp; Elision)</a></li>
+          <li><a href="#s18">18. Closures &amp; Iterators</a></li>
+          <li><a href="#s19">19. Smart Pointers</a></li>
+          <li><a href="#s20">20. Modules, Crates &amp; Visibility</a></li>
+          <li><a href="#s21">21. File I/O, CLI &amp; Serde</a></li>
+          <li><a href="#s22">22. Fearless Concurrency</a></li>
+          <li><a href="#s23">23. Async Rust &amp; Tokio</a></li>
+          <li><a href="#s24">24. Testing &amp; Doc Tests</a></li>
+          <li><a href="#s25">25. Macros Overview</a></li>
+          <li><a href="#s26">26. Unsafe Rust &amp; FFI</a></li>
+          <li><a href="#s27">27. Performance &amp; Pitfalls</a></li>
+          <li><a href="#s28">28. Interview Essentials</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#mini-projects">Mini Projects to Practice</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> Why Rust &amp; Core Tooling</h2>
+        <p>Rust delivers <strong>C/C++-level performance</strong> with <strong>compile-time memory and thread safety</strong> — no garbage collector, no null pointer dereferences, and no data races in safe Rust.</p>
+        <ul>
+          <li><strong><code>rustup</code>:</strong> installs and manages Rust toolchains (<code>stable</code>, <code>beta</code>, <code>nightly</code>).</li>
+          <li><strong><code>cargo</code>:</strong> build system, package manager, test runner, and doc generator in one tool.</li>
+          <li><strong><code>clippy</code>:</strong> smart linter (<code>cargo clippy</code>) that teaches idiomatic Rust.</li>
+          <li><strong><code>rustfmt</code>:</strong> official formatter (<code>cargo fmt</code>).</li>
+        </ul>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Hello World &amp; Cargo Project Layout</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Cargo Commands &amp; Structure</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">cargo new hello_rust
+cd hello_rust
+cargo check     # fast type/borrow check (no binary emitted)
+cargo run       # compile + run (debug mode)
+cargo test      # run unit, integration &amp; doc tests
+cargo build --release   # optimized production binary
+
+hello_rust/
+├── Cargo.toml  # package metadata &amp; dependencies
+├── Cargo.lock  # exact resolved versions (commit for binaries!)
+└── src/
+    └── main.rs</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>src/main.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">fn main() {
+    println!("Hello, Rust!");
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Variables, Mutability &amp; Shadowing</h2>
+        <div class="code-block">
+          <div class="code-header"><span>variables.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">const MAX_RETRIES: u32 = 3; // always requires explicit type; evaluated at compile time
+
+fn main() {
+    let x = 5;              // immutable by default!
+    // x = 6;               // compile error
+
+    let mut count = 0;      // explicitly mutable
+    count += 1;
+
+    // Shadowing creates a NEW binding (even with a different type!)
+    let raw = "42";
+    let raw: i32 = raw.parse().unwrap();
+    println!("{MAX_RETRIES} {x} {count} {raw}");
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Data Types &amp; Expressions</h2>
+        <div class="code-block">
+          <div class="code-header"><span>types.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">fn main() {
+    let i: i32 = -42;          // signed: i8..i128, isize
+    let u: u64 = 1_000_000;    // unsigned: u8..u128, usize (indexing)
+    let f: f64 = 3.14;         // f32, f64
+    let ok: bool = true;
+    let ch: char = '🦀';       // 4-byte Unicode scalar value
+
+    // Compound types (fixed size, stack allocated)
+    let pair: (i32, &amp;str) = (200, "OK");
+    let (code, status) = pair;
+    let nums: [i32; 4] = [1, 2, 3, 4];
+
+    // Blocks are expressions — last line without `;` is the value!
+    let doubled = {
+        let base = nums[1];
+        base * 2
+    };
+    println!("{i} {u} {f} {ok} {ch} {code} {status} {doubled}");
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Functions &amp; Control Flow</h2>
+        <div class="code-block">
+          <div class="code-header"><span>control_flow.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">fn add(a: i32, b: i32) -&gt; i32 {
+    a + b // implicit return (no semicolon)
+}
+
+fn main() {
+    let n = add(3, 4);
+    // `if` is an expression
+    let label = if n % 2 == 0 { "even" } else { "odd" };
+
+    // `loop` can return a value via `break`
+    let mut i = 0;
+    let found = loop {
+        i += 1;
+        if i == 5 {
+            break i * 10;
+        }
+    };
+
+    // Range loop (1..4 excludes 4; 1..=4 includes 4)
+    for x in 1..=3 {
+        print!("{x} ");
+    }
+    println!("{label} {found}");
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Ownership Rules</h2>
+        <p>Rust manages heap memory at compile time through <strong>three rules</strong>:</p>
+        <ol>
+          <li>Each value has a single <strong>owner</strong> variable.</li>
+          <li>There can only be <strong>one owner at a time</strong>.</li>
+          <li>When the owner goes out of scope, the value is automatically <strong>dropped</strong> (freed).</li>
+        </ol>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 680 120" width="680" height="120" role="img" aria-label="Rust ownership move semantics">
+            <rect x="20" y="25" width="185" height="68" fill="#fde68a" stroke="#111" stroke-width="2.5"/>
+            <text x="112" y="54" text-anchor="middle" font-size="12" font-weight="900" fill="#111">let s1 = String::from</text>
+            <text x="112" y="74" text-anchor="middle" font-size="10" fill="#111">owns heap buffer</text>
+
+            <rect x="245" y="25" width="190" height="68" fill="#bfdbfe" stroke="#111" stroke-width="2.5"/>
+            <text x="340" y="54" text-anchor="middle" font-size="12" font-weight="900" fill="#111">let s2 = s1; (MOVE)</text>
+            <text x="340" y="74" text-anchor="middle" font-size="10" fill="#111">s1 invalidated! s2 owns</text>
+
+            <rect x="475" y="25" width="185" height="68" fill="#a7f3d0" stroke="#111" stroke-width="2.5"/>
+            <text x="567" y="54" text-anchor="middle" font-size="12" font-weight="900" fill="#111">scope ends</text>
+            <text x="567" y="74" text-anchor="middle" font-size="10" fill="#111">s2 dropped ONCE (no double free!)</text>
+
+            <line x1="205" y1="59" x2="245" y2="59" stroke="#111" stroke-width="2.5"/>
+            <line x1="435" y1="59" x2="475" y2="59" stroke="#111" stroke-width="2.5"/>
+          </svg>
+          <div class="svg-caption">Small stack types implementing Copy (i32, bool, char) copy automatically; heap types like String and Vec move ownership.</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>ownership.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1;              // MOVE: s1 can no longer be used
+    // println!("{s1}");      // compile error: value borrowed after move!
+    let s3 = s2.clone();      // explicit deep copy of heap data
+    println!("{s2} {s3}");
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Borrowing &amp; References</h2>
+        <p><strong>Aliasing XOR Mutability:</strong> At any point in time, a value may have either <strong>any number of immutable references (<code>&amp;T</code>)</strong> OR <strong>exactly one mutable reference (<code>&amp;mut T</code>)</strong> — never both. This prevents data races and iterator invalidation at compile time.</p>
+        <div class="code-block">
+          <div class="code-header"><span>borrowing.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">fn len(s: &amp;str) -&gt; usize {
+    s.len()
+}
+
+fn shout(s: &amp;mut String) {
+    s.push('!');
+}
+
+fn main() {
+    let mut name = String::from("rust");
+    let n = len(&amp;name);      // immutable borrow ends right here (NLL)
+    shout(&amp;mut name);        // exclusive mutable borrow
+    println!("{name} (was {n} bytes)");
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Slices (<code>&amp;str</code> &amp; <code>&amp;[T]</code>)</h2>
+        <p>Prefer accepting <code>&amp;str</code> over <code>&amp;String</code> and <code>&amp;[T]</code> over <code>&amp;Vec&lt;T&gt;</code> in function signatures — slices work for owned values, string literals, and sub-ranges with zero copying!</p>
+        <div class="code-block">
+          <div class="code-header"><span>slices.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">fn first_word(s: &amp;str) -&gt; &amp;str {
+    s.split_whitespace().next().unwrap_or("")
+}
+
+fn sum(nums: &amp;[i32]) -&gt; i32 {
+    nums.iter().sum()
+}
+
+fn main() {
+    let text = String::from("hello world");
+    let w = first_word(&amp;text);           // works with &amp;String AND "literals"!
+    let arr = [10, 20, 30, 40];
+    println!("{w} {}", sum(&amp;arr[1..3])); // 50
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Structs, Methods &amp; <code>impl</code> Blocks</h2>
+        <div class="code-block">
+          <div class="code-header"><span>structs.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">#[derive(Debug, Clone)]
+struct Account {
+    owner: String,
+    balance: u64,
+}
+
+impl Account {
+    // Associated function (constructor convention)
+    fn new(owner: impl Into&lt;String&gt;, balance: u64) -&gt; Self {
+        Self { owner: owner.into(), balance }
+    }
+
+    fn deposit(&amp;mut self, amount: u64) {
+        self.balance += amount;
+    }
+
+    fn balance(&amp;self) -&gt; u64 {
+        self.balance
+    }
+}
+
+fn main() {
+    let mut acct = Account::new("Ada", 100);
+    acct.deposit(50);
+    println!("{acct:?} -&gt; {}", acct.balance());
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Enums &amp; Exhaustive Pattern Matching</h2>
+        <p>Rust enums are true <strong>algebraic data types (tagged unions)</strong> — each variant can carry different typed data, and <code>match</code> forces you to handle every case.</p>
+        <div class="code-block">
+          <div class="code-header"><span>enums_match.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">enum Event {
+    Click { x: i32, y: i32 },
+    Key(char),
+    Quit,
+}
+
+fn describe(ev: Event) -&gt; String {
+    match ev {
+        Event::Click { x, y } if x &gt;= 0 &amp;&amp; y &gt;= 0 =&gt; format!("Click ({x}, {y})"),
+        Event::Click { .. } =&gt; String::from("Off-screen click"),
+        Event::Key(ch) =&gt; format!("Key '{ch}'"),
+        Event::Quit =&gt; String::from("Quit"),
+    }
+}
+
+fn main() {
+    let ev = Event::Key('q');
+    // Concise single-variant checks with `if let`
+    if let Event::Key(c) = &amp;ev {
+        println!("Pressed {c}");
+    }
+    println!("{}", describe(ev));
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> <code>Option&lt;T&gt;</code> &amp; <code>Result&lt;T, E&gt;</code></h2>
+        <p>Rust has <strong>no <code>null</code> and no exceptions</strong>. Absence is modeled with <code>Option&lt;T&gt;</code> (<code>Some(v)</code> | <code>None</code>), and recoverable failure with <code>Result&lt;T, E&gt;</code> (<code>Ok(v)</code> | <code>Err(e)</code>).</p>
+        <div class="code-block">
+          <div class="code-header"><span>option_result.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">use std::num::ParseIntError;
+
+fn parse_double(s: &amp;str) -&gt; Result&lt;i32, ParseIntError&gt; {
+    let n: i32 = s.trim().parse()?; // `?` returns Err early if parsing fails!
+    Ok(n * 2)
+}
+
+fn main() {
+    let items = [10, 20, 30];
+    let second = items.get(1).copied().unwrap_or(0);
+    println!("{second} {:?}", parse_double("21"));
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Collections (<code>Vec</code>, <code>String</code>, <code>HashMap</code>)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>collections.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">use std::collections::{HashMap, HashSet};
+
+fn main() {
+    let mut nums = vec![1, 2, 3];
+    nums.push(4);
+
+    // Idiomatic word frequency counter using HashMap::entry()
+    let mut counts: HashMap&lt;&amp;str, usize&gt; = HashMap::new();
+    for word in "rust is fast and rust is safe".split_whitespace() {
+        *counts.entry(word).or_insert(0) += 1;
+    }
+
+    let unique: HashSet&lt;i32&gt; = [1, 2, 2, 3].into_iter().collect();
+    println!("{nums:?} {counts:?} {unique:?}");
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Idiomatic Error Handling</h2>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Libraries &rarr; <code>thiserror</code></h4>
+            <ul>
+              <li>Define typed error enums so callers can match specific failure variants.</li>
+              <li>Derives <code>std::error::Error</code> and <code>Display</code> with zero boilerplate.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Applications &rarr; <code>anyhow</code></h4>
+            <ul>
+              <li>Return <code>anyhow::Result&lt;T&gt;</code> with <code>.context("failed to read config")?</code>.</li>
+              <li>Clean error chains for CLI tools and web servers.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout warn">
+          <strong>Reserve <code>.unwrap()</code> / <code>panic!()</code></strong> for tests, quick prototypes, or proven invariants (prefer <code>.expect("reason")</code> when unwrapping).
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Generics &amp; Monomorphization</h2>
+        <p>Rust compiles generic functions into specialized machine code for each concrete type used (<strong>monomorphization</strong>) — giving you full abstraction with zero runtime overhead.</p>
+        <div class="code-block">
+          <div class="code-header"><span>generics.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">#[derive(Debug)]
+struct Pair&lt;T, U&gt; {
+    first: T,
+    second: U,
+}
+
+fn largest&lt;T: PartialOrd + Copy&gt;(items: &amp;[T]) -&gt; Option&lt;T&gt; {
+    let mut best = *items.first()?;
+    for &amp;item in &amp;items[1..] {
+        if item &gt; best {
+            best = item;
+        }
+    }
+    Some(best)
+}
+
+fn main() {
+    let p = Pair { first: "age", second: 30 };
+    println!("{p:?} {:?}", largest(&amp;[3, 9, 2, 7]));
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> Traits &amp; Trait Bounds</h2>
+        <div class="code-block">
+          <div class="code-header"><span>traits.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">trait Summarize {
+    fn summary(&amp;self) -&gt; String;
+}
+
+struct Article { title: String }
+
+impl Summarize for Article {
+    fn summary(&amp;self) -&gt; String {
+        format!("Article: {}", self.title)
+    }
+}
+
+// Static dispatch (fast, monomorphized)
+fn print_static(item: &amp;impl Summarize) {
+    println!("{}", item.summary());
+}
+
+// Dynamic dispatch (heterogeneous collections via vtable)
+fn print_dynamic(items: &amp;[&amp;dyn Summarize]) {
+    for item in items {
+        println!("{}", item.summary());
+    }
+}
+
+fn main() {
+    let a = Article { title: String::from("Rust Traits") };
+    print_static(&amp;a);
+    print_dynamic(&amp;[&amp;a]);
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Standard Traits &amp; Derives</h2>
+        <ul>
+          <li><code>#[derive(Debug)]</code> — formatted output via <code>{:?}</code> / <code>dbg!()</code>.</li>
+          <li><code>#[derive(Clone, Copy)]</code> — explicit heap/value copy vs implicit bitwise copy (stack-only types).</li>
+          <li><code>#[derive(PartialEq, Eq, Hash)]</code> — equality and use as <code>HashMap</code>/<code>HashSet</code> keys.</li>
+          <li><code>#[derive(Default)]</code> — sensible zero/empty values (<code>T::default()</code>).</li>
+          <li><code>From&lt;T&gt;</code> / <code>Into&lt;U&gt;</code> — implement <code>From</code> and get <code>Into</code> automatically (also powers <code>?</code> error conversion!).</li>
+        </ul>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Lifetimes (<code>'a</code> &amp; Elision)</h2>
+        <p>Lifetimes tell the compiler how the validity of returned references relates to input references — they <strong>never change how long data lives</strong>; they only verify references never dangle.</p>
+        <div class="code-block">
+          <div class="code-header"><span>lifetimes.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">// Returned slice lives at least as long as the shorter of x and y
+fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
+    if x.len() &gt;= y.len() { x } else { y }
+}
+
+// Struct holding a borrowed slice must declare its lifetime
+struct Excerpt&lt;'a&gt; {
+    part: &amp;'a str,
+}
+
+fn main() {
+    let a = String::from("alpha");
+    let b = String::from("beta");
+    let res = longest(&amp;a, &amp;b);
+    let ex = Excerpt { part: res };
+    println!("{}", ex.part);
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Closures &amp; Zero-Cost Iterators</h2>
+        <div class="code-block">
+          <div class="code-header"><span>iterators.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">fn main() {
+    let nums = [1, 2, 3, 4, 5, 6];
+
+    // Iterators are lazy and compile down to tight loops (zero extra allocations!)
+    let sum_even_sq: i32 = nums
+        .iter()
+        .copied()
+        .filter(|n| n % 2 == 0)
+        .map(|n| n * n)
+        .sum();
+
+    let offset = 10;
+    let shift = |x: i32| x + offset; // borrows `offset` (Fn)
+    println!("{sum_even_sq} {}", shift(5)); // 56 15
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> Smart Pointers</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Ownership</th><th>Thread-safe?</th><th>Typical Use</th></tr></thead>
+            <tbody>
+              <tr><td><code>Box&lt;T&gt;</code></td><td>Single owner (heap)</td><td>If <code>T: Send</code></td><td>Recursive types, large values, <code>Box&lt;dyn Trait&gt;</code></td></tr>
+              <tr><td><code>Rc&lt;T&gt;</code></td><td>Shared (ref-counted)</td><td>No</td><td>Shared read-only graphs (single thread)</td></tr>
+              <tr><td><code>Arc&lt;T&gt;</code></td><td>Shared (atomic count)</td><td>Yes</td><td>Sharing immutable data across threads</td></tr>
+              <tr><td><code>RefCell&lt;T&gt;</code></td><td>Interior mutability</td><td>No</td><td>Runtime-checked mutability inside <code>Rc&lt;RefCell&lt;T&gt;&gt;</code></td></tr>
+              <tr><td><code>Mutex&lt;T&gt;</code> / <code>RwLock&lt;T&gt;</code></td><td>Interior mutability</td><td>Yes</td><td>Synchronized mutable state inside <code>Arc&lt;Mutex&lt;T&gt;&gt;</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Modules, Crates &amp; Visibility</h2>
+        <ul>
+          <li>Everything is <strong>private by default</strong>. Expose with <code>pub</code>, <code>pub(crate)</code>, or <code>pub(super)</code>.</li>
+          <li>Crate types: <strong>binary</strong> (<code>src/main.rs</code>) and <strong>library</strong> (<code>src/lib.rs</code>). Put business logic in <code>lib.rs</code> so integration tests can import it!</li>
+          <li>Use <strong>Cargo Workspaces</strong> (<code>[workspace] members = [...]</code>) to share dependencies across multi-crate repos.</li>
+        </ul>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> File I/O, CLI &amp; Serde</h2>
+        <div class="code-block">
+          <div class="code-header"><span>file_io.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">use std::fs;
+use std::io;
+
+fn main() -&gt; io::Result&lt;()&gt; {
+    fs::write("note.txt", "Hello from Rust\n")?;
+    let text = fs::read_to_string("note.txt")?;
+    print!("{text}");
+    Ok(())
+}</code></pre>
+        </div>
+        <p><strong>Ecosystem staples:</strong> <strong><code>serde</code> + <code>serde_json</code></strong> for serialization, <strong><code>clap</code></strong> for CLI flags, <strong><code>reqwest</code></strong> for HTTP, <strong><code>axum</code></strong> for web APIs, and <strong><code>sqlx</code></strong> for compile-time checked SQL.</p>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> Fearless Concurrency</h2>
+        <div class="code-block">
+          <div class="code-header"><span>concurrency.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0));
+    let mut handles = Vec::new();
+
+    for _ in 0..4 {
+        let c = Arc::clone(&amp;counter);
+        handles.push(thread::spawn(move || {
+            let mut num = c.lock().unwrap();
+            *num += 1;
+        }));
+    }
+
+    for h in handles {
+        h.join().unwrap();
+    }
+    println!("Result: {}", *counter.lock().unwrap()); // 4
+}</code></pre>
+        </div>
+        <p><strong><code>Send</code> &amp; <code>Sync</code>:</strong> Marker traits automatically enforced by the compiler — <code>Send</code> means safe to move across threads, <code>Sync</code> means safe to share <code>&amp;T</code> across threads. (<code>Rc</code> is neither!)</p>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> Async Rust &amp; Tokio</h2>
+        <p>Rust <code>Future</code>s are <strong>lazy</strong> — calling an <code>async fn</code> does nothing until it is polled via <code>.await</code> or spawned on an executor like <strong>Tokio</strong>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>tokio_example.rs (requires `tokio` crate)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">async fn fetch(id: u32) -&gt; String {
+    format!("item-{id}")
+}
+
+#[tokio::main]
+async fn main() {
+    let (a, b) = tokio::join!(fetch(1), fetch(2));
+    println!("{a}, {b}");
+}</code></pre>
+        </div>
+        <div class="callout warn">
+          <strong>Never block an async worker thread!</strong> Move heavy CPU work or blocking <code>std::fs</code> calls into <code>tokio::task::spawn_blocking(...)</code>.
+        </div>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> Testing &amp; Doc Tests</h2>
+        <div class="code-block">
+          <div class="code-header"><span>math.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">/// Doubles `x`.
+/// ```
+/// assert_eq!(double(4), 8);
+/// ```
+pub fn double(x: i32) -&gt; i32 {
+    x * 2
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn doubles_value() {
+        assert_eq!(double(21), 42);
+    }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> Macros Overview</h2>
+        <div class="code-block">
+          <div class="code-header"><span>declarative_macro.rs</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-rust">macro_rules! pair_vec {
+    ($($x:expr),* $(,)?) =&gt; {
+        vec![$(($x, $x)),*]
+    };
+}
+
+fn main() {
+    let v = pair_vec![1, 2, 3];
+    println!("{v:?}"); // [(1, 1), (2, 2), (3, 3)]
+}</code></pre>
+        </div>
+        <p><strong>Three procedural macro kinds:</strong> <code>#[derive(...)]</code> (e.g. <code>serde::Serialize</code>), attribute macros (<code>#[tokio::main]</code>), and function-like macros (<code>sqlx::query!</code>).</p>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> <code>unsafe</code> Rust &amp; FFI</h2>
+        <p><code>unsafe</code> does <em>not</em> disable the borrow checker — it unlocks exactly 5 operations where the compiler relies on <em>you</em> to uphold memory invariants: dereferencing raw pointers, calling <code>unsafe</code> functions (e.g., C FFI), accessing mutable <code>static</code>s, implementing <code>unsafe</code> traits, and reading <code>union</code> fields.</p>
+        <p>Keep <code>unsafe</code> blocks tiny, document the <code>// SAFETY:</code> invariant, and wrap them behind safe Rust APIs.</p>
+      </section>
+
+      <!-- 27 -->
+      <section class="card" id="s27">
+        <h2><span class="sec-num">27</span> Performance Tips &amp; Common Pitfalls</h2>
+        <ul>
+          <li><strong>Benchmark in release mode!</strong> Debug builds disable optimizations and can be 10–50&times; slower (<code>cargo run --release</code>).</li>
+          <li><strong>Don't reflexively <code>.clone()</code></strong> to silence the borrow checker — try borrowing (<code>&amp;str</code>, <code>&amp;[T]</code>), splitting borrows, or reordering statements first.</li>
+          <li><strong>Run <code>cargo clippy</code> regularly</strong> to catch redundant allocations, subtle bugs, and non-idiomatic patterns.</li>
+          <li><strong>Pre-allocate</strong> with <code>Vec::with_capacity(n)</code> or <code>String::with_capacity(n)</code> when size is known.</li>
+        </ul>
+      </section>
+
+      <!-- 28 -->
+      <section class="card" id="s28">
+        <h2><span class="sec-num">28</span> Interview Essentials — Quick Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Topic</th><th>Option A</th><th>Option B</th></tr></thead>
+            <tbody>
+              <tr><td><code>String</code> vs <code>&amp;str</code></td><td>Owned, growable UTF-8 heap buffer</td><td>Borrowed immutable UTF-8 string slice</td></tr>
+              <tr><td>Move vs <code>Copy</code> vs <code>Clone</code></td><td>Transfers ownership (invalidates old)</td><td>Implicit stack copy &bull; <code>Clone</code>: explicit copy</td></tr>
+              <tr><td><code>Box</code> vs <code>Rc</code> vs <code>Arc</code></td><td>Single heap owner</td><td>Shared single-thread &bull; <code>Arc</code>: atomic multi-thread</td></tr>
+              <tr><td><code>impl Trait</code> vs <code>dyn Trait</code></td><td>Static dispatch (monomorphized)</td><td>Dynamic dispatch (vtable, fat pointer)</td></tr>
+              <tr><td><code>Send</code> vs <code>Sync</code></td><td>Safe to transfer to another thread</td><td>Safe to share <code>&amp;T</code> across threads</td></tr>
+              <tr><td><code>Result</code> vs <code>panic!</code></td><td>Recoverable expected errors</td><td>Unrecoverable bugs / violated invariants</td></tr>
+              <tr><td>Lifetimes <code>'a</code></td><td>Relate reference validity at compile time</td><td>Never extend runtime object lifetime</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–5</strong>
+            <span>Cargo, mutability, types, expressions &amp; control flow</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 6–8</strong>
+            <span>Ownership, borrowing &amp; slices (the core!)</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 9–13</strong>
+            <span>Structs, enums, Option/Result, collections &amp; errors</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 14–18</strong>
+            <span>Generics, traits, lifetimes, closures &amp; iterators</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 19–23</strong>
+            <span>Smart pointers, modules, Serde, concurrency &amp; Tokio</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 24–28</strong>
+            <span>Testing, macros, unsafe, perf &amp; interview prep</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Projects -->
+      <section class="card" id="mini-projects">
+        <h2>Mini Projects to Practice</h2>
+        <ol class="project-list">
+          <li><strong>1. minigrep CLI</strong><span>Slices + clap + Result + unit tests</span></li>
+          <li><strong>2. JSON Config Manager</strong><span>serde + thiserror + std::fs</span></li>
+          <li><strong>3. Multi-Threaded Worker Pool</strong><span>Arc&lt;Mutex&gt; + mpsc channels + Drop</span></li>
+          <li><strong>4. Async HTTP Checker</strong><span>Tokio + reqwest + join! + Semaphore</span></li>
+          <li><strong>5. Key-Value Store (LSM/WAL)</strong><span>File I/O + HashMap + Criterion bench</span></li>
+          <li><strong>6. Axum REST API</strong><span>axum + serde + sqlx + integration tests</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Complete Rust Tutorial</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>

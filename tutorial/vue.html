@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: Vue 3 — Complete Tutorial</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle read mode" aria-pressed="false">Read Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: Vue 3</h1>
+      <p class="subtitle">A complete, single-page modern Vue 3.5+ guide — Composition API &amp; <code>&lt;script setup&gt;</code>, Proxy reactivity (<code>ref</code>, <code>reactive</code>, <code>computed</code>, <code>watch</code>), props/emits/slots, <code>defineModel()</code>, composables, built-in components, Vue Router, Pinia, TypeScript, Nuxt, testing, and interview quick reference.</p>
+      <div class="meta-badges">
+        <span class="badge">26 Sections</span>
+        <span class="badge">Vue 3.5+</span>
+        <span class="badge">Composition API</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. What Is Vue 3 &amp; Reactivity</a></li>
+          <li><a href="#s2">2. Project Setup &amp; Structure</a></li>
+          <li><a href="#s3">3. Single-File Components (SFC)</a></li>
+          <li><a href="#s4">4. Template Syntax &amp; Directives</a></li>
+          <li><a href="#s5">5. Conditionals &amp; Lists</a></li>
+          <li><a href="#s6">6. ref(), reactive() &amp; shallowRef()</a></li>
+          <li><a href="#s7">7. Computed Properties</a></li>
+          <li><a href="#s8">8. Watchers (watch &amp; watchEffect)</a></li>
+          <li><a href="#s9">9. Class &amp; Style Bindings</a></li>
+          <li><a href="#s10">10. Event Handling &amp; Modifiers</a></li>
+          <li><a href="#s11">11. v-model &amp; defineModel()</a></li>
+          <li><a href="#s12">12. Lifecycle Hooks &amp; nextTick()</a></li>
+          <li><a href="#s13">13. Props &amp; Emits</a></li>
+          <li><a href="#s14">14. Slots &amp; Scoped Slots</a></li>
+          <li><a href="#s15">15. Provide / Inject</a></li>
+          <li><a href="#s16">16. Template Refs &amp; defineExpose()</a></li>
+          <li><a href="#s17">17. Composables (Reusable Logic)</a></li>
+          <li><a href="#s18">18. Built-in Components</a></li>
+          <li><a href="#s19">19. Async Components &amp; Splitting</a></li>
+          <li><a href="#s20">20. Custom Directives</a></li>
+          <li><a href="#s21">21. Routing with Vue Router 4</a></li>
+          <li><a href="#s22">22. State Management with Pinia</a></li>
+          <li><a href="#s23">23. TypeScript with Vue 3</a></li>
+          <li><a href="#s24">24. Nuxt &amp; Vue Ecosystem</a></li>
+          <li><a href="#s25">25. Testing (Vitest + Test Utils)</a></li>
+          <li><a href="#s26">26. Pitfalls &amp; Interview Quick Ref</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#mini-projects">Mini Projects to Practice</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> What Is Vue 3 &amp; Reactivity Overview</h2>
+        <p>Vue is a progressive, approachable frontend framework built around <strong>JavaScript Proxy-based fine-grained reactivity</strong>. Unlike React (which re-runs whole component trees on state updates), Vue tracks exactly which reactive properties each component reads and re-renders only the affected components.</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 680 130" width="680" height="130" role="img" aria-label="Vue 3 Proxy reactivity cycle">
+            <rect x="20" y="30" width="145" height="68" fill="#a7f3d0" stroke="#111" stroke-width="2.5"/>
+            <text x="92" y="60" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Reactive State</text>
+            <text x="92" y="79" text-anchor="middle" font-size="10" fill="#111">ref() / Proxy</text>
+
+            <rect x="195" y="30" width="145" height="68" fill="#fde047" stroke="#111" stroke-width="2.5"/>
+            <text x="267" y="60" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Track (get)</text>
+            <text x="267" y="79" text-anchor="middle" font-size="10" fill="#111">Record subscribers</text>
+
+            <rect x="370" y="30" width="145" height="68" fill="#bfdbfe" stroke="#111" stroke-width="2.5"/>
+            <text x="442" y="60" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Trigger (set)</text>
+            <text x="442" y="79" text-anchor="middle" font-size="10" fill="#111">Notify dependents</text>
+
+            <rect x="545" y="30" width="115" height="68" fill="#fecdd3" stroke="#111" stroke-width="2.5"/>
+            <text x="602" y="60" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Patch DOM</text>
+            <text x="602" y="79" text-anchor="middle" font-size="10" fill="#111">Minimal update</text>
+
+            <line x1="165" y1="64" x2="195" y2="64" stroke="#111" stroke-width="2.5"/>
+            <line x1="340" y1="64" x2="370" y2="64" stroke="#111" stroke-width="2.5"/>
+            <line x1="515" y1="64" x2="545" y2="64" stroke="#111" stroke-width="2.5"/>
+          </svg>
+          <div class="svg-caption">Reading a reactive value tracks dependencies; writing triggers only the effects/components that read it.</div>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Project Setup &amp; Structure</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Scaffold a Vue 3 + Vite App</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">npm create vue@latest my-vue-app
+cd my-vue-app
+npm install
+npm run dev
+
+src/
+├── main.ts            # createApp(App).use(router).use(pinia).mount('#app')
+├── App.vue            # root SFC
+├── components/        # reusable UI components
+├── composables/       # useAuth.ts, useFetch.ts, ...
+├── router/index.ts    # Vue Router routes
+├── stores/            # Pinia stores
+└── views/             # route page components</pre>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Single-File Components (SFC)</h2>
+        <p>Every <code>.vue</code> file bundles logic, template, and scoped styles cleanly together. Always prefer <strong><code>&lt;script setup&gt;</code></strong> — it has less boilerplate, better runtime performance, and first-class TypeScript inference.</p>
+        <div class="code-block">
+          <div class="code-header"><span>Counter.vue</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>&lt;script setup lang="ts"&gt;
+import { ref } from 'vue'
+
+const count = ref(0)
+const inc = () =&gt; count.value++
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button class="btn" @click="inc"&gt;Count: {{ count }}&lt;/button&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.btn { font-weight: 700; padding: 0.5rem 1rem; }
+&lt;/style&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Template Syntax &amp; Directives</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Directives Cheat Sheet</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>&lt;p&gt;Hello, {{ user.name }}&lt;/p&gt;              &lt;!-- auto-escaped text --&gt;
+&lt;a :href="url" :title="tip"&gt;Link&lt;/a&gt;        &lt;!-- shorthand for v-bind: --&gt;
+&lt;button @click="save"&gt;Save&lt;/button&gt;         &lt;!-- shorthand for v-on: --&gt;
+&lt;input :[attrName]="val" /&gt;                 &lt;!-- dynamic attribute name --&gt;
+&lt;p v-once&gt;Static: {{ initialLabel }}&lt;/p&gt;    &lt;!-- render once, skip updates --&gt;</code></pre>
+        </div>
+        <div class="callout warn">
+          <strong>Avoid <code>v-html</code> on untrusted data:</strong> It inserts raw HTML and opens you to XSS attacks. Stick to <code>{{ }}</code> interpolation unless content is strictly sanitized first.
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Conditional &amp; List Rendering</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Conditionals &amp; Lists</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>&lt;p v-if="status === 'loading'"&gt;Loading...&lt;/p&gt;
+&lt;p v-else-if="status === 'error'"&gt;Failed to load.&lt;/p&gt;
+&lt;ul v-else&gt;
+  &lt;!-- Wrap in &lt;template&gt; to combine v-for + v-if cleanly --&gt;
+  &lt;template v-for="item in items" :key="item.id"&gt;
+    &lt;li v-if="!item.hidden"&gt;{{ item.name }}&lt;/li&gt;
+  &lt;/template&gt;
+&lt;/ul&gt;
+
+&lt;!-- v-show toggles CSS display:none (faster for frequent toggles!) --&gt;
+&lt;div v-show="isOpen" class="drawer"&gt;Menu&lt;/div&gt;</code></pre>
+        </div>
+        <p><strong>Never put <code>v-if</code> and <code>v-for</code> on the same element</strong> — in Vue 3, <code>v-if</code> has higher precedence and cannot access the loop variable.</p>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> <code>ref()</code>, <code>reactive()</code> &amp; <code>shallowRef()</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>reactivity.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { reactive, ref, shallowRef, toRefs } from "vue";
+
+// ref(): works for ANY value (primitives, objects, arrays). Unwraps automatically in templates!
+const count = ref(0);
+count.value += 1;
+
+// reactive(): wraps objects/arrays directly (no .value needed)
+const state = reactive({ user: "Ada", items: [] as string[] });
+state.user = "Grace";
+
+// GOTCHA: destructuring reactive() loses reactivity! Use toRefs() instead:
+const { user } = toRefs(state); // `user` stays a reactive Ref&lt;string&gt;!
+
+// shallowRef(): tracks ONLY `.value` replacement (fast for huge arrays/chart instances)
+const bigList = shallowRef&lt;number[]&gt;([]);
+bigList.value = [1, 2, 3];</code></pre>
+        </div>
+        <p><strong>Vue community recommendation:</strong> Default to <code>ref()</code> for everything — it makes reactive values visually explicit via <code>.value</code> and avoids accidental reactivity loss when reassigning or destructuring.</p>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Computed Properties</h2>
+        <p><code>computed()</code> values are <strong>cached</strong> based on their reactive dependencies and only re-evaluate when a dependency changes.</p>
+        <div class="code-block">
+          <div class="code-header"><span>computed.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { computed, ref } from "vue";
+
+const items = ref([
+  { name: "Book", price: 20, qty: 2 },
+  { name: "Pen",  price: 5,  qty: 4 },
+]);
+
+const total = computed(() =&gt;
+  items.value.reduce((sum, item) =&gt; sum + item.price * item.qty, 0)
+);
+
+// Writable computed property
+const first = ref("Ada");
+const last = ref("Lovelace");
+const fullName = computed({
+  get: () =&gt; `${first.value} ${last.value}`,
+  set: (val: string) =&gt; {
+    [first.value, last.value] = val.split(" ");
+  },
+});</code></pre>
+        </div>
+        <p>Keep computed getters <strong>pure</strong>: never make HTTP calls or mutate other state inside a <code>computed()</code>.</p>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Watchers (<code>watch</code> &amp; <code>watchEffect</code>)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>watchers.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { onWatcherCleanup, ref, watch, watchEffect } from "vue";
+
+const query = ref("");
+const results = ref&lt;string[]&gt;([]);
+
+// watch: explicit source(s), access to old &amp; new value, lazy by default
+watch(query, async (newQ, oldQ) =&gt; {
+  const controller = new AbortController();
+  onWatcherCleanup(() =&gt; controller.abort()); // Vue 3.5+ cleanup!
+
+  if (!newQ) {
+    results.value = [];
+    return;
+  }
+  const res = await fetch(`/api/search?q=${newQ}`, { signal: controller.signal });
+  results.value = await res.json();
+});
+
+// watchEffect: auto-tracks every reactive value read inside, runs immediately
+watchEffect(() =&gt; {
+  document.title = query.value ? `Search: ${query.value}` : "Home";
+});</code></pre>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Class &amp; Style Bindings</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Class &amp; Style Syntax</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>&lt;!-- Object syntax --&gt;
+&lt;button :class="{ active: isActive, disabled: isBusy }"&gt;Submit&lt;/button&gt;
+
+&lt;!-- Array syntax --&gt;
+&lt;div :class="['card', isSelected ? 'card-selected' : '']"&gt;&lt;/div&gt;
+
+&lt;!-- Inline style binding --&gt;
+&lt;div :style="{ width: `${progress}%`, backgroundColor: barColor }"&gt;&lt;/div&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Event Handling &amp; Modifiers</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Event Modifiers</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>&lt;form @submit.prevent="handleSubmit"&gt;            &lt;!-- e.preventDefault() --&gt;
+  &lt;button @click.stop="removeItem"&gt;Delete&lt;/button&gt; &lt;!-- e.stopPropagation() --&gt;
+  &lt;button @click.once="trackIntro"&gt;Start&lt;/button&gt;  &lt;!-- fires at most once --&gt;
+  &lt;input @keyup.enter="submitSearch" /&gt;            &lt;!-- Enter key only --&gt;
+  &lt;input @keydown.ctrl.k.prevent="openPalette" /&gt;  &lt;!-- Ctrl+K shortcut --&gt;
+&lt;/form&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> <code>v-model</code> &amp; <code>defineModel()</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>Form Modifiers &amp; Custom Component v-model</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>&lt;!-- Built-in modifiers --&gt;
+&lt;input v-model.trim="username" /&gt;
+&lt;input v-model.number="age" type="number" /&gt;
+&lt;input v-model.lazy="bio" /&gt; &lt;!-- syncs on blur/change instead of input --&gt;
+
+&lt;!-- Inside SearchInput.vue (Vue 3.4+ macro!) --&gt;
+&lt;script setup lang="ts"&gt;
+const model = defineModel&lt;string&gt;({ default: '' })
+&lt;/script&gt;
+&lt;template&gt;
+  &lt;input v-model="model" placeholder="Search..." /&gt;
+&lt;/template&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Lifecycle Hooks &amp; <code>nextTick()</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>lifecycle.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { nextTick, onMounted, onUnmounted, ref } from "vue";
+
+const width = ref(window.innerWidth);
+const onResize = () =&gt; { width.value = window.innerWidth; };
+
+onMounted(() =&gt; {
+  window.addEventListener("resize", onResize);
+});
+
+onUnmounted(() =&gt; {
+  window.removeEventListener("resize", onResize);
+});
+
+async function focusAfterShow(el: HTMLElement | null) {
+  await nextTick(); // wait for Vue's batched DOM update to flush!
+  el?.focus();
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Props &amp; Emits (Vue 3.5+)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>UserCard.vue</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>&lt;script setup lang="ts"&gt;
+// Vue 3.5+: reactive props destructuring keeps reactivity AND sets defaults natively!
+const { name, role = 'member' } = defineProps&lt;{
+  name: string
+  role?: 'admin' | 'member'
+}&gt;()
+
+const emit = defineEmits&lt;{
+  select: [name: string]
+  delete: []
+}&gt;()
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;article @click="emit('select', name)"&gt;
+    &lt;strong&gt;{{ name }}&lt;/strong&gt; ({{ role }})
+    &lt;button @click.stop="emit('delete')"&gt;Delete&lt;/button&gt;
+  &lt;/article&gt;
+&lt;/template&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Slots &amp; Scoped Slots</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Card.vue + Consumer</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>&lt;!-- Card.vue --&gt;
+&lt;template&gt;
+  &lt;div class="card"&gt;
+    &lt;header&gt;&lt;slot name="header"&gt;Default Title&lt;/slot&gt;&lt;/header&gt;
+    &lt;main&gt;&lt;slot :count="items.length" /&gt;&lt;/main&gt; &lt;!-- scoped slot --&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;!-- Usage --&gt;
+&lt;Card&gt;
+  &lt;template #header&gt;&lt;h3&gt;Orders&lt;/h3&gt;&lt;/template&gt;
+  &lt;template #default="{ count }"&gt;{{ count }} total orders&lt;/template&gt;
+&lt;/Card&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> Provide / Inject</h2>
+        <div class="code-block">
+          <div class="code-header"><span>themeKey.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import type { InjectionKey, Ref } from "vue";
+import { inject, provide, ref } from "vue";
+
+export const themeKey: InjectionKey&lt;Ref&lt;"light" | "dark"&gt;&gt; = Symbol("theme");
+
+// In ancestor component:
+const theme = ref&lt;"light" | "dark"&gt;("light");
+provide(themeKey, theme);
+
+// In any deeply nested descendant:
+const injectedTheme = inject(themeKey, ref("light"));</code></pre>
+        </div>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Template Refs &amp; <code>defineExpose()</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>Vue 3.5 useTemplateRef()</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { onMounted, useTemplateRef } from "vue";
+
+// Matches &lt;input ref="search-box" /&gt; in template
+const inputEl = useTemplateRef&lt;HTMLInputElement&gt;("search-box");
+
+onMounted(() =&gt; {
+  inputEl.value?.focus();
+});
+
+// Components using &lt;script setup&gt; are closed by default.
+// Expose specific methods to parent refs with:
+// defineExpose({ reset, focus })</code></pre>
+        </div>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Composables (Reusable Stateful Logic)</h2>
+        <p>Composables are Vue's equivalent to React custom hooks — plain functions named <code>use*</code> that encapsulate reactive state, computed values, and lifecycle cleanup.</p>
+        <div class="code-block">
+          <div class="code-header"><span>composables/useFetch.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { onWatcherCleanup, ref, toValue, watchEffect, type MaybeRefOrGetter } from "vue";
+
+export function useFetch&lt;T&gt;(url: MaybeRefOrGetter&lt;string&gt;) {
+  const data = ref&lt;T | null&gt;(null);
+  const error = ref&lt;string | null&gt;(null);
+  const loading = ref(false);
+
+  watchEffect(async () =&gt; {
+    const controller = new AbortController();
+    onWatcherCleanup(() =&gt; controller.abort());
+    loading.value = true;
+    error.value = null;
+    try {
+      const res = await fetch(toValue(url), { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      data.value = await res.json();
+    } catch (err) {
+      if ((err as Error).name !== "AbortError") error.value = String(err);
+    } finally {
+      loading.value = false;
+    }
+  });
+
+  return { data, error, loading };
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Built-in Components</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Component</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>&lt;Transition&gt;</code> / <code>&lt;TransitionGroup&gt;</code></td><td>CSS/JS enter &amp; leave animations for elements and lists</td></tr>
+              <tr><td><code>&lt;KeepAlive&gt;</code></td><td>Caches inactive dynamic/route components (preserves state &amp; scroll)</td></tr>
+              <tr><td><code>&lt;Teleport to="body"&gt;</code></td><td>Renders modals/tooltips elsewhere in DOM while keeping logical tree</td></tr>
+              <tr><td><code>&lt;Suspense&gt;</code></td><td>Shows fallback UI while async components or async <code>setup()</code> resolve</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> Async Components &amp; Code Splitting</h2>
+        <div class="code-block">
+          <div class="code-header"><span>async_component.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { defineAsyncComponent } from "vue";
+
+const HeavyChart = defineAsyncComponent(() =&gt; import("./components/HeavyChart.vue"));
+// Automatically splits HeavyChart into a separate lazy-loaded chunk!</code></pre>
+        </div>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Custom Directives</h2>
+        <div class="code-block">
+          <div class="code-header"><span>vFocus.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import type { Directive } from "vue";
+
+// Named `vFocus` in &lt;script setup&gt; -&gt; automatically usable as `v-focus` in template!
+export const vFocus: Directive&lt;HTMLElement&gt; = {
+  mounted: (el) =&gt; el.focus(),
+};</code></pre>
+        </div>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> Routing with Vue Router 4</h2>
+        <div class="code-block">
+          <div class="code-header"><span>src/router/index.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { createRouter, createWebHistory } from "vue-router";
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: "/", name: "home", component: () =&gt; import("../views/HomeView.vue") },
+    {
+      path: "/users/:id",
+      name: "user",
+      meta: { requiresAuth: true },
+      component: () =&gt; import("../views/UserView.vue"),
+      props: true, // passes :id as a component prop!
+    },
+  ],
+});
+
+router.beforeEach((to) =&gt; {
+  if (to.meta.requiresAuth &amp;&amp; !localStorage.getItem("token")) {
+    return { name: "home" };
+  }
+});
+
+export default router;</code></pre>
+        </div>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> State Management with Pinia</h2>
+        <p><strong>Pinia</strong> is Vue's official state library — lightweight, modular, fully typed, and replaces Vuex with zero mutations boilerplate.</p>
+        <div class="code-block">
+          <div class="code-header"><span>stores/cart.ts (Setup Store style)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { defineStore } from "pinia";
+import { computed, ref } from "vue";
+
+export const useCartStore = defineStore("cart", () =&gt; {
+  const items = ref&lt;{ id: number; price: number }[]&gt;([]);
+  const total = computed(() =&gt; items.value.reduce((s, i) =&gt; s + i.price, 0));
+
+  function add(item: { id: number; price: number }) {
+    items.value.push(item);
+  }
+
+  return { items, total, add };
+});
+
+// In a component, use storeToRefs(cart) to destructure reactive state/getters safely:
+// const { items, total } = storeToRefs(cart)
+// const { add } = cart  // actions can be destructured directly!</code></pre>
+        </div>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> TypeScript with Vue 3</h2>
+        <ul>
+          <li>Use <code>&lt;script setup lang="ts"&gt;</code> with generic type macros: <code>defineProps&lt;T&gt;()</code>, <code>defineEmits&lt;T&gt;()</code>, <code>defineModel&lt;T&gt;()</code>, and <code>defineSlots&lt;T&gt;()</code>.</li>
+          <li>Type-check templates and SFCs in CI with <strong><code>vue-tsc --noEmit</code></strong> (official Vue TypeScript checker).</li>
+          <li>Install the <strong>Vue (Official)</strong> VS Code extension (powered by Volar) for full template autocomplete and refactoring.</li>
+        </ul>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> Nuxt &amp; the Vue Ecosystem</h2>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Nuxt 3/4 (Meta-Framework)</h4>
+            <ul>
+              <li>File-based routing &amp; auto-imports.</li>
+              <li>SSR, SSG, hybrid rendering &amp; Nitro API server routes.</li>
+              <li>Built-in <code>useFetch</code> with SSR payload hydration &amp; SEO meta helpers.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Essential Companion Libraries</h4>
+            <ul>
+              <li><strong>VueUse:</strong> 200+ battle-tested composables.</li>
+              <li><strong>TanStack Query (Vue):</strong> server-state caching.</li>
+              <li><strong>PrimeVue / Radix Vue / Vuetify:</strong> accessible UI kits.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> Testing (Vitest + Vue Test Utils)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Counter.spec.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { mount } from "@vue/test-utils";
+import { expect, test } from "vitest";
+import Counter from "./Counter.vue";
+
+test("increments count on click", async () =&gt; {
+  const wrapper = mount(Counter);
+  await wrapper.find("button").trigger("click");
+  expect(wrapper.text()).toContain("Count: 1");
+});</code></pre>
+        </div>
+        <p>For Pinia tests, pass <code>global: { plugins: [createTestingPinia()] }</code>; use Playwright for full E2E user flows.</p>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> Common Pitfalls &amp; Interview Quick Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Topic</th><th>Option A</th><th>Option B</th></tr></thead>
+            <tbody>
+              <tr><td><code>ref()</code> vs <code>reactive()</code></td><td>Any type, explicit <code>.value</code>, safe reassign</td><td>Objects only, loses reactivity on destructure</td></tr>
+              <tr><td><code>computed</code> vs method</td><td>Cached until dependency changes</td><td>Re-runs every render</td></tr>
+              <tr><td><code>watch</code> vs <code>watchEffect</code></td><td>Explicit source, old/new values, lazy</td><td>Auto-tracks read deps, runs immediately</td></tr>
+              <tr><td><code>v-if</code> vs <code>v-show</code></td><td>Adds/removes DOM node (lazy mount)</td><td>Always renders, toggles CSS <code>display</code></td></tr>
+              <tr><td>Composition vs Options API</td><td>Better TS, logic reuse via composables</td><td>Structured blocks (<code>data</code>/<code>methods</code>/<code>computed</code>)</td></tr>
+              <tr><td><code>storeToRefs()</code></td><td>Destructures Pinia state/getters reactively</td><td>Not needed for actions</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn">
+          <strong>Top 3 Vue bugs:</strong> (1) destructuring <code>reactive()</code> or Pinia store state without <code>toRefs</code>/<code>storeToRefs</code>, (2) forgetting <code>:key</code> or using array index on reorderable <code>v-for</code> lists, and (3) putting <code>v-if</code> and <code>v-for</code> on the same element.
+        </div>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–5</strong>
+            <span>Reactivity model, SFCs, directives, conditionals &amp; lists</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 6–10</strong>
+            <span>ref, reactive, computed, watch, styles &amp; events</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 11–14</strong>
+            <span>v-model, defineModel, lifecycle, props, emits &amp; slots</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 15–18</strong>
+            <span>provide/inject, template refs, composables &amp; built-ins</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 19–22</strong>
+            <span>Async components, directives, Vue Router &amp; Pinia</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 23–26</strong>
+            <span>TypeScript, Nuxt, Vitest testing &amp; interview prep</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Projects -->
+      <section class="card" id="mini-projects">
+        <h2>Mini Projects to Practice</h2>
+        <ol class="project-list">
+          <li><strong>1. Task Board</strong><span>ref/computed + v-for :key + localStorage composable</span></li>
+          <li><strong>2. Live Search Box</strong><span>watch + onWatcherCleanup + AbortController</span></li>
+          <li><strong>3. Reusable Modal Kit</strong><span>Teleport + Transition + scoped slots</span></li>
+          <li><strong>4. Shopping Cart Store</strong><span>Pinia setup store + storeToRefs + getters</span></li>
+          <li><strong>5. Protected Admin App</strong><span>Vue Router 4 lazy routes + navigation guards</span></li>
+          <li><strong>6. Tested Form Suite</strong><span>defineModel + Vitest + Vue Test Utils</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Complete Vue 3.5+ Tutorial</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>

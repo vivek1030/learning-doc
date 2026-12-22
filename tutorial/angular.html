@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: Angular 19 — Complete Tutorial</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle read mode" aria-pressed="false">Read Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: Angular 19</h1>
+      <p class="subtitle">A complete, single-page modern Angular guide — standalone components, Signals, <code>@if</code>/<code>@for</code>/<code>@defer</code> control flow, <code>inject()</code> DI, routing, functional guards &amp; interceptors, typed Reactive Forms, HttpClient, RxJS, change detection, SSR, testing, and interview quick reference.</p>
+      <div class="meta-badges">
+        <span class="badge">26 Sections</span>
+        <span class="badge">Angular 19</span>
+        <span class="badge">Signals &amp; Standalone</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. What Is Angular &amp; Architecture</a></li>
+          <li><a href="#s2">2. Project Setup &amp; Structure</a></li>
+          <li><a href="#s3">3. Standalone Components</a></li>
+          <li><a href="#s4">4. Templates &amp; Control Flow</a></li>
+          <li><a href="#s5">5. Data Binding</a></li>
+          <li><a href="#s6">6. input(), output() &amp; model()</a></li>
+          <li><a href="#s7">7. Signals (signal, computed, effect)</a></li>
+          <li><a href="#s8">8. Lifecycle Hooks &amp; DestroyRef</a></li>
+          <li><a href="#s9">9. Content Projection &amp; Queries</a></li>
+          <li><a href="#s10">10. Directives</a></li>
+          <li><a href="#s11">11. Pipes</a></li>
+          <li><a href="#s12">12. Services &amp; Dependency Injection</a></li>
+          <li><a href="#s13">13. Routing &amp; Lazy Loading</a></li>
+          <li><a href="#s14">14. Guards, Resolvers &amp; Interceptors</a></li>
+          <li><a href="#s15">15. Reactive Forms (Typed)</a></li>
+          <li><a href="#s16">16. Template-Driven Forms</a></li>
+          <li><a href="#s17">17. HttpClient &amp; resource()</a></li>
+          <li><a href="#s18">18. RxJS Essentials for Angular</a></li>
+          <li><a href="#s19">19. Deferrable Views (@defer)</a></li>
+          <li><a href="#s20">20. Change Detection &amp; Zoneless</a></li>
+          <li><a href="#s21">21. State Management Patterns</a></li>
+          <li><a href="#s22">22. Styling, Encapsulation &amp; A11y</a></li>
+          <li><a href="#s23">23. SSR, Hydration &amp; Builds</a></li>
+          <li><a href="#s24">24. Testing Angular Apps</a></li>
+          <li><a href="#s25">25. Security &amp; Best Practices</a></li>
+          <li><a href="#s26">26. Interview Essentials</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#mini-projects">Mini Projects to Practice</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> What Is Angular &amp; Architecture Overview</h2>
+        <p>Angular is a batteries-included, TypeScript-first web framework maintained by Google. Unlike UI-only libraries, it ships with routing, forms, HTTP, dependency injection, testing, internationalization, and SSR out of the box.</p>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 680 140" width="680" height="140" role="img" aria-label="Modern Angular architecture diagram">
+            <rect x="20" y="34" width="145" height="72" fill="#fecdd3" stroke="#111" stroke-width="2.5"/>
+            <text x="92" y="64" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Component</text>
+            <text x="92" y="84" text-anchor="middle" font-size="10" fill="#111">Signals + Template</text>
+
+            <rect x="195" y="34" width="145" height="72" fill="#fde047" stroke="#111" stroke-width="2.5"/>
+            <text x="267" y="64" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Service (DI)</text>
+            <text x="267" y="84" text-anchor="middle" font-size="10" fill="#111">inject() + State</text>
+
+            <rect x="370" y="34" width="145" height="72" fill="#bfdbfe" stroke="#111" stroke-width="2.5"/>
+            <text x="442" y="64" text-anchor="middle" font-size="12" font-weight="900" fill="#111">HttpClient</text>
+            <text x="442" y="84" text-anchor="middle" font-size="10" fill="#111">Interceptors + API</text>
+
+            <rect x="545" y="34" width="115" height="72" fill="#a7f3d0" stroke="#111" stroke-width="2.5"/>
+            <text x="602" y="64" text-anchor="middle" font-size="12" font-weight="900" fill="#111">Router</text>
+            <text x="602" y="84" text-anchor="middle" font-size="10" fill="#111">Lazy + Guards</text>
+
+            <line x1="165" y1="70" x2="195" y2="70" stroke="#111" stroke-width="2.5"/>
+            <line x1="340" y1="70" x2="370" y2="70" stroke="#111" stroke-width="2.5"/>
+            <line x1="515" y1="70" x2="545" y2="70" stroke="#111" stroke-width="2.5"/>
+          </svg>
+          <div class="svg-caption">Modern Angular (v17–19) is standalone by default — no NgModules required for new apps.</div>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Project Setup &amp; Structure</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Angular CLI &amp; Workspace Layout</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">npm install -g @angular/cli
+ng new my-app --routing --style=scss
+cd my-app &amp;&amp; ng serve
+
+src/
+├── main.ts                 # bootstrapApplication(AppComponent, appConfig)
+├── app/
+│   ├── app.config.ts       # provideRouter, provideHttpClient, providers
+│   ├── app.routes.ts       # route definitions &amp; lazy imports
+│   ├── app.component.ts    # root standalone component
+│   ├── features/           # domain slices (pages, services, models)
+│   └── shared/             # reusable UI components, pipes, directives</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span>src/app/app.config.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { ApplicationConfig } from "@angular/core";
+import { provideRouter, withComponentInputBinding } from "@angular/router";
+import { provideHttpClient, withInterceptors } from "@angular/common/http";
+import { routes } from "./app.routes";
+import { authInterceptor } from "./shared/auth.interceptor";
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes, withComponentInputBinding()),
+    provideHttpClient(withInterceptors([authInterceptor])),
+  ],
+};</code></pre>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Standalone Components</h2>
+        <p>In Angular 19, components are <strong>standalone by default</strong> — no need to declare <code>standalone: true</code> or register them inside an <code>NgModule</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>counter.component.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
+
+@Component({
+  selector: "app-counter",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    &lt;button type="button" (click)="inc()"&gt;
+      Count: {{ count() }}
+    &lt;/button&gt;
+  `,
+  host: { class: "counter-host" },
+})
+export class CounterComponent {
+  readonly count = signal(0);
+
+  inc(): void {
+    this.count.update((n) =&gt; n + 1);
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Templates &amp; Built-in Control Flow</h2>
+        <p>Modern Angular templates use built-in <code>@if</code>, <code>@for</code>, <code>@switch</code>, and <code>@let</code> — faster, cleaner, and requires no <code>CommonModule</code> import.</p>
+        <div class="code-block">
+          <div class="code-header"><span>users.component.html</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>@let total = users().length;
+
+@if (isLoading()) {
+  &lt;p&gt;Loading users...&lt;/p&gt;
+} @else {
+  &lt;p&gt;Total: {{ total }}&lt;/p&gt;
+  &lt;ul&gt;
+    @for (user of users(); track user.id; let i = $index) {
+      &lt;li&gt;{{ i + 1 }}. {{ user.name }}&lt;/li&gt;
+    } @empty {
+      &lt;li&gt;No users found.&lt;/li&gt;
+    }
+  &lt;/ul&gt;
+}
+
+@switch (status()) {
+  @case ("ok")    { &lt;span&gt;Ready&lt;/span&gt; }
+  @case ("error") { &lt;span&gt;Failed&lt;/span&gt; }
+  @default        { &lt;span&gt;Idle&lt;/span&gt; }
+}</code></pre>
+        </div>
+        <p><code>track user.id</code> is <strong>mandatory</strong> in <code>@for</code> — it lets Angular reuse DOM nodes precisely without re-rendering the entire list.</p>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Data Binding</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Binding Type</th><th>Syntax</th><th>Direction</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Interpolation</td><td><code>{{ expr }}</code></td><td>TS &rarr; DOM</td><td><code>{{ user.name }}</code></td></tr>
+              <tr><td>Property</td><td><code>[prop]="expr"</code></td><td>TS &rarr; DOM</td><td><code>[disabled]="isSaving()"</code></td></tr>
+              <tr><td>Event</td><td><code>(event)="fn($event)"</code></td><td>DOM &rarr; TS</td><td><code>(click)="save()"</code></td></tr>
+              <tr><td>Two-way</td><td><code>[(prop)]="val"</code></td><td>TS &harr; DOM</td><td><code>[(ngModel)]="query"</code></td></tr>
+              <tr><td>Class / Style</td><td><code>[class.active]="cond"</code></td><td>TS &rarr; DOM</td><td><code>[style.width.%]="pct"</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Signal Inputs, Outputs &amp; <code>model()</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>user-card.component.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { Component, input, model, output } from "@angular/core";
+
+@Component({
+  selector: "app-user-card",
+  template: `
+    &lt;h3&gt;{{ name() }}&lt;/h3&gt;
+    &lt;button (click)="selected.set(!selected())"&gt;
+      {{ selected() ? "Selected" : "Select" }}
+    &lt;/button&gt;
+    &lt;button (click)="removed.emit(id())"&gt;Remove&lt;/button&gt;
+  `,
+})
+export class UserCardComponent {
+  readonly id = input.required&lt;number&gt;();
+  readonly name = input("Guest");             // optional with default
+  readonly selected = model(false);           // two-way [(selected)] binding!
+  readonly removed = output&lt;number&gt;();        // modern EventEmitter replacement
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Signals (<code>signal</code>, <code>computed</code>, <code>effect</code>)</h2>
+        <p>Signals provide <strong>fine-grained reactivity</strong>: Angular tracks exactly which templates/computations read a signal and updates only what depends on it.</p>
+        <div class="code-block">
+          <div class="code-header"><span>cart-signals.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { computed, effect, signal } from "@angular/core";
+
+const price = signal(100);
+const qty = signal(2);
+
+// Derived signal — memoized &amp; lazy, recomputes only when price or qty changes
+const total = computed(() =&gt; price() * qty());
+
+// Side effect (logging, localStorage sync) — avoid mutating other signals inside!
+effect(() =&gt; {
+  console.log("Cart total:", total());
+});
+
+qty.set(3);                  // total() -&gt; 300
+qty.update((q) =&gt; q + 1);    // total() -&gt; 400</code></pre>
+        </div>
+        <p><strong>Angular 19 addition:</strong> <code>linkedSignal()</code> creates a writable signal that automatically resets when a source signal changes (great for selected dropdown items when a list reloads).</p>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Lifecycle Hooks &amp; <code>DestroyRef</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>lifecycle.component.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { Component, DestroyRef, OnInit, afterNextRender, inject } from "@angular/core";
+
+@Component({ selector: "app-timer", template: `&lt;p&gt;Running&lt;/p&gt;` })
+export class TimerComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    // Browser-only DOM work (SSR-safe!)
+    afterNextRender(() =&gt; console.log("First render complete in browser"));
+  }
+
+  ngOnInit(): void {
+    const id = setInterval(() =&gt; console.log("tick"), 1000);
+    // Clean up without implementing OnDestroy!
+    this.destroyRef.onDestroy(() =&gt; clearInterval(id));
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Content Projection &amp; Signal Queries</h2>
+        <div class="code-block">
+          <div class="code-header"><span>panel.component.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { Component, ElementRef, viewChild } from "@angular/core";
+
+@Component({
+  selector: "app-panel",
+  template: `
+    &lt;header&gt;&lt;ng-content select="[panel-title]" /&gt;&lt;/header&gt;
+    &lt;section #body&gt;&lt;ng-content /&gt;&lt;/section&gt;
+  `,
+})
+export class PanelComponent {
+  // Modern Signal-based query (replaces @ViewChild decorator)
+  readonly body = viewChild&lt;ElementRef&lt;HTMLElement&gt;&gt;("body");
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Custom Attribute Directives</h2>
+        <div class="code-block">
+          <div class="code-header"><span>highlight.directive.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { Directive, input, signal } from "@angular/core";
+
+@Directive({
+  selector: "[appHighlight]",
+  host: {
+    "[style.backgroundColor]": "active() ? color() : null",
+    "(mouseenter)": "active.set(true)",
+    "(mouseleave)": "active.set(false)",
+  },
+})
+export class HighlightDirective {
+  readonly color = input("yellow", { alias: "appHighlight" });
+  protected readonly active = signal(false);
+}</code></pre>
+        </div>
+        <p>Use <code>host</code> metadata instead of <code>@HostBinding</code>/<code>@HostListener</code> decorators — it's cleaner and the recommended Angular style.</p>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Pipes</h2>
+        <div class="code-block">
+          <div class="code-header"><span>truncate.pipe.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { Pipe, PipeTransform } from "@angular/core";
+
+@Pipe({ name: "truncate" }) // pure: true by default (memoized by input ref)
+export class TruncatePipe implements PipeTransform {
+  transform(value: string, limit = 20): string {
+    return value.length &gt; limit ? value.slice(0, limit) + "..." : value;
+  }
+}
+
+// Usage: {{ title | truncate:15 }}  |  {{ createdAt | date:'mediumDate' }}  |  {{ price | currency:'USD' }}</code></pre>
+        </div>
+        <p>Always prefer <strong>pure pipes</strong> over calling expensive helper methods directly in templates; pure pipes only re-run when their input reference changes.</p>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> Services &amp; Dependency Injection</h2>
+        <p>Angular has a hierarchical DI system. Prefer <code>inject()</code> over constructor parameter injection — it works cleanly in functions, guards, interceptors, and inheritance hierarchies.</p>
+        <div class="code-block">
+          <div class="code-header"><span>auth.service.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { Injectable, InjectionToken, signal } from "@angular/core";
+
+export const API_URL = new InjectionToken&lt;string&gt;("API_URL");
+
+@Injectable({ providedIn: "root" }) // app-wide tree-shakeable singleton
+export class AuthService {
+  readonly user = signal&lt;string | null&gt;(null);
+  readonly isLoggedIn = () =&gt; this.user() !== null;
+
+  login(name: string): void {
+    this.user.set(name);
+  }
+  logout(): void {
+    this.user.set(null);
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Routing &amp; Lazy Loading</h2>
+        <div class="code-block">
+          <div class="code-header"><span>src/app/app.routes.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { Routes } from "@angular/router";
+import { authGuard } from "./shared/auth.guard";
+
+export const routes: Routes = [
+  { path: "", redirectTo: "home", pathMatch: "full" },
+  {
+    path: "home",
+    loadComponent: () =&gt; import("./features/home.component").then((m) =&gt; m.HomeComponent),
+  },
+  {
+    path: "users/:id",
+    canActivate: [authGuard],
+    loadComponent: () =&gt; import("./features/user.component").then((m) =&gt; m.UserComponent),
+  },
+  { path: "**", loadComponent: () =&gt; import("./shared/not-found.component").then((m) =&gt; m.NotFoundComponent) },
+];</code></pre>
+        </div>
+        <p>With <code>withComponentInputBinding()</code> enabled in <code>app.config.ts</code>, route params like <code>:id</code> bind automatically to <code>readonly id = input.required&lt;string&gt;()</code>!</p>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Functional Guards &amp; HTTP Interceptors</h2>
+        <div class="code-block">
+          <div class="code-header"><span>auth.guard.ts &amp; auth.interceptor.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { inject } from "@angular/core";
+import { CanActivateFn, Router } from "@angular/router";
+import { HttpInterceptorFn } from "@angular/common/http";
+import { AuthService } from "./auth.service";
+
+export const authGuard: CanActivateFn = () =&gt; {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.isLoggedIn() ? true : router.createUrlTree(["/home"]);
+};
+
+export const authInterceptor: HttpInterceptorFn = (req, next) =&gt; {
+  const token = localStorage.getItem("token");
+  const cloned = token
+    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : req;
+  return next(cloned);
+};</code></pre>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> Typed Reactive Forms</h2>
+        <p>Reactive Forms are strictly typed, scalable, testable, and ideal for complex validation and dynamic fields.</p>
+        <div class="code-block">
+          <div class="code-header"><span>signup-form.component.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { Component, inject } from "@angular/core";
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+
+@Component({
+  selector: "app-signup",
+  imports: [ReactiveFormsModule],
+  template: `
+    &lt;form [formGroup]="form" (ngSubmit)="submit()"&gt;
+      &lt;input formControlName="email" placeholder="Email" /&gt;
+      &lt;input formControlName="password" type="password" placeholder="Password" /&gt;
+      &lt;button type="submit" [disabled]="form.invalid"&gt;Create Account&lt;/button&gt;
+    &lt;/form&gt;
+  `,
+})
+export class SignupComponent {
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  readonly form = this.fb.group({
+    email: ["", [Validators.required, Validators.email]],
+    password: ["", [Validators.required, Validators.minLength(8)]],
+  });
+
+  submit(): void {
+    if (this.form.invalid) return;
+    console.log(this.form.getRawValue()); // strictly typed { email: string; password: string }
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Template-Driven Forms</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Aspect</th><th>Reactive Forms</th><th>Template-Driven Forms</th></tr></thead>
+            <tbody>
+              <tr><td>Setup</td><td>Explicit in TS (<code>FormGroup</code>)</td><td>Implicit via <code>[(ngModel)]</code></td></tr>
+              <tr><td>Type safety</td><td>Strongly typed</td><td>Minimal</td></tr>
+              <tr><td>Testing</td><td>Easy unit tests (no DOM needed)</td><td>Requires template rendering</td></tr>
+              <tr><td>Best for</td><td>Complex / dynamic / enterprise forms</td><td>Simple login or search boxes</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> <code>HttpClient</code> &amp; <code>rxResource()</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>user-api.service.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { HttpClient } from "@angular/common/http";
+import { Injectable, inject } from "@angular/core";
+import { Observable } from "rxjs";
+
+export interface User { id: number; name: string; }
+
+@Injectable({ providedIn: "root" })
+export class UserApiService {
+  private readonly http = inject(HttpClient);
+
+  list(): Observable&lt;User[]&gt; {
+    return this.http.get&lt;User[]&gt;("/api/users");
+  }
+
+  create(payload: Omit&lt;User, "id"&gt;): Observable&lt;User&gt; {
+    return this.http.post&lt;User&gt;("/api/users", payload);
+  }
+}</code></pre>
+        </div>
+        <p><strong>Angular 19 tip:</strong> <code>rxResource()</code> / <code>resource()</code> bridge async loading directly into Signals (<code>value()</code>, <code>isLoading()</code>, <code>error()</code>) and automatically refetch when reactive params change.</p>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> RxJS Essentials for Angular</h2>
+        <div class="code-block">
+          <div class="code-header"><span>search.service.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { HttpClient } from "@angular/common/http";
+import { Injectable, inject } from "@angular/core";
+import { catchError, debounceTime, distinctUntilChanged, of, switchMap } from "rxjs";
+import { toObservable, toSignal } from "@angular/core/rxjs-interop";
+import { signal } from "@angular/core";
+
+@Injectable({ providedIn: "root" })
+export class SearchService {
+  private readonly http = inject(HttpClient);
+  readonly query = signal("");
+
+  // Cancel stale HTTP requests on new keystrokes with switchMap!
+  readonly results = toSignal(
+    toObservable(this.query).pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap((q) =&gt;
+        q ? this.http.get&lt;string[]&gt;(`/api/search?q=${q}`).pipe(catchError(() =&gt; of([]))) : of([])
+      )
+    ),
+    { initialValue: [] }
+  );
+}</code></pre>
+        </div>
+        <p>Always prevent memory leaks: prefer the <code>async</code> pipe, <code>toSignal()</code>, or <code>pipe(takeUntilDestroyed())</code> instead of raw manual <code>.subscribe()</code> calls.</p>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> Deferrable Views (<code>@defer</code>)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>Lazy Heavy Widget in Template</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>@defer (on viewport) {
+  &lt;app-analytics-chart /&gt;
+} @placeholder {
+  &lt;div class="skeleton"&gt;Scroll down to load chart...&lt;/div&gt;
+} @loading (minimum 300ms) {
+  &lt;p&gt;Loading chart...&lt;/p&gt;
+} @error {
+  &lt;p&gt;Could not load chart.&lt;/p&gt;
+}</code></pre>
+        </div>
+        <p>Triggers include <code>on idle</code>, <code>on viewport</code>, <code>on interaction</code>, <code>on hover</code>, <code>on timer(2s)</code>, or custom <code>when cond()</code> — Angular automatically splits the deferred component into its own lazy JS chunk!</p>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Change Detection &amp; Zoneless Angular</h2>
+        <ul>
+          <li><strong>Default:</strong> checks the component tree on every async event via Zone.js.</li>
+          <li><strong><code>OnPush</code>:</strong> only checks when an <code>input()</code> changes, an event fires inside the component, an <code>async</code> pipe emits, or a read Signal updates.</li>
+          <li><strong>Zoneless (experimental in v18/19):</strong> <code>provideExperimentalZonelessChangeDetection()</code> drops Zone.js entirely — driven purely by Signals and events for smaller bundles and faster rendering.</li>
+        </ul>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> State Management Patterns</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Scale</th><th>Recommended Approach</th><th>Best For</th></tr></thead>
+            <tbody>
+              <tr><td>Local component</td><td><code>signal()</code> + <code>computed()</code></td><td>UI toggles, derived values</td></tr>
+              <tr><td>Feature / shared</td><td>Injectable Signal Service</td><td>Auth user, cart, preferences</td></tr>
+              <tr><td>Medium / large apps</td><td>NgRx SignalStore</td><td>Structured entities, RxJS effects, devtools</td></tr>
+              <tr><td>Complex enterprise</td><td>Classic NgRx (Actions/Reducers/Effects)</td><td>Strict audit trail &amp; time-travel debugging</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> Styling, View Encapsulation &amp; Accessibility</h2>
+        <ul>
+          <li><strong><code>ViewEncapsulation.Emulated</code> (default):</strong> scopes component CSS automatically with generated attributes. Also available: <code>ShadowDom</code> and <code>None</code>.</li>
+          <li>Style the component host element using <code>:host { display: block; }</code>.</li>
+          <li>Use <strong>Angular CDK</strong> (<code>@angular/cdk/a11y</code>) for focus traps, live announcements, keyboard list management, and accessible overlays.</li>
+        </ul>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> SSR, Hydration &amp; Builds</h2>
+        <ul>
+          <li>Enable SSR with <code>ng add @angular/ssr</code> — renders HTML on the server for fast FCP and SEO.</li>
+          <li>Angular's non-destructive <strong>hydration</strong> (<code>provideClientHydration()</code>) reuses server-rendered DOM instead of destroying and rebuilding it.</li>
+          <li>Guard browser-only globals (<code>window</code>, <code>localStorage</code>) inside <code>afterNextRender()</code> or check <code>isPlatformBrowser(platformId)</code>.</li>
+          <li>Angular 17+ uses the fast <strong>esbuild + Vite</strong> application builder by default.</li>
+        </ul>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> Testing Angular Apps</h2>
+        <div class="code-block">
+          <div class="code-header"><span>counter.component.spec.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">import { TestBed } from "@angular/core/testing";
+import { CounterComponent } from "./counter.component";
+
+describe("CounterComponent", () =&gt; {
+  it("increments count on click", () =&gt; {
+    const fixture = TestBed.createComponent(CounterComponent);
+    fixture.detectChanges();
+    const btn: HTMLButtonElement = fixture.nativeElement.querySelector("button");
+    btn.click();
+    fixture.detectChanges();
+    expect(btn.textContent?.trim()).toBe("Count: 1");
+  });
+});</code></pre>
+        </div>
+        <p>Use <code>provideHttpClientTesting()</code> + <code>HttpTestingController</code> to mock HTTP calls, and Angular CDK <strong>Component Harnesses</strong> or Playwright for resilient E2E tests.</p>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> Security &amp; Best Practices</h2>
+        <ul>
+          <li>Angular automatically sanitizes bound HTML, styles, and URLs to prevent XSS — avoid <code>DomSanitizer.bypassSecurityTrust*</code> unless input is strictly trusted/sanitized.</li>
+          <li>Enable strict TypeScript + <code>strictTemplates: true</code> in <code>tsconfig.json</code>.</li>
+          <li>Organize by <strong>feature folders</strong> instead of dumping all components in one directory.</li>
+          <li>Never manually mutate objects/arrays inside Signals or <code>OnPush</code> components — always use <code>.set()</code> or <code>.update()</code> with new references.</li>
+        </ul>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> Interview Essentials — Quick Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Topic</th><th>Option A</th><th>Option B</th></tr></thead>
+            <tbody>
+              <tr><td>Signals vs RxJS</td><td>Sync state, templates, derived values</td><td>Async streams, events, HTTP retries/cancel</td></tr>
+              <tr><td><code>switchMap</code> vs <code>mergeMap</code></td><td>Cancels previous inner Observable</td><td>Runs all inner Observables concurrently</td></tr>
+              <tr><td><code>concatMap</code> vs <code>exhaustMap</code></td><td>Queues sequentially in order</td><td>Ignores new emissions while busy (submit clicks)</td></tr>
+              <tr><td><code>OnPush</code> vs Default</td><td>Checks only on input/event/signal/async</td><td>Checks full subtree on every Zone tick</td></tr>
+              <tr><td><code>viewChild</code> vs <code>contentChild</code></td><td>Queries own template elements</td><td>Queries projected <code>&lt;ng-content&gt;</code> elements</td></tr>
+              <tr><td><code>constructor</code> vs <code>ngOnInit</code></td><td>DI setup / lightweight init</td><td>Runs after inputs are initialized</td></tr>
+              <tr><td>Pure vs Impure Pipe</td><td>Runs only when input ref changes</td><td>Runs every change detection cycle (expensive)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–5</strong>
+            <span>Architecture, CLI, standalone components &amp; templates</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 6–9</strong>
+            <span>Signals, input/output/model, lifecycle &amp; queries</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 10–12</strong>
+            <span>Directives, pipes, services &amp; inject() DI</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 13–16</strong>
+            <span>Routing, lazy loading, guards, interceptors &amp; forms</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 17–21</strong>
+            <span>HttpClient, RxJS, @defer, OnPush &amp; state management</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 22–26</strong>
+            <span>Styling/a11y, SSR, testing, security &amp; interview prep</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Projects -->
+      <section class="card" id="mini-projects">
+        <h2>Mini Projects to Practice</h2>
+        <ol class="project-list">
+          <li><strong>1. Signal Todo App</strong><span>signal/computed + @for track + localStorage</span></li>
+          <li><strong>2. Typeahead Search</strong><span>RxJS debounceTime + switchMap + toSignal</span></li>
+          <li><strong>3. Multi-Step Form</strong><span>Typed Reactive Forms + FormArray + validators</span></li>
+          <li><strong>4. Protected Admin Portal</strong><span>Lazy routes + CanActivateFn + HttpInterceptorFn</span></li>
+          <li><strong>5. Dashboard with @defer</strong><span>Deferrable views + skeleton placeholders</span></li>
+          <li><strong>6. Tested API CRUD App</strong><span>HttpTestingController + OnPush + Signal service</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Complete Angular 19 Tutorial</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>

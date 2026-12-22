@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crash Course: Complete TypeScript — Full Guide</title>
+  <link rel="stylesheet" href="../css/tutorial.css">
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <a class="back-link" href="../index.html">&larr; Back to Courses</a>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="toc-toggle" aria-expanded="false" aria-controls="sidebar">Contents</button>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle read mode" aria-pressed="false">Read Mode</button>
+        </div>
+      </div>
+      <h1>Crash Course: Complete TypeScript</h1>
+      <p class="subtitle">A complete, single-page TypeScript 5.x guide — structural typing, narrowing, generics, mapped &amp; conditional types, utility types, <code>satisfies</code>, decorators, branded types, <code>tsconfig.json</code>, React/Node patterns, and interview quick reference.</p>
+      <div class="meta-badges">
+        <span class="badge">30 Sections</span>
+        <span class="badge">TypeScript 5.x</span>
+        <span class="badge">Strict Mode</span>
+        <span class="badge">6-Week Roadmap</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="sidebar-header">
+        <p class="sidebar-title">Table of Contents</p>
+        <input type="search" id="toc-search" placeholder="Filter topics..." aria-label="Filter topics">
+      </div>
+      <nav class="toc-nav">
+        <ul id="toc-list">
+          <li><a href="#s1">1. Why TypeScript &amp; Compilation</a></li>
+          <li><a href="#s2">2. Primitives, Inference &amp; Tuples</a></li>
+          <li><a href="#s3">3. any, unknown, never &amp; void</a></li>
+          <li><a href="#s4">4. Type Aliases vs Interfaces</a></li>
+          <li><a href="#s5">5. Unions, Intersections &amp; Literals</a></li>
+          <li><a href="#s6">6. Narrowing &amp; Discriminated Unions</a></li>
+          <li><a href="#s7">7. Functions &amp; Overloads</a></li>
+          <li><a href="#s8">8. Objects, readonly &amp; Index Signatures</a></li>
+          <li><a href="#s9">9. Enums vs Union / as const</a></li>
+          <li><a href="#s10">10. Assertions, satisfies &amp; !</a></li>
+          <li><a href="#s11">11. Generics &amp; Constraints</a></li>
+          <li><a href="#s12">12. keyof, typeof &amp; Indexed Access</a></li>
+          <li><a href="#s13">13. Mapped Types &amp; Key Remapping</a></li>
+          <li><a href="#s14">14. Conditional Types &amp; infer</a></li>
+          <li><a href="#s15">15. Template Literal Types</a></li>
+          <li><a href="#s16">16. Built-in Utility Types</a></li>
+          <li><a href="#s17">17. Type Predicates &amp; Assertions</a></li>
+          <li><a href="#s18">18. Classes &amp; Access Modifiers</a></li>
+          <li><a href="#s19">19. Standard Decorators (TS 5+)</a></li>
+          <li><a href="#s20">20. Modules &amp; Declaration Files</a></li>
+          <li><a href="#s21">21. Variance (in / out)</a></li>
+          <li><a href="#s22">22. Branded (Nominal) Types</a></li>
+          <li><a href="#s23">23. Errors &amp; Result Pattern</a></li>
+          <li><a href="#s24">24. Async, Promises &amp; API Validation</a></li>
+          <li><a href="#s25">25. Configuring tsconfig.json</a></li>
+          <li><a href="#s26">26. Merging &amp; Module Augmentation</a></li>
+          <li><a href="#s27">27. React &amp; Node.js Patterns</a></li>
+          <li><a href="#s28">28. Testing, Linting &amp; Zod</a></li>
+          <li><a href="#s29">29. Performance &amp; Common Pitfalls</a></li>
+          <li><a href="#s30">30. Interview Essentials</a></li>
+          <li><a href="#learning-path">Suggested Learning Path</a></li>
+          <li><a href="#mini-projects">Mini Projects to Practice</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main>
+      <!-- 1 -->
+      <section class="card" id="s1">
+        <h2><span class="sec-num">1</span> Why TypeScript &amp; Compilation Model</h2>
+        <p>TypeScript is a <strong>statically typed superset of JavaScript</strong>. Types exist <em>only at compile time</em> — TypeScript checks your program and then erases all type annotations to emit plain JavaScript.</p>
+        <div class="code-block">
+          <div class="code-header"><span>How tsc Works</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre class="diagram">app.ts (types + JS) ──► Type Checker (verifies contracts)
+                              │
+                              ▼ (type erasure)
+                       app.js (plain JS — zero runtime type overhead!)</pre>
+        </div>
+        <ul>
+          <li><strong>Structural typing ("duck typing"):</strong> Two types are compatible if their <em>shapes</em> match — names don't have to match.</li>
+          <li><strong>Zero runtime cost:</strong> Interfaces, <code>type</code> aliases, and generics disappear completely in the emitted JS.</li>
+          <li>Install &amp; check: <code>npm i -D typescript</code> &rarr; <code>npx tsc --noEmit</code> (type-check without writing output files).</li>
+        </ul>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="s2">
+        <h2><span class="sec-num">2</span> Primitives, Inference &amp; Tuples</h2>
+        <div class="code-block">
+          <div class="code-header"><span>basics.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Let TypeScript infer obvious types; annotate function boundaries &amp; empty collections
+const count = 42;                         // inferred as literal 42 (const)
+let title = "TypeScript";                 // inferred as string (let)
+const active: boolean = true;
+const big: bigint = 100n;
+const tags: string[] = ["ts", "js"];      // or Array&lt;string&gt;
+
+// Labeled tuple (fixed length + typed positions)
+type Coordinate = [lat: number, lng: number];
+const delhi: Coordinate = [28.61, 77.21];
+
+// Optional &amp; rest tuple elements
+type LogEntry = [level: "info" | "error", msg: string, ...meta: unknown[]];
+const entry: LogEntry = ["info", "Server started", { port: 3000 }];</code></pre>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="s3">
+        <h2><span class="sec-num">3</span> Special Types: <code>any</code>, <code>unknown</code>, <code>never</code> &amp; <code>void</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>special_types.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// unknown = type-safe top type (forces you to narrow before use!)
+function formatInput(val: unknown): string {
+  if (typeof val === "string") return val.trim().toUpperCase();
+  if (typeof val === "number") return val.toFixed(2);
+  return String(val);
+}
+
+// never = bottom type (function never returns, or impossible branch)
+function fail(message: string): never {
+  throw new Error(message);
+}
+
+// void = function's return value should be ignored
+function logMsg(msg: string): void {
+  console.log(msg);
+}</code></pre>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Meaning</th><th>Can call methods directly?</th><th>Recommended?</th></tr></thead>
+            <tbody>
+              <tr><td><code>any</code></td><td>Disables type checking</td><td>Yes (unsafe!)</td><td>Avoid</td></tr>
+              <tr><td><code>unknown</code></td><td>Any value, must narrow first</td><td>No</td><td>Yes (JSON, <code>catch</code>)</td></tr>
+              <tr><td><code>never</code></td><td>Unreachable / empty set</td><td>N/A</td><td>Yes (exhaustiveness)</td></tr>
+              <tr><td><code>void</code></td><td>No meaningful return value</td><td>No</td><td>Yes (callbacks, loggers)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="s4">
+        <h2><span class="sec-num">4</span> Type Aliases vs Interfaces</h2>
+        <div class="code-block">
+          <div class="code-header"><span>type_vs_interface.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Interface — ideal for object contracts, classes, and declaration merging
+interface User {
+  readonly id: number;
+  name: string;
+}
+interface Admin extends User {
+  permissions: string[];
+}
+
+// Type alias — works for objects, primitives, unions, tuples, mapped types
+type ID = string | number;
+type WithTimestamps&lt;T&gt; = T &amp; { createdAt: Date; updatedAt: Date };
+
+const admin: WithTimestamps&lt;Admin&gt; = {
+  id: 1,
+  name: "Ada",
+  permissions: ["read", "write"],
+  createdAt: new Date(),
+  updatedAt: new Date(),
+};</code></pre>
+        </div>
+        <p><strong>Rule of thumb:</strong> Either works for objects; prefer <code>interface</code> for public library APIs/class contracts (supports declaration merging &amp; fast compiler checks) and <code>type</code> for unions, intersections, tuples, and utility compositions.</p>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="s5">
+        <h2><span class="sec-num">5</span> Unions, Intersections &amp; Literal Types</h2>
+        <div class="code-block">
+          <div class="code-header"><span>unions_literals.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// String / numeric literal unions model exact domains
+type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
+type StatusCode = 200 | 201 | 400 | 404 | 500;
+
+// `as const` freezes literal types and marks everything readonly recursively!
+const ROLES = ["admin", "editor", "viewer"] as const;
+type Role = (typeof ROLES)[number]; // "admin" | "editor" | "viewer"
+
+// Intersection (&amp;) combines properties from multiple types
+type Auditable = { createdBy: string };
+type DocumentItem = { title: string } &amp; Auditable;
+
+const doc: DocumentItem = { title: "RFC-1", createdBy: "ada" };</code></pre>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="s6">
+        <h2><span class="sec-num">6</span> Narrowing &amp; Discriminated Unions</h2>
+        <p>Discriminated unions pair a shared literal tag field (e.g., <code>kind</code> or <code>status</code>) with a <code>switch</code> — letting TypeScript prove you handled every case.</p>
+        <div class="code-block">
+          <div class="code-header"><span>narrowing.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "rect"; width: number; height: number }
+  | { kind: "square"; side: number };
+
+function assertNever(x: never): never {
+  throw new Error(`Unhandled case: ${JSON.stringify(x)}`);
+}
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "circle":
+      return Math.PI * shape.radius ** 2;
+    case "rect":
+      return shape.width * shape.height;
+    case "square":
+      return shape.side ** 2;
+    default:
+      // Adding a new Shape variant causes a COMPILE ERROR right here!
+      return assertNever(shape);
+  }
+}
+
+// Built-in narrowing: typeof, instanceof, `in`, equality checks
+function printLen(x: string | Date | { length: number }) {
+  if (typeof x === "string") return x.length;
+  if (x instanceof Date) return x.getTime();
+  return x.length;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="s7">
+        <h2><span class="sec-num">7</span> Functions, Overloads &amp; Call Signatures</h2>
+        <div class="code-block">
+          <div class="code-header"><span>functions.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Optional, default, and rest parameters
+function greet(name: string, greeting = "Hello", ...extras: string[]): string {
+  return [greeting, name, ...extras].join(" ");
+}
+
+// Function overloads: precise return type based on input shape
+function parse(input: string): number;
+function parse(input: string[]): number[];
+function parse(input: string | string[]): number | number[] {
+  return Array.isArray(input) ? input.map(Number) : Number(input);
+}
+
+const one = parse("42");        // number
+const many = parse(["1", "2"]); // number[]
+
+// Prefer union params over overloads when the return type is identical!</code></pre>
+        </div>
+        <div class="callout">
+          <strong>Callback <code>void</code> rule:</strong> A function returning a value (e.g., <code>() =&gt; arr.push(1)</code>) is assignable to <code>() =&gt; void</code> — TypeScript only guarantees the caller ignores the return value.
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="s8">
+        <h2><span class="sec-num">8</span> Objects, <code>readonly</code> &amp; Index Signatures</h2>
+        <div class="code-block">
+          <div class="code-header"><span>objects.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">interface Config {
+  readonly host: string;
+  port?: number;                        // number | undefined
+  readonly tags: readonly string[];     // cannot push/pop
+}
+
+// Index signatures &amp; Record&lt;K, V&gt;
+type ScoreMap = Record&lt;string, number&gt;;
+const scores: ScoreMap = { alice: 95, bob: 88 };
+
+// With `noUncheckedIndexedAccess: true`, dynamic lookup is safely `number | undefined`!
+const alice = scores["alice"];
+if (alice !== undefined) {
+  console.log(alice + 5);
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="card" id="s9">
+        <h2><span class="sec-num">9</span> Enums vs String Unions &amp; <code>as const</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>enums_vs_unions.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Traditional TS enum (emits runtime JS object)
+enum Direction {
+  Up = "UP",
+  Down = "DOWN",
+}
+
+// Preferred modern alternative: `as const` object + derived union (zero extra JS!)
+const OrderStatus = {
+  Pending: "pending",
+  Paid: "paid",
+  Shipped: "shipped",
+} as const;
+type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]; // "pending" | "paid" | "shipped"
+
+function canShip(status: OrderStatus): boolean {
+  return status === OrderStatus.Paid;
+}</code></pre>
+        </div>
+        <div class="callout warn">
+          <strong>Why many teams avoid TS <code>enum</code>:</strong> Numeric enums allow arbitrary numbers in older TS, <code>const enum</code> breaks isolated transpilers (esbuild/SWC/Node strip-types), and standard enums emit extra runtime boilerplate. Prefer string literal unions or <code>as const</code> objects.
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="card" id="s10">
+        <h2><span class="sec-num">10</span> Type Assertions, <code>satisfies</code> &amp; Non-Null <code>!</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>satisfies_demo.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">type Palette = Record&lt;"primary" | "muted", string | [number, number, number]&gt;;
+
+// With `: Palette`, TypeScript widens `primary` to `string | [number, number, number]`
+// With `satisfies Palette`, it VALIDATES the shape AND KEEPS the exact inferred types!
+const theme = {
+  primary: [20, 120, 240],
+  muted: "#6b7280",
+} satisfies Palette;
+
+const red = theme.primary[0];         // number! (no narrowing needed!)
+const hex = theme.muted.toUpperCase(); // string! (no narrowing needed!)
+
+// Avoid `as` (silences compiler) and avoid `!` non-null assertion (hides crashes).</code></pre>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="card" id="s11">
+        <h2><span class="sec-num">11</span> Generics &amp; Constraints</h2>
+        <div class="code-block">
+          <div class="code-header"><span>generics.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Generic function with constraint (`extends`)
+function longest&lt;T extends { length: number }&gt;(a: T, b: T): T {
+  return a.length &gt;= b.length ? a : b;
+}
+const str = longest("alpha", "beta"); // inferred as string
+const arr = longest([1, 2], [3]);     // inferred as number[]
+
+// Generic interface with default type parameter
+interface ApiResponse&lt;T = unknown&gt; {
+  ok: boolean;
+  data: T;
+  error?: string;
+}
+
+// Generic class
+class Box&lt;T&gt; {
+  constructor(private value: T) {}
+  get(): T { return this.value; }
+}
+
+const numBox = new Box(123);          // Box&lt;number&gt;</code></pre>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="card" id="s12">
+        <h2><span class="sec-num">12</span> <code>keyof</code>, <code>typeof</code> &amp; Indexed Access Types</h2>
+        <div class="code-block">
+          <div class="code-header"><span>keyof_indexed.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">const defaultConfig = { host: "localhost", port: 5432, ssl: true };
+type Config = typeof defaultConfig;        // { host: string; port: number; ssl: boolean }
+type ConfigKey = keyof Config;             // "host" | "port" | "ssl"
+type PortType = Config["port"];            // number
+
+// Type-safe property getter
+function getProp&lt;T, K extends keyof T&gt;(obj: T, key: K): T[K] {
+  return obj[key];
+}
+
+const port = getProp(defaultConfig, "port"); // number (typo like "prt" fails to compile!)</code></pre>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="card" id="s13">
+        <h2><span class="sec-num">13</span> Mapped Types &amp; Key Remapping</h2>
+        <div class="code-block">
+          <div class="code-header"><span>mapped_types.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Make every property optional &amp; readonly
+type FrozenPartial&lt;T&gt; = {
+  readonly [K in keyof T]?: T[K];
+};
+
+// Remove readonly (-readonly) and optional (-?)
+type MutableRequired&lt;T&gt; = {
+  -readonly [K in keyof T]-?: T[K];
+};
+
+// Key remapping with `as` — auto-generate getter methods!
+type Getters&lt;T&gt; = {
+  [K in keyof T as `get${Capitalize&lt;string &amp; K&gt;}`]: () =&gt; T[K];
+};
+
+interface Person { name: string; age: number; }
+type PersonGetters = Getters&lt;Person&gt;;
+// { getName: () =&gt; string; getAge: () =&gt; number }</code></pre>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="card" id="s14">
+        <h2><span class="sec-num">14</span> Conditional Types &amp; <code>infer</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>conditional_infer.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Syntax: T extends U ? TrueBranch : FalseBranch
+type IsString&lt;T&gt; = T extends string ? true : false;
+
+// Extract inner element type using `infer`
+type ElementType&lt;T&gt; = T extends (infer U)[] ? U : T;
+type A = ElementType&lt;string[]&gt;;  // string
+type B = ElementType&lt;number&gt;;    // number
+
+// Distributive behavior over unions!
+type ToArray&lt;T&gt; = T extends unknown ? T[] : never;
+type Distributed = ToArray&lt;string | number&gt;;     // string[] | number[]
+
+// Wrap in tuple `[T]` to PREVENT distribution:
+type NonDistArray&lt;T&gt; = [T] extends [unknown] ? T[] : never;
+type Together = NonDistArray&lt;string | number&gt;;   // (string | number)[]</code></pre>
+        </div>
+      </section>
+
+      <!-- 15 -->
+      <section class="card" id="s15">
+        <h2><span class="sec-num">15</span> Template Literal Types</h2>
+        <div class="code-block">
+          <div class="code-header"><span>template_literal_types.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">type EventName = "click" | "focus" | "blur";
+type HandlerName = `on${Capitalize&lt;EventName&gt;}`; // "onClick" | "onFocus" | "onBlur"
+
+type Route = `/api/${"users" | "orders"}/${string}`;
+const url: Route = "/api/users/42";               // valid!
+
+// Intrinsic string helpers: Uppercase&lt;S&gt;, Lowercase&lt;S&gt;, Capitalize&lt;S&gt;, Uncapitalize&lt;S&gt;
+type ExtractParam&lt;T extends string&gt; =
+  T extends `${string}:${infer Param}/${infer Rest}`
+    ? Param | ExtractParam&lt;Rest&gt;
+    : T extends `${string}:${infer Param}`
+      ? Param
+      : never;
+
+type Params = ExtractParam&lt;"/orgs/:orgId/repos/:repoId"&gt;; // "orgId" | "repoId"</code></pre>
+        </div>
+      </section>
+
+      <!-- 16 -->
+      <section class="card" id="s16">
+        <h2><span class="sec-num">16</span> Built-in Utility Types</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Utility Type</th><th>What It Produces</th></tr></thead>
+            <tbody>
+              <tr><td><code>Partial&lt;T&gt;</code> / <code>Required&lt;T&gt;</code></td><td>All props optional / all props required</td></tr>
+              <tr><td><code>Readonly&lt;T&gt;</code></td><td>Shallowly marks all props <code>readonly</code></td></tr>
+              <tr><td><code>Pick&lt;T, K&gt;</code> / <code>Omit&lt;T, K&gt;</code></td><td>Keep only keys <code>K</code> / remove keys <code>K</code></td></tr>
+              <tr><td><code>Record&lt;K, V&gt;</code></td><td>Object type mapping keys <code>K</code> to value <code>V</code></td></tr>
+              <tr><td><code>Exclude&lt;U, E&gt;</code> / <code>Extract&lt;U, E&gt;</code></td><td>Remove / keep union members assignable to <code>E</code></td></tr>
+              <tr><td><code>NonNullable&lt;T&gt;</code></td><td>Strips <code>null</code> and <code>undefined</code></td></tr>
+              <tr><td><code>ReturnType&lt;F&gt;</code> / <code>Parameters&lt;F&gt;</code></td><td>Return type / parameter tuple of function <code>F</code></td></tr>
+              <tr><td><code>Awaited&lt;T&gt;</code></td><td>Recursively unwraps <code>Promise&lt;T&gt;</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 17 -->
+      <section class="card" id="s17">
+        <h2><span class="sec-num">17</span> Type Predicates &amp; Assertion Functions</h2>
+        <div class="code-block">
+          <div class="code-header"><span>type_guards.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">interface User { id: number; name: string; }
+
+// Type predicate (`val is User`)
+function isUser(val: unknown): val is User {
+  return (
+    typeof val === "object" &amp;&amp;
+    val !== null &amp;&amp;
+    "id" in val &amp;&amp; typeof val.id === "number" &amp;&amp;
+    "name" in val &amp;&amp; typeof val.name === "string"
+  );
+}
+
+// Assertion function (`asserts val is string`) — throws if invalid
+function assertString(val: unknown, label: string): asserts val is string {
+  if (typeof val !== "string") {
+    throw new TypeError(`${label} must be a string`);
+  }
+}
+
+function handle(data: unknown) {
+  if (isUser(data)) return data.name.toUpperCase();
+  assertString(data, "data");
+  return data.trim(); // narrowed to string!
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 18 -->
+      <section class="card" id="s18">
+        <h2><span class="sec-num">18</span> Classes, Modifiers &amp; Abstract Classes</h2>
+        <div class="code-block">
+          <div class="code-header"><span>classes.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">abstract class Repository&lt;T&gt; {
+  abstract findById(id: string): Promise&lt;T | null&gt;;
+}
+
+class UserRepo extends Repository&lt;{ id: string; name: string }&gt; {
+  #store = new Map&lt;string, { id: string; name: string }&gt;(); // runtime-private!
+
+  // Parameter property creates &amp; assigns field automatically
+  constructor(private readonly prefix: string) {
+    super();
+  }
+
+  // `override` catches typos/renamed base methods (with noImplicitOverride)
+  override async findById(id: string) {
+    return this.#store.get(`${this.prefix}:${id}`) ?? null;
+  }
+}</code></pre>
+        </div>
+        <p><strong><code>private</code> vs <code>#field</code>:</strong> TypeScript's <code>private</code> is erased at compile time; JS's <code>#field</code> is genuinely inaccessible at runtime (even via bracket access or <code>Object.keys</code>).</p>
+      </section>
+
+      <!-- 19 -->
+      <section class="card" id="s19">
+        <h2><span class="sec-num">19</span> Standard Decorators (TypeScript 5.0+)</h2>
+        <div class="code-block">
+          <div class="code-header"><span>decorators.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// TC39 Stage 3 method decorator (no experimentalDecorators flag needed!)
+function logCall&lt;This, Args extends unknown[], Return&gt;(
+  target: (this: This, ...args: Args) =&gt; Return,
+  context: ClassMethodDecoratorContext&lt;This, (this: This, ...args: Args) =&gt; Return&gt;
+) {
+  return function (this: This, ...args: Args): Return {
+    console.log(`Calling ${String(context.name)}`);
+    return target.call(this, ...args);
+  };
+}
+
+class MathService {
+  @logCall
+  double(n: number): number {
+    return n * 2;
+  }
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- 20 -->
+      <section class="card" id="s20">
+        <h2><span class="sec-num">20</span> Modules, <code>import type</code> &amp; Declaration Files</h2>
+        <div class="code-block">
+          <div class="code-header"><span>modules_dts.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Always mark type-only imports (required by verbatimModuleSyntax!)
+import type { User } from "./types.js";
+import { createUser } from "./service.js";
+
+// Ambient module declaration inside `src/global.d.ts`
+declare module "*.svg" {
+  const src: string;
+  export default src;
+}
+
+// Install community types for untyped JS packages:
+// npm i -D @types/express @types/node</code></pre>
+        </div>
+      </section>
+
+      <!-- 21 -->
+      <section class="card" id="s21">
+        <h2><span class="sec-num">21</span> Variance (<code>in</code> / <code>out</code>)</h2>
+        <p>Variance controls how subtyping flows through generics: <strong>covariant</strong> (<code>out</code>, producers/return values), <strong>contravariant</strong> (<code>in</code>, consumers/parameters), or <strong>invariant</strong> (both read &amp; write).</p>
+        <div class="code-block">
+          <div class="code-header"><span>variance.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Explicit variance annotations (TS 4.7+) document intent &amp; speed up tsc!
+interface Producer&lt;out T&gt; { get(): T; }
+interface Consumer&lt;in T&gt; { accept(value: T): void; }
+interface Store&lt;in out T&gt; { get(): T; set(value: T): void; }</code></pre>
+        </div>
+      </section>
+
+      <!-- 22 -->
+      <section class="card" id="s22">
+        <h2><span class="sec-num">22</span> Branded (Nominal) Types</h2>
+        <p>Because TypeScript is structurally typed, two <code>string</code> IDs are normally interchangeable. A phantom brand prevents accidentally swapping <code>UserId</code> and <code>OrderId</code>.</p>
+        <div class="code-block">
+          <div class="code-header"><span>branded_types.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">declare const brand: unique symbol;
+type Brand&lt;T, B extends string&gt; = T &amp; { readonly [brand]: B };
+
+type UserId = Brand&lt;string, "UserId"&gt;;
+type OrderId = Brand&lt;string, "OrderId"&gt;;
+
+const asUserId = (id: string): UserId =&gt; id as UserId;
+const asOrderId = (id: string): OrderId =&gt; id as OrderId;
+
+function getOrder(orderId: OrderId, userId: UserId) {
+  return { orderId, userId };
+}
+
+getOrder(asOrderId("o_1"), asUserId("u_1")); // OK!
+// getOrder(asUserId("u_1"), asOrderId("o_1")); // COMPILE ERROR!</code></pre>
+        </div>
+      </section>
+
+      <!-- 23 -->
+      <section class="card" id="s23">
+        <h2><span class="sec-num">23</span> Error Handling &amp; the <code>Result&lt;T, E&gt;</code> Pattern</h2>
+        <div class="code-block">
+          <div class="code-header"><span>result_pattern.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">type Result&lt;T, E = Error&gt; =
+  | { ok: true; value: T }
+  | { ok: false; error: E };
+
+function parseJson&lt;T&gt;(raw: string): Result&lt;T, string&gt; {
+  try {
+    return { ok: true, value: JSON.parse(raw) as T };
+  } catch (err: unknown) {
+    // With useUnknownInCatchVariables, `err` is safely `unknown`!
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+const res = parseJson&lt;{ port: number }&gt;('{"port": 8080}');
+if (res.ok) console.log(res.value.port);
+else console.error(res.error);</code></pre>
+        </div>
+      </section>
+
+      <!-- 24 -->
+      <section class="card" id="s24">
+        <h2><span class="sec-num">24</span> Async, Promises &amp; Runtime Validation</h2>
+        <p>Remember: <strong>TypeScript cannot validate network JSON at runtime!</strong> Treat external API responses as <code>unknown</code> and validate them at the boundary.</p>
+        <div class="code-block">
+          <div class="code-header"><span>async_typing.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">async function fetchValidated&lt;T&gt;(
+  url: string,
+  guard: (data: unknown) =&gt; data is T
+): Promise&lt;T&gt; {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const raw: unknown = await res.json();
+  if (!guard(raw)) throw new Error("Response shape mismatch");
+  return raw;
+}
+
+// Awaited&lt;T&gt; extracts the resolved value type of any Promise
+type Payload = Awaited&lt;ReturnType&lt;typeof fetchValidated&lt;{ id: number }&gt;&gt;&gt;; // { id: number }</code></pre>
+        </div>
+      </section>
+
+      <!-- 25 -->
+      <section class="card" id="s25">
+        <h2><span class="sec-num">25</span> Configuring <code>tsconfig.json</code></h2>
+        <div class="code-block">
+          <div class="code-header"><span>tsconfig.json (recommended strict baseline)</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-json">{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src"]
+}</code></pre>
+        </div>
+        <ul>
+          <li>Use <code>"moduleResolution": "bundler"</code> when building with Vite/esbuild/Next.js; use <code>"NodeNext"</code> for pure Node.js apps/libraries.</li>
+          <li><code>"strict": true</code> enables <code>strictNullChecks</code>, <code>noImplicitAny</code>, <code>strictFunctionTypes</code>, <code>useUnknownInCatchVariables</code>, and more.</li>
+        </ul>
+      </section>
+
+      <!-- 26 -->
+      <section class="card" id="s26">
+        <h2><span class="sec-num">26</span> Declaration Merging &amp; Module Augmentation</h2>
+        <div class="code-block">
+          <div class="code-header"><span>augmentation.d.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Merging two interfaces with the same name combines their members
+interface Window {
+  __APP_VERSION__?: string;
+}
+
+// Augmenting a third-party module (e.g. adding requestId to Express Request)
+declare module "express-serve-static-core" {
+  interface Request {
+    requestId?: string;
+  }
+}
+
+export {}; // keeps this file as a module so augmentation works cleanly</code></pre>
+        </div>
+      </section>
+
+      <!-- 27 -->
+      <section class="card" id="s27">
+        <h2><span class="sec-num">27</span> TypeScript with React &amp; Node.js</h2>
+        <div class="code-block">
+          <div class="code-header"><span>react_node_patterns.ts</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code class="language-typescript">// Generic list props pattern (works identically in React TSX)
+interface SelectProps&lt;T&gt; {
+  items: readonly T[];
+  value: T;
+  getLabel: (item: T) =&gt; string;
+  onChange: (next: T) =&gt; void;
+}
+
+// Typed Node.js env parser (fail fast at startup!)
+function requireEnv(name: string, env: Record&lt;string, string | undefined&gt;): string {
+  const val = env[name];
+  if (!val) throw new Error(`Missing env var: ${name}`);
+  return val;
+}</code></pre>
+        </div>
+        <ul>
+          <li>In React: type props with <code>interface</code>, prefer discriminated unions for component states, and use <code>ComponentProps&lt;"button"&gt;</code> to forward native HTML props.</li>
+          <li>In Node.js: install <code>@types/node</code>, use <code>tsx</code> or Node's built-in type stripping for fast local execution.</li>
+        </ul>
+      </section>
+
+      <!-- 28 -->
+      <section class="card" id="s28">
+        <h2><span class="sec-num">28</span> Testing, Linting &amp; Runtime Schemas</h2>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>Runtime Validation Libraries</h4>
+            <ul>
+              <li><strong>Zod / Valibot / ArkType:</strong> define one schema, derive the static TS type (<code>z.infer&lt;typeof Schema&gt;</code>), and validate API/env/form inputs at runtime.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4>Type Testing &amp; Quality</h4>
+            <ul>
+              <li><strong>Vitest <code>expectTypeOf</code></strong> or <code>tsd</code> to test complex generic types.</li>
+              <li><strong><code>typescript-eslint</code></strong> (type-aware rules like <code>no-floating-promises</code>!).</li>
+              <li>Run <code>tsc --noEmit</code> in CI alongside unit tests.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 29 -->
+      <section class="card" id="s29">
+        <h2><span class="sec-num">29</span> Performance &amp; Common Pitfalls</h2>
+        <ul>
+          <li><strong>Viral <code>any</code>:</strong> a single <code>any</code> silently disables checking downstream. Use <code>unknown</code> instead.</li>
+          <li><strong>Trusting <code>as</code> on API data:</strong> <code>res.json() as User</code> lies to the compiler — validate at runtime!</li>
+          <li><strong>Forgetting <code>noUncheckedIndexedAccess</code>:</strong> without it, <code>arr[999]</code> is typed as <code>T</code> instead of <code>T | undefined</code>.</li>
+          <li><strong>Slow <code>tsc</code> builds:</strong> prefer <code>interface extends</code> over huge <code>&amp;</code> intersections, annotate exported function return types, add explicit <code>in</code>/<code>out</code> variance, and use <code>skipLibCheck: true</code>.</li>
+          <li><strong>Object spread widening:</strong> check types with <code>satisfies</code> instead of broad annotations or unsafe casts.</li>
+        </ul>
+      </section>
+
+      <!-- 30 -->
+      <section class="card" id="s30">
+        <h2><span class="sec-num">30</span> Interview Essentials — Quick Reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Topic</th><th>Option A</th><th>Option B</th></tr></thead>
+            <tbody>
+              <tr><td>Structural vs Nominal</td><td>TS checks object <em>shape</em></td><td>Java/C# check declared type name</td></tr>
+              <tr><td><code>type</code> vs <code>interface</code></td><td>Unions, tuples, mapped types</td><td>Object contracts, declaration merging</td></tr>
+              <tr><td><code>any</code> vs <code>unknown</code></td><td>Disables safety completely</td><td>Must narrow before using</td></tr>
+              <tr><td><code>never</code> vs <code>void</code></td><td>Never returns / impossible case</td><td>Returns nothing useful</td></tr>
+              <tr><td><code>as</code> vs <code>satisfies</code></td><td>Overrides inferred type</td><td>Validates shape, keeps narrow type</td></tr>
+              <tr><td><code>enum</code> vs <code>as const</code> union</td><td>Emits runtime JS object</td><td>Zero runtime overhead, tree-shakeable</td></tr>
+              <tr><td><code>private</code> vs <code>#field</code></td><td>Compile-time only (erased)</td><td>Runtime-enforced private field</td></tr>
+              <tr><td><code>Pick</code> vs <code>Omit</code></td><td>Select specific keys</td><td>Remove specific keys</td></tr>
+              <tr><td>Type guard vs assertion fn</td><td>Returns <code>boolean</code> (<code>x is T</code>)</td><td>Throws on failure (<code>asserts x is T</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Suggested Learning Path -->
+      <section class="card" id="learning-path">
+        <h2>Suggested Learning Path</h2>
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 1</div>
+            <strong>Sections 1–5</strong>
+            <span>Structural typing, primitives, special types &amp; unions</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 2</div>
+            <strong>Sections 6–10</strong>
+            <span>Narrowing, functions, enums &amp; satisfies</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 3</div>
+            <strong>Sections 11–16</strong>
+            <span>Generics, keyof, mapped, conditional &amp; utility types</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 4</div>
+            <strong>Sections 17–21</strong>
+            <span>Type guards, classes, decorators, modules &amp; variance</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 5</div>
+            <strong>Sections 22–26</strong>
+            <span>Branded types, Result, async validation &amp; tsconfig</span>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-week">Week 6</div>
+            <strong>Sections 27–30</strong>
+            <span>React/Node, Zod, performance &amp; interview prep</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini Projects -->
+      <section class="card" id="mini-projects">
+        <h2>Mini Projects to Practice</h2>
+        <ol class="project-list">
+          <li><strong>1. Type-Safe Event Emitter</strong><span>Template literal event names + mapped listeners</span></li>
+          <li><strong>2. Validated API Client</strong><span>Generics + Result&lt;T, E&gt; + runtime type guards</span></li>
+          <li><strong>3. Branded Money Library</strong><span>Nominal USD/EUR types + exhaustive conversions</span></li>
+          <li><strong>4. Query Builder Types</strong><span>Recursive mapped &amp; conditional types</span></li>
+          <li><strong>5. Typed Env Loader</strong><span>satisfies + assertions + startup validation</span></li>
+          <li><strong>6. Full-Stack Shared Contract</strong><span>Shared DTO types + Vitest expectTypeOf</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to All Courses</a> &bull; Complete TypeScript 5.x Guide</p>
+  </footer>
+
+  <button type="button" id="back-to-top" aria-label="Back to top">&uarr;</button>
+  <script src="../js/tutorial.js"></script>
+</body>
+</html>
